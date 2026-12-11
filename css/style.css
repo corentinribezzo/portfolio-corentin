@@ -1189,11 +1189,77 @@ body.ps-fast .ps-sticky .ps-chev{transition-duration:.18s}
 
 /* Ordinateur : le texte du pied de page tombe sur la grille du menu latéral.
    Même pas de ligne que le menu (1,1 + 2 × 0,06 em = 1,22 em), une ligne vide entre les deux blocs,
-   et, tout en bas de la page, la 1re ligne en face d'« Accueil » (menu centré à 50vh, 4 lignes). */
+   et, tout en bas de la page, la 1re ligne en face d'« Accueil » (menu centré à 50vh, 5 lignes). */
 @media (min-width:821px){
   .site-footer{--fs:clamp(15px,1.45vw,22px);--row:calc(1.22 * var(--fs));
     gap:var(--row);min-height:0;
-    padding-bottom:calc(50vh - 4 * var(--row))}
+    padding-bottom:calc(50vh - 3.5 * var(--row))}
   .sf-contact li,.sf-legal li{padding:.06em 0;line-height:1.1}
   .sf-legal{gap:0}
 }
+
+/* ===== Bouton mode clair / sombre : dernière ligne du menu, mêmes réglages que les liens ===== */
+.side-nav .theme-toggle{align-self:flex-start;display:block;text-align:left;padding:.06em 0;margin:0;
+  font:inherit;line-height:inherit;letter-spacing:inherit;color:var(--muted);background:none;border:0;cursor:pointer;
+  transition:color .4s var(--ease)}
+.side-nav .theme-toggle:hover{color:#bdbdbd}
+.side-nav .theme-toggle:focus-visible{outline:1px solid currentColor;outline-offset:2px}
+@media (max-width:820px){
+  body.menu-open .side-nav > :nth-child(5){transition-delay:.5s}
+  .side-nav .theme-toggle:hover{color:var(--muted)}
+}
+/* Pendant la bascule : fondu des couleurs */
+html.theme-switching, html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after{
+  transition:background-color .4s ease,color .4s ease,border-color .4s ease,text-decoration-color .4s ease,filter .4s ease,outline-color .4s ease!important}
+
+/* ===== Mode clair : le miroir exact du mode sombre (fond blanc, carrés de marque #ebebeb = noir à 7,84 %) ===== */
+html[data-theme=light]{--bg:#fff;--fg:#000;--muted:#6f6f6f;--card:#f4f4f4;--tile:#ebebeb;--tile2:#e3e3e3;--line:#d9d9d9;color-scheme:light;background:#fff}
+/* Éléments en « différence » (menu ordinateur, burger, enveloppe, flèche retour) : ils restent blancs, le mélange les rend noirs sur fond clair.
+   Gris du menu : #909090 en différence sur blanc = #6f6f6f affiché, comme en sombre. */
+@media (min-width:821px){
+  html[data-theme=light] .side-nav{--fg:#fff;--muted:#909090}
+}
+html[data-theme=light] .ps-float .ps-current{color:#fff}
+/* Carrés de marque, tuiles, champs, calendrier */
+html[data-theme=light] .project-tile,html[data-theme=light] .project-logo,html[data-theme=light] .dock-tile,
+html[data-theme=light] .carousel-btn,html[data-theme=light] .cal-box,
+html[data-theme=light] .contact-form input,html[data-theme=light] .contact-form textarea{background:var(--tile)}
+html[data-theme=light] .dock-tile:hover{background:var(--tile2)}
+html[data-theme=light] .dock-tile.active{border-color:#959595}
+html[data-theme=light] .dock-tile:focus-visible{outline-color:#959595}
+html[data-theme=light] .project-tile img,html[data-theme=light] .project-logo img,html[data-theme=light] .dock-tile img{filter:invert(1)}
+html[data-theme=light] a.project-tile:hover,html[data-theme=light] a.project-tile:focus-visible{border-color:#000}
+@media (max-width:820px){ html[data-theme=light] a.project-tile:hover{border-color:transparent} }
+html[data-theme=light] .carousel-btn{color:#000}
+html[data-theme=light] .carousel-btn:active:not(:disabled){background:var(--line)}
+html[data-theme=light] .carousel-btn:focus-visible{outline-color:#000}
+/* Formulaire */
+html[data-theme=light] .contact-form input:focus,html[data-theme=light] .contact-form textarea:focus{border-color:#000}
+html[data-theme=light] .cf-submit{background:#000;color:#fff}
+html[data-theme=light] .cf-submit:focus-visible{outline-color:#000}
+html[data-theme=light] .cf-subjects input:focus-visible:not(:checked) + span{text-decoration-color:rgba(0,0,0,.5)}
+/* Calendrier */
+html[data-theme=light] .cal-day{background:#fff}
+html[data-theme=light] .cal-day:not(:disabled):hover{background:var(--line)}
+html[data-theme=light] .cal-day.is-on{background:#000;color:#fff}
+html[data-theme=light] .cal-day:focus-visible,html[data-theme=light] .cal-slot:focus-visible,html[data-theme=light] .cal-nav:focus-visible{outline-color:#000}
+/* Textes et filets */
+html[data-theme=light] .case-intro{color:#656565}
+html[data-theme=light] .case-row img{background:var(--card)}
+html[data-theme=light] .card-img,html[data-theme=light] [data-panel=noctalis] .card-img--dark{border-color:var(--line)}
+html[data-theme=light] .cr-charte img{outline-color:var(--line)}
+html[data-theme=light] .todo h2{color:#e0e0e0}
+html[data-theme=light] .cr-texte,html[data-theme=light] .legal-page section p,html[data-theme=light] .legal-page .legal-list{color:rgba(0,0,0,.7)}
+/* Pied de page : texte noir, grand cr. en noir à 7,84 % = #ebebeb */
+html[data-theme=light] .site-footer{color:#000}
+html[data-theme=light] .sf-logo img{filter:invert(1)}
+/* Mobile : bande du haut et panneau du menu à la couleur des carrés de marque */
+@media (max-width:820px){
+  html[data-theme=light] .sb-tint{background-color:var(--tile)!important}
+  html[data-theme=light] .side-nav, html[data-theme=light] .project-page .side-nav{background-color:var(--tile)!important}
+}
+html[data-theme=light] body::before,html[data-theme=light] .ps-list{background-color:rgba(255,255,255,.6)}
+/* Visuels de charte dessinés en blanc (typographie, repères, palette, déclinaisons) : en clair, ils gardent leur fond noir d'origine */
+html[data-theme=light] img[src*="typographie-noctalis"],html[data-theme=light] img[src*="repere-logo-noctalis"],
+html[data-theme=light] img[src*="cr-palette"],html[data-theme=light] img[src*="cr-declinaisons"]{background:#000}
+html[data-theme=light] .logo-col .logo-grid{width:auto;max-width:100%;align-self:flex-start;aspect-ratio:1/1}

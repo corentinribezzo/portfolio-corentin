@@ -504,3 +504,26 @@ new MutationObserver(() => {
   });
   render();
 })();
+
+/* ===== Mode clair / sombre : bouton en dernière ligne du menu, choix mémorisé ===== */
+(() => {
+  const root = document.documentElement;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const btns = [...document.querySelectorAll('.theme-toggle')];
+  if (!btns.length) return;
+  const apply = (t) => {
+    if (t === 'light') root.dataset.theme = 'light'; else delete root.dataset.theme;
+    if (meta) meta.content = t === 'light' ? '#ffffff' : '#000000';
+    btns.forEach(b => { b.textContent = t === 'light' ? 'Mode sombre' : 'Mode clair'; });
+  };
+  apply(root.dataset.theme === 'light' ? 'light' : 'dark');
+  let timer;
+  btns.forEach(b => b.addEventListener('click', () => {
+    const t = root.dataset.theme === 'light' ? 'dark' : 'light';
+    root.classList.add('theme-switching');
+    apply(t);
+    try { localStorage.setItem('cr-theme', t); } catch (e) {}
+    clearTimeout(timer);
+    timer = setTimeout(() => root.classList.remove('theme-switching'), 450);
+  }));
+})();
