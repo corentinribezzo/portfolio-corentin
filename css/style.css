@@ -1186,3 +1186,14 @@ body.ps-fast .ps-sticky .ps-chev{transition-duration:.18s}
   .contact-grid .contact-form{margin-top:0!important}
   .cal-ui{font-size:18px}
 }
+
+/* Ordinateur : le texte du pied de page tombe sur la grille du menu latéral.
+   Même pas de ligne que le menu (1,1 + 2 × 0,06 em = 1,22 em), une ligne vide entre les deux blocs,
+   et, tout en bas de la page, la 1re ligne en face d'« Accueil » (menu centré à 50vh, 4 lignes). */
+@media (min-width:821px){
+  .site-footer{--fs:clamp(15px,1.45vw,22px);--row:calc(1.22 * var(--fs));
+    gap:var(--row);min-height:0;
+    padding-bottom:calc(50vh - 4 * var(--row))}
+  .sf-contact li,.sf-legal li{padding:.06em 0;line-height:1.1}
+  .sf-legal{gap:0}
+}
