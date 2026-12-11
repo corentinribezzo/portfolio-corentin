@@ -387,60 +387,35 @@ new MutationObserver(() => {
   });
 })();
 
-/* Page Contact : curseur de choix du thème (petit carré de la marque).
-   À l'arrivée, il passe une seule fois sur les quatre mots en 2 secondes (0,5 s par mot) et les allume
-   au passage, pour montrer qu'il y a un choix à faire, puis s'efface. Au survol il suit la souris ;
-   une fois un thème choisi, il se pose devant. Les mots ne bougent jamais. */
+/* Page Contact : à l'arrivée, les quatre thèmes s'allument une seule fois, l'un après l'autre,
+   en 2 secondes (0,5 s par mot), pour montrer qu'il y a un choix à faire. Les mots ne bougent jamais. */
 (function(){
   const g = document.querySelector('.cf-subjects');
   if (!g) return;
   const labels = [...g.querySelectorAll('label')];
-  const cur = document.createElement('span');
-  cur.className = 'cf-cursor is-hidden'; cur.setAttribute('aria-hidden', 'true');
-  g.appendChild(cur);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const STEP = 500;                       // 4 mots × 0,5 s = 2 s
-  let timer = null, hover = null, intro = false;
-
+  let timer = null, running = false;
   const checked = () => labels.find(l => l.querySelector('input').checked);
   const lit = lab => labels.forEach(l => l.classList.toggle('is-lit', l === lab));
-  const place = lab => {
-    const t = lab.querySelector('span'), r = document.createRange(); r.selectNodeContents(t);
-    const b = r.getBoundingClientRect(), gb = g.getBoundingClientRect(), size = cur.offsetWidth;
-    const x = b.left - gb.left - size - size * 1.1;              // juste devant le mot
-    const y = b.top - gb.top + b.height * .78 - size;              // posé sur la ligne de base
-    cur.style.transform = 'translate(' + x + 'px,' + y + 'px)';
-    cur.classList.remove('is-hidden');
-  };
-  const rest = () => { const c = checked(); lit(null); if (c) place(c); else cur.classList.add('is-hidden'); };
-  const endIntro = () => { clearTimeout(timer); timer = null; intro = false; if (!hover) rest(); };
-
-  // Passage unique : Projet → Collab → Recrutement → Autre, puis tout redevient gris
-  const runIntro = () => {
+  const stop = () => { clearTimeout(timer); timer = null; running = false; lit(null); };
+  const run = () => {
     if (reduce) return;
-    intro = true; let i = 0;
+    stop(); running = true; let i = 0;
     const tick = () => {
-      if (!intro || hover || checked()) return endIntro();
-      if (i >= labels.length) return endIntro();
-      place(labels[i]); lit(labels[i]); i++;
-      timer = setTimeout(tick, STEP);
+      if (!running || checked() || i >= labels.length) return stop();
+      lit(labels[i++]); timer = setTimeout(tick, STEP);
     };
     tick();
   };
-
   labels.forEach(l => {
-    l.addEventListener('mouseenter', () => { hover = l; if (intro) endIntro(); place(l); });
-    l.addEventListener('mouseleave', () => { hover = null; rest(); });
+    l.addEventListener('mouseenter', () => { if (running) stop(); });
     l.querySelector('input').addEventListener('change', () => {
-      endIntro(); g.classList.add('is-chosen'); g.classList.remove('is-missing');
+      stop(); g.classList.remove('is-missing');
       const s = document.querySelector('.cf-status'); if (s && /thème/.test(s.textContent)) s.textContent = '';
-      lit(null); place(l);
     });
-    l.querySelector('input').addEventListener('focus', () => place(l));
-    l.querySelector('input').addEventListener('blur', () => { if (!hover) rest(); });
   });
-  addEventListener('resize', () => { const c = checked() || hover; if (c) place(c); });
-  // Si on tente d'envoyer sans thème, on rejoue le passage pour montrer où choisir
-  document.getElementById('contact-form').addEventListener('submit', () => { if (!checked()) { clearTimeout(timer); runIntro(); } });
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(runIntro, 400));
+  // Si on tente d'envoyer sans thème, le passage se rejoue une fois pour montrer où choisir
+  document.getElementById('contact-form').addEventListener('submit', () => { if (!checked()) run(); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(run, 400));
 })();
