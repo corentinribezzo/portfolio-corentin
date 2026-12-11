@@ -524,10 +524,16 @@ new MutationObserver(() => {
   let timer;
   btns.forEach(b => b.addEventListener('click', () => {
     const t = root.dataset.theme === 'light' ? 'dark' : 'light';
-    root.classList.add('theme-switching');
-    apply(t);
     try { localStorage.setItem('cr-theme', t); } catch (e) {}
     clearTimeout(timer);
-    timer = setTimeout(() => root.classList.remove('theme-switching'), 450);
+    root.classList.add('theme-switching');
+    const swap = () => { apply(t); void root.offsetWidth; };
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (document.startViewTransition && !reduce) {
+      document.startViewTransition(swap).finished.finally(() => root.classList.remove('theme-switching'));
+    } else {
+      swap();
+      timer = setTimeout(() => root.classList.remove('theme-switching'), 50);
+    }
   }));
 })();

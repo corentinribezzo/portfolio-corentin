@@ -1208,9 +1208,10 @@ body.ps-fast .ps-sticky .ps-chev{transition-duration:.18s}
   body.menu-open .side-nav > :nth-child(5){transition-delay:.5s}
   .side-nav .theme-toggle:hover{color:var(--muted)}
 }
-/* Pendant la bascule : fondu des couleurs */
-html.theme-switching, html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after{
-  transition:background-color .4s ease,color .4s ease,border-color .4s ease,text-decoration-color .4s ease,filter .4s ease,outline-color .4s ease!important}
+/* Pendant la bascule : aucune transition propre aux éléments (tout change au même instant) ;
+   le fondu est fait d'un bloc sur toute la page (View Transitions), là où le navigateur le permet */
+html.theme-switching, html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after{transition:none!important}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.35s;animation-timing-function:ease}
 
 /* ===== Mode clair : le miroir exact du mode sombre (fond blanc, carrés de marque #ebebeb = noir à 7,84 %) ===== */
 html[data-theme=light]{--bg:#fff;--fg:#000;--muted:#6f6f6f;--card:#f4f4f4;--tile:#ebebeb;--tile2:#e3e3e3;--line:#d9d9d9;color-scheme:light;background:#fff}
