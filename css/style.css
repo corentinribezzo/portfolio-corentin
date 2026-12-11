@@ -1120,3 +1120,19 @@ html{background:#000}
   body{transition:background-color .2s}
   body.footer-in-view{background:#141414}
 }
+
+/* Ordinateur : comme sur mobile, la liste du sommaire se déplie vers le bas, sous la partie en cours,
+   avec le même écart entre les mots-clés (.25em). Fond noir pour passer proprement au-dessus du contenu. */
+@media (min-width:821px){
+  .ps-sticky .ps-list{top:100%!important;left:0!important;display:block!important;gap:0!important;min-width:100%!important;width:max-content;
+    padding:0 1em .6em 0!important;background:var(--bg,#000)!important}
+  .ps-sticky .ps-list li:not([hidden]){margin-top:.25em!important}
+  .ps-sticky .ps-chev{transform:none}
+  .ps-sticky.open .ps-chev{transform:rotate(180deg)}
+  body.project-page.ps-stuck.ps-open::before{height:calc(66px + var(--ps-list-h, 0px))!important}
+}
+/* Mobile : quand le sommaire est déplié, le bandeau du haut s'agrandit d'autant que la liste
+   (même marge sous le dernier mot-clé que sous la partie en cours quand il est replié) */
+@media (max-width:820px){
+  body.project-page.ps-open::before{height:calc(var(--barh) + var(--ps-list-h, 0px))!important}
+}
