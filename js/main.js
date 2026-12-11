@@ -323,3 +323,25 @@ new MutationObserver(() => {
   }, { passive: true });
   addEventListener('wheel', () => { if (busy) busy = false; }, { passive: true });
 })();
+
+/* Accueil mobile : flèches du carrousel des derniers projets
+   (la flèche de gauche est désactivée au départ, celle de droite à la fin) */
+(function(){
+  const grid = document.querySelector('body[data-page=home] .project-grid');
+  const prev = document.querySelector('.carousel-prev'), next = document.querySelector('.carousel-next');
+  if (!grid || !prev || !next) return;
+  const step = () => {
+    const t = grid.children[0], gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+    return t ? t.getBoundingClientRect().width + gap : grid.clientWidth / 2;
+  };
+  const update = () => {
+    const max = grid.scrollWidth - grid.clientWidth;
+    prev.disabled = grid.scrollLeft <= 2;
+    next.disabled = grid.scrollLeft >= max - 2;
+  };
+  prev.addEventListener('click', () => grid.scrollBy({left: -step(), behavior: 'smooth'}));
+  next.addEventListener('click', () => grid.scrollBy({left: step(), behavior: 'smooth'}));
+  grid.addEventListener('scroll', () => requestAnimationFrame(update), {passive: true});
+  addEventListener('resize', update);
+  update();
+})();
