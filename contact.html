@@ -8,7 +8,7 @@
 <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("is-loading")</script>
-<link rel="stylesheet" href="/css/style.css?v=1796994102">
+<link rel="stylesheet" href="/css/style.css?v=1796994205">
 <script>/* Au rechargement : ne pas restaurer l'ancienne position (évite le saut causé par l'aimant) */if("scrollRestoration" in history)history.scrollRestoration="manual";</script>
 
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -39,16 +39,16 @@
       </fieldset>
 
       <div class="cf-field">
-        <label class="cf-label" for="cf-nom">Nom</label>
-        <input id="cf-nom" name="nom" type="text" autocomplete="name" required>
+        <label class="sr-only" for="cf-nom">Nom</label>
+        <input id="cf-nom" name="nom" placeholder="Nom" type="text" autocomplete="name" required>
       </div>
       <div class="cf-field">
-        <label class="cf-label" for="cf-email">E-mail</label>
-        <input id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" required>
+        <label class="sr-only" for="cf-email">E-mail</label>
+        <input id="cf-email" name="email" placeholder="E-mail" type="email" autocomplete="email" inputmode="email" required>
       </div>
       <div class="cf-field">
-        <label class="cf-label" for="cf-message">Message</label>
-        <textarea id="cf-message" name="message" rows="6" maxlength="1000" aria-describedby="cf-count" required></textarea>
+        <label class="sr-only" for="cf-message">Message</label>
+        <textarea id="cf-message" name="message" placeholder="Message" rows="6" maxlength="1000" aria-describedby="cf-count" required></textarea>
         <span class="cf-count" id="cf-count" aria-live="polite">0 / 1000</span>
       </div>
 
@@ -73,6 +73,6 @@
   <div class="sf-logo" aria-hidden="true"><img src="/img/logo-cr.png" alt="" width="700" height="386" loading="lazy" decoding="async"></div>
 </footer>
 
-<script src="/js/main.js?v=1796994102"></script>
+<script src="/js/main.js?v=1796994205"></script>
 </body>
 </html>

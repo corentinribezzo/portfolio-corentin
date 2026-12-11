@@ -1048,6 +1048,7 @@ html{background:#000}
 .cf-count{display:block;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px;line-height:1;letter-spacing:0;margin-top:8px}
 .cf-count.is-full{color:var(--fg)}
 .contact-form input:focus,.contact-form textarea:focus{outline:none;border-color:#fff}
+.contact-form ::placeholder{color:var(--muted);opacity:1}
 .contact-form .cf-invalid,.contact-form .cf-invalid:focus{border-color:#ff5a4f}
 .cf-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
 .cf-submit{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:.7em;
