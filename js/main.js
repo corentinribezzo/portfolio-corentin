@@ -354,6 +354,13 @@ new MutationObserver(() => {
   const status = form.querySelector('.cf-status');
   const fields = ['cf-nom', 'cf-email', 'cf-message'].map(id => document.getElementById(id));
   fields.forEach(f => f.addEventListener('input', () => f.classList.remove('cf-invalid')));
+  // Compteur de caractères du message (limite fixée par maxlength)
+  const msg = document.getElementById('cf-message'), count = document.getElementById('cf-count');
+  if (msg && count) {
+    const max = +msg.getAttribute('maxlength') || 1000;
+    const upd = () => { count.textContent = msg.value.length + ' / ' + max; count.classList.toggle('is-full', msg.value.length >= max); };
+    msg.addEventListener('input', upd); upd();
+  }
   form.addEventListener('submit', e => {
     e.preventDefault();
     const [nom, email, message] = fields;

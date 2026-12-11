@@ -1044,7 +1044,10 @@ html{background:#000}
   -webkit-appearance:none;appearance:none;display:block;width:100%;box-sizing:border-box;margin:0;
   font:inherit;letter-spacing:inherit;color:var(--fg);background:#141414;border:1px solid transparent;border-radius:0;
   padding:.8em .9em;transition:border-color .2s}
-.contact-form textarea{resize:vertical;min-height:8em;line-height:1.25}
+.contact-form textarea{resize:none;height:9em;overflow-y:auto;line-height:1.25}
+.cf-label-row{display:flex;justify-content:space-between;align-items:baseline;gap:1em}
+.cf-count{color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:.5em}
+.cf-count.is-full{color:var(--fg)}
 .contact-form input:focus,.contact-form textarea:focus{outline:none;border-color:#fff}
 .contact-form .cf-invalid,.contact-form .cf-invalid:focus{border-color:#ff5a4f}
 .cf-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
