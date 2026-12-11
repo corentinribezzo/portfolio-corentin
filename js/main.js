@@ -444,16 +444,3 @@ new MutationObserver(() => {
     if (prev && history.length > 1) { e.preventDefault(); history.back(); }
   });
 })();
-
-
-/* Pied de page : le grand cr. remonte se poser quand on arrive en bas (une seule fois par page) */
-(function(){
-  const f = document.querySelector('.site-footer');
-  if (!f || !('IntersectionObserver' in window)) return;
-  if (f.getBoundingClientRect().top < innerHeight * .9) return;   // déjà visible au chargement : pas d'animation
-  f.classList.add('sf-armed');
-  const io = new IntersectionObserver(([e]) => {
-    if (e.isIntersecting) { f.classList.add('sf-in'); io.disconnect(); }
-  }, {threshold: .35});
-  io.observe(f);
-})();
