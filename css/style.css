@@ -1047,7 +1047,8 @@ html{background:#000}
   -webkit-appearance:none;appearance:none;display:block;width:100%;box-sizing:border-box;margin:0;
   font:inherit;letter-spacing:inherit;color:var(--fg);background:#141414;border:1px solid transparent;border-radius:0;
   padding:.8em .9em;transition:border-color .2s}
-.contact-form textarea{resize:none;height:9em;overflow-y:auto;line-height:1.25}
+.contact-form textarea{resize:none;height:9em;overflow-y:auto;line-height:1.25;scrollbar-width:none;-ms-overflow-style:none}
+.contact-form textarea::-webkit-scrollbar{display:none;width:0;height:0}  /* le texte défile toujours, sans barre visible */
 .cf-count{display:block;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px;line-height:1;letter-spacing:0;margin-top:8px}
 .cf-count.is-full{color:#ff5a4f}  /* rouge à partir de 990 caractères */
 .contact-form input:focus,.contact-form textarea:focus{outline:none;border-color:#fff}
