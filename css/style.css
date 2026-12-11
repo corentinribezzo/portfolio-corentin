@@ -1095,3 +1095,8 @@ html{background:#000}
   .legal-page section{margin-top:36px}
   .legal-page h2,.legal-page section p{font-size:18px}
 }
+.legal-page .legal-list{list-style:none;margin:0;padding:0;font-size:clamp(15px,1.45vw,22px);line-height:1.35;letter-spacing:-0.4px;color:rgba(255,255,255,.7)}
+.legal-page .legal-list li{position:relative;padding-left:.67em}
+.legal-page .legal-list li::before{content:"";position:absolute;left:0;top:.62em;width:.22em;height:.22em;background:currentColor}
+.legal-page section p + .legal-list{margin-top:.6em}
+@media (max-width:820px){ .legal-page .legal-list{font-size:18px} }
