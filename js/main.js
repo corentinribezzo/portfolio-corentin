@@ -345,3 +345,29 @@ new MutationObserver(() => {
   addEventListener('resize', update);
   update();
 })();
+
+/* Page Contact : prépare le message et ouvre la messagerie du visiteur, adressé à contact@corentinribezzo.fr */
+(function(){
+  const form = document.getElementById('contact-form');
+  if (!form) return;
+  const TO = 'contact@corentinribezzo.fr';
+  const status = form.querySelector('.cf-status');
+  const fields = ['cf-nom', 'cf-email', 'cf-message'].map(id => document.getElementById(id));
+  fields.forEach(f => f.addEventListener('input', () => f.classList.remove('cf-invalid')));
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const [nom, email, message] = fields;
+    const bad = fields.filter(f => !f.value.trim() || (f.type === 'email' && !f.checkValidity()));
+    fields.forEach(f => f.classList.toggle('cf-invalid', bad.includes(f)));
+    if (bad.length) {
+      status.textContent = bad.includes(email) && email.value.trim() ? 'L’adresse e-mail ne semble pas valide.' : 'Merci de remplir tous les champs.';
+      bad[0].focus();
+      return;
+    }
+    const sujet = (form.querySelector('input[name=sujet]:checked') || {}).value || 'Contact';
+    const subject = sujet + ' — ' + nom.value.trim();
+    const body = message.value.trim() + '\n\n— \n' + nom.value.trim() + '\n' + email.value.trim();
+    location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    status.textContent = 'Votre messagerie s’ouvre avec le message prêt à partir.';
+  });
+})();
