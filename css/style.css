@@ -1034,12 +1034,15 @@ html{background:#000}
   font-size:clamp(15px,1.45vw,22px);font-weight:400;line-height:1.1;letter-spacing:-0.56px}
 .contact-form fieldset{border:0;margin:0;padding:0;min-width:0}
 .cf-label{display:block;padding:0;margin:0 0 .5em;color:var(--muted)}
+/* Sujet : un cadre autour du choix sélectionné, dessiné par-dessus sans déplacer les mots */
 .cf-subjects{display:flex;flex-wrap:wrap;gap:.2em 1em}
 .cf-subjects label{cursor:pointer;position:relative}
 .cf-subjects input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.cf-subjects span{color:var(--muted);transition:color .3s}
+.cf-subjects span{position:relative;display:block;color:var(--muted);transition:color .3s}
+.cf-subjects span::after{content:"";position:absolute;inset:-.3em -.45em;border:1px solid transparent;pointer-events:none;transition:border-color .3s}
+.cf-subjects input:checked + span::after{border-color:#fff}
 .cf-subjects label:hover span,.cf-subjects input:checked + span{color:var(--fg)}
-.cf-subjects input:focus-visible + span{outline:1px solid #fff;outline-offset:3px}
+.cf-subjects input:focus-visible + span{outline:1px dashed #fff;outline-offset:3px}
 .contact-form input[type=text],.contact-form input[type=email],.contact-form textarea{
   -webkit-appearance:none;appearance:none;display:block;width:100%;box-sizing:border-box;margin:0;
   font:inherit;letter-spacing:inherit;color:var(--fg);background:#141414;border:1px solid transparent;border-radius:0;
