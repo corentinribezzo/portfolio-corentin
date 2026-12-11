@@ -445,10 +445,3 @@ new MutationObserver(() => {
   });
 })();
 
-/* iPhone : couleur du bas de Safari (voir le CSS) — le body prend la couleur du pied de page quand celui-ci est visible */
-(function(){
-  const f = document.querySelector('.site-footer');
-  if (!f || !('IntersectionObserver' in window)) return;
-  new IntersectionObserver(([e]) => document.body.classList.toggle('footer-in-view', e.isIntersecting), {threshold: 0})
-    .observe(f);
-})();
