@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Corentin Ribezzo — Designer</title>
+<link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("is-loading")</script>
+<link rel="stylesheet" href="css/style.css?v=1796978806">
+<script>/* Au rechargement : ne pas restaurer l'ancienne position (évite le saut causé par l'aimant) */if("scrollRestoration" in history)history.scrollRestoration="manual";</script>
+
+</head>
+<body data-page="home">
+
+<a class="contact-icon" href="contact.html" aria-label="Contact"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="1.5"/><path d="M1.8 2l10.2 8 10.2-8"/></svg></a>
+<button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="side-nav"><span></span><span></span></button>
+<nav class="side-nav" id="side-nav" aria-label="Menu">
+  <a href="index.html" class="active" aria-current="page">Accueil</a>
+  <a href="collabs.html">Collabs</a>
+  <a href="background.html">Background</a>
+  <a href="contact.html">Contact</a>
+</nav>
+
+<main>
+  <!-- ===== INTRO ===== -->
+  <section id="intro" class="hero snap" data-nav="intro">
+    <div class="hero-content">
+      <div class="audiences" role="tablist" aria-label="Choisissez votre profil">
+        <button class="active" role="tab" aria-selected="true" data-aud="all">Tout public</button>
+        <button role="tab" aria-selected="false" data-aud="rec">Recruteurs</button>
+        <button role="tab" aria-selected="false" data-aud="da">Directeurs artistiques</button>
+        <button role="tab" aria-selected="false" data-aud="pd">Product Designers</button>
+      </div>
+      <h1 id="pitch" aria-live="polite">Je suis un designer très observateur, qui cherche à rendre n’importe quel usage simple et naturel pour tout le monde.</h1>
+    </div>
+  </section>
+
+  <!-- ===== PROJETS : une vignette par projet ===== -->
+  <section id="projets" class="projects-home snap" data-nav="projets">
+    <div class="projects-wrap">
+    <h2 class="section-label">Derniers projets</h2>
+    <div class="project-grid">
+      <a class="project-tile project-tile--cr" href="cr.html" aria-label="Voir le projet cr."><img src="img/logo-cr.png?v=1796945137" alt=""></a>
+      <a class="project-tile" href="noctalis.html" aria-label="Voir le projet Noctalis"><img src="img/logo-noctalis.svg" alt=""></a>
+      <a class="project-tile" href="ely-light-studio.html" aria-label="Voir le projet Ely Light Studio"><img src="img/logo-els.svg" alt=""></a>
+    </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/main.js?v=1796978806"></script>
+</body>
+</html>

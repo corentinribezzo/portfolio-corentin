@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Noctalis — Corentin Ribezzo</title>
+<link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("is-loading")</script>
+<link rel="stylesheet" href="css/style.css?v=1796978806">
+<script>/* Au rechargement : ne pas restaurer l'ancienne position (évite le saut causé par l'aimant) */if("scrollRestoration" in history)history.scrollRestoration="manual";</script>
+
+</head>
+<body data-page="project" class="project-page">
+
+<a class="back-link" href="collabs.html" aria-label="Retour aux collabs"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M21 7H1.5M7.5 1L1.5 7l6 6"/></svg></a>
+<a class="contact-icon" href="contact.html" aria-label="Contact"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="1.5"/><path d="M1.8 2l10.2 8 10.2-8"/></svg></a>
+<button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="side-nav"><span></span><span></span></button>
+<nav class="side-nav" id="side-nav" aria-label="Menu">
+  <a href="index.html">Accueil</a>
+  <a href="collabs.html" class="active" aria-current="page">Collabs</a>
+  <a href="background.html">Background</a>
+  <a href="contact.html">Contact</a>
+</nav>
+
+<main id="presentation">
+  <div class="project-switch ps-sticky">
+    <button class="ps-current" type="button" aria-expanded="false" aria-controls="ps-list"><span class="ps-label">Présentation</span><svg class="ps-chev" viewBox="0 0 12 7" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>
+    <ul class="ps-list" id="ps-list">
+      <li><a href="#presentation">Présentation</a></li>
+      <li><a href="#identite">Identité</a></li>
+      <li><a href="#site">Site web</a></li>
+      <li><a href="#mockups">Mockups</a></li>
+    </ul>
+  </div>
+  <header class="project-head snap">
+    <div class="project-logo"><h1 class="sr-only">Noctalis</h1><img src="img/logo-noctalis.svg" alt="Logo Noctalis"></div>
+    <div class="project-info">
+      <p class="project-desc">Dès le premier regard, Noctalis affirme son caractère. Les contrastes sont francs, la composition précise. Au fil de la visite, les détails du studio laissent place aux portraits de l’équipe. C’est cette présence humaine qui reste en mémoire.<br><a class="project-link" href="https://noctalis.digital" target="_blank" rel="noopener">noctalis.digital</a></p>
+    </div>
+  </header>
+
+  <section class="projects snap">
+    <div class="project-panel" data-panel="noctalis">
+      <div class="part" id="identite">
+      <figure class="logo-analysis reveal">
+        <img class="logo-variations" src="img/variations-fond-noctalis.svg" alt="Zone de protection du logo Noctalis et ses déclinaisons sur fond blanc, vert, gris et noir">
+        <div class="logo-col">
+        <img class="logo-grid" src="img/repere-logo-noctalis.svg" alt="Repères de construction du logo Noctalis">
+        <ol class="logo-legend">
+          <li><span>1</span><p>Le logo conserve une zone de respiration suffisante pour rester lisible, équilibré et immédiatement reconnaissable.</p></li>
+          <li><span>2</span><p>Pour Noctalis, ce quadrillage a aussi une valeur symbolique. Il représente le cadre à partir duquel l’agence construit ses idées. Le logo s’appuie sur ces lignes tout en les traversant.</p></li>
+          <li><span>3</span><p>Cette inclinaison symbolise la capacité à sortir du cadre, à penser autrement et à proposer des solutions adaptées plutôt que standardisées.</p></li>
+        </ol>
+        </div>
+      </figure>
+
+      <div class="type-part">
+        <img decoding="async" class="type-specimen reveal" src="img/typographie-noctalis.svg" alt="Typographies Noctalis : Poppins (Light, Regular, SemiBold) pour les textes, Funnel Display (Regular, Bold, ExtraBold) pour les titres">
+      </div>
+      </div>
+
+      <div class="case-row part" id="site">
+        <img decoding="async" class="reveal" src="img/noctalis-hero.jpg" alt="Noctalis — accueil « Propulser vos projet. »">
+        <img decoding="async" class="reveal" src="img/noctalis-services.jpg" alt="Noctalis à votre service : cadrage, conception, visibilité, pilotage">
+        <img decoding="async" class="reveal" src="img/noctalis-materiel.jpg" alt="Matériel de pro : caméras 4K, set éclairage, micro">
+        <img decoding="async" class="reveal" src="img/noctalis-leaders.jpg" alt="Leaders innovants : Thomas Milhau, co-fondateur">
+      </div>
+
+      <div class="card-study part" id="mockups">
+        <div class="diag-pair reveal">
+          <img decoding="async" class="card-diagram" src="img/explication-recto.svg" alt="Schéma annoté du recto : rayon ergonomique, zone de marque, bloc de coordonnées, zone de préhension">
+          <img decoding="async" class="card-diagram" src="img/explication-verso.svg" alt="Schéma annoté du verso : zone de respiration, ancrage inférieur, accès direct, URL contextualisé">
+        </div>
+        <div class="card-pair reveal">
+          <div class="card-col">
+            <img decoding="async" class="card-img" src="img/carte-recto-blanc.jpg" alt="Carte de visite Noctalis blanche, recto : Thomas Milhau, co-fondateur">
+            <img decoding="async" class="card-img" src="img/carte-verso-blanc.jpg" alt="Carte de visite Noctalis blanche, verso : QR code et « Créer avec sens. »">
+          </div>
+          <div class="card-col">
+            <img decoding="async" class="card-img card-img--dark" src="img/carte-recto.jpg" alt="Carte de visite Noctalis noire, recto : Thomas Milhau, co-fondateur">
+            <img decoding="async" class="card-img card-img--dark" src="img/carte-verso.jpg" alt="Carte de visite Noctalis noire, verso : QR code et « Créer avec sens. »">
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="snap-end" aria-hidden="true"></div>
+</main>
+
+
+<script src="js/main.js?v=1796978806"></script>
+</body>
+</html>
