@@ -1000,7 +1000,7 @@ html{background:#000}
 /* Pied de page commun à tout le site — repris de la maquette Figma (cadre de 1440 × 395) :
    coordonnées en haut à gauche, liens légaux en bas à gauche, grand logo cr. calé en bas à droite */
 .site-footer{position:relative;z-index:1;overflow:hidden;box-sizing:border-box;
-  display:flex;flex-direction:column;justify-content:space-between;gap:48px;
+  display:flex;flex-direction:column;justify-content:flex-start;gap:32px;  /* même écart entre coordonnées et liens légaux que sur mobile */
   min-height:min(27.43vw,395px);margin-top:12vh;
   padding:min(3.06vw,44px) var(--pad) min(3.4vw,49px) clamp(170px,13vw,230px);
   color:#fff;font-weight:400}
