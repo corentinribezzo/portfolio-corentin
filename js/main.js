@@ -469,5 +469,5 @@ new MutationObserver(() => {
     const wd = (first + d - 1) % 7, free = wd < 5 && d >= now.getDate();
     cells += '<i class="' + (free ? 'free' : '') + '">' + d + '</i>';
   }
-  box.innerHTML = '<div class="cal-preview" aria-hidden="true"><div class="cal-month"><span>‹</span>' + name.charAt(0).toUpperCase() + name.slice(1) + '<span>›</span></div><div class="cal-grid">' + cells + '</div><p class="cal-note">Aperçu : le vrai calendrier Cal.com s’affichera ici.</p></div>';
+  box.innerHTML = '<div class="cal-preview" aria-hidden="true"><div class="cal-month"><span>‹</span>' + name.charAt(0).toUpperCase() + name.slice(1) + '<span>›</span></div><div class="cal-grid">' + cells + '</div><p class="cal-note">Prise de rendez-vous en ligne bientôt disponible.</p></div>';
 })();
