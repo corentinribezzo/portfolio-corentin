@@ -358,7 +358,7 @@ new MutationObserver(() => {
   const msg = document.getElementById('cf-message'), count = document.getElementById('cf-count');
   if (msg && count) {
     const max = +msg.getAttribute('maxlength') || 1000;
-    const upd = () => { count.textContent = msg.value.length + ' / ' + max; count.classList.toggle('is-full', msg.value.length >= max); };
+    const upd = () => { count.textContent = msg.value.length + ' / ' + max; count.classList.toggle('is-full', msg.value.length >= max - 10); };
     msg.addEventListener('input', upd); upd();
   }
   form.addEventListener('submit', e => {
