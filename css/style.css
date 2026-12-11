@@ -1101,3 +1101,11 @@ html{background:#000}
 .legal-page .legal-list li::before{content:"";position:absolute;left:0;top:.62em;width:.22em;height:.22em;background:currentColor}
 .legal-page section p + .legal-list{margin-top:.6em}
 @media (max-width:820px){ .legal-page .legal-list{font-size:21px} .legal-page .legal-date{font-size:21px!important} }
+
+/* iPhone (Safari) : la zone sous la page, derrière la barre d'adresse, prend la couleur du pied de page
+   (#141414) au lieu du noir : le pied de page se prolonge jusqu'en bas de l'écran.
+   Le corps de la page reste noir ; en haut, cette couleur se confond avec la barre de menu, déjà en #141414. */
+@media (max-width:820px){
+  html{background:#141414!important}
+  body{background:#000}
+}
