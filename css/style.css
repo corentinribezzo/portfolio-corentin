@@ -1035,7 +1035,6 @@ html{background:#000}
 .contact-form fieldset{border:0;margin:0;padding:0;min-width:0}
 .cf-label{display:block;padding:0;margin:0 0 .5em;color:var(--muted)}
 .cf-subjects{display:flex;flex-wrap:wrap;gap:.2em 1em}
-.cf-subjects legend{float:left;width:100%}
 .cf-subjects label{cursor:pointer;position:relative}
 .cf-subjects input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .cf-subjects span{color:var(--muted);transition:color .3s}
