@@ -1136,3 +1136,25 @@ html{background:#000}
 @media (max-width:820px){
   body.project-page.ps-open::before{height:calc(var(--barh) + var(--ps-list-h, 0px))!important}
 }
+
+/* Sommaire des projets — ouverture / repli (ordinateur et mobile).
+   La liste se déroule et se replie par le bas (clip-path) au même rythme que le bandeau du haut :
+   le repli suit exactement les mots. Les mots glissent légèrement vers le haut en s'effaçant.
+   Quand on fait défiler la page sommaire ouvert, il se replie plus vite (classe .ps-fast). */
+.ps-sticky .ps-list{clip-path:inset(0 0 100% 0)!important;visibility:hidden;
+  transition:clip-path .35s var(--ease),visibility 0s linear .35s!important}
+.ps-sticky.open .ps-list{clip-path:inset(0 0 0 0)!important;visibility:visible;
+  transition:clip-path .4s var(--ease),visibility 0s!important}
+.ps-sticky .ps-list li{opacity:0;filter:none!important;transform:translateY(-.5em);
+  transition:opacity .25s var(--ease),transform .35s var(--ease)!important;transition-delay:0s!important}
+.ps-sticky.open .ps-list li{opacity:1;transform:none;transition:opacity .35s var(--ease),transform .4s var(--ease)!important}
+.ps-sticky.open .ps-list li:nth-child(2){transition-delay:.04s!important}
+.ps-sticky.open .ps-list li:nth-child(3){transition-delay:.08s!important}
+.ps-sticky.open .ps-list li:nth-child(4){transition-delay:.12s!important}
+body.project-page::before{transition:height .35s var(--ease) 0s,opacity .3s var(--ease)!important}
+body.project-page.ps-open::before{transition:height .4s var(--ease) 0s,opacity .3s var(--ease)!important}
+/* repli rapide au défilement */
+body.ps-fast .ps-sticky .ps-list{transition:clip-path .18s ease-in,visibility 0s linear .18s!important}
+body.ps-fast .ps-sticky .ps-list li{transition:opacity .14s ease-in,transform .18s ease-in!important;transition-delay:0s!important}
+body.ps-fast.project-page::before{transition:height .18s ease-in 0s,opacity .3s var(--ease)!important}
+body.ps-fast .ps-sticky .ps-chev{transition-duration:.18s}

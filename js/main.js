@@ -248,6 +248,9 @@ document.querySelectorAll('.project-switch').forEach(sw => {
     if (Math.abs(scrollY - y0) < 8) return;
     if (document.body.classList.contains('menu-open')) setMenu(false);
     document.querySelectorAll('.project-switch.open').forEach(sw => {
+      /* repli rapide quand on fait défiler la page */
+      document.body.classList.add('ps-fast');
+      clearTimeout(window.__psFastT); window.__psFastT = setTimeout(() => document.body.classList.remove('ps-fast'), 260);
       sw.classList.remove('open');
       sw.querySelector('.ps-current').setAttribute('aria-expanded', false);
       document.body.classList.remove('ps-open');
