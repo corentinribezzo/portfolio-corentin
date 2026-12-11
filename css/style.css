@@ -1043,6 +1043,8 @@ html{background:#000}
 /* Curseur de choix : le petit carré de la marque (celui du logo cr.) parcourt les sujets
    tant qu'aucun n'est choisi, puis se pose devant celui qu'on sélectionne. Les mots ne bougent jamais. */
 .cf-subjects{position:relative}
+.cf-subjects .cf-prompt{float:left;width:100%;padding:0;margin:0 0 .5em;color:var(--muted);transition:color .3s}
+.cf-subjects.is-missing .cf-prompt{color:#ff5a4f}
 .cf-subjects .cf-cursor{position:absolute;left:0;top:0;width:.24em;height:.24em;background:#fff;pointer-events:none;
   transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s;will-change:transform}
 .cf-subjects.is-chosen .cf-cursor{transition-duration:.3s}

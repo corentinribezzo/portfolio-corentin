@@ -367,7 +367,7 @@ new MutationObserver(() => {
     if (!form.querySelector('input[name=sujet]:checked')) {
       const g = form.querySelector('.cf-subjects');
       g.classList.add('is-missing');
-      status.textContent = 'Choisissez d’abord un sujet.';
+      status.textContent = 'Choisissez d’abord un thème.';
       g.querySelector('input').focus({preventScroll: true});
       g.scrollIntoView({block: 'center', behavior: 'smooth'});
       return;
@@ -418,7 +418,7 @@ new MutationObserver(() => {
     l.addEventListener('mouseleave', () => { hover = null; const c = checked(); if (c) place(c); });
     l.querySelector('input').addEventListener('change', () => {
       stop(); g.classList.add('is-chosen'); g.classList.remove('is-missing');
-      const s = document.querySelector('.cf-status'); if (s && /sujet/.test(s.textContent)) s.textContent = '';
+      const s = document.querySelector('.cf-status'); if (s && /thème/.test(s.textContent)) s.textContent = '';
       place(l);
     });
     l.querySelector('input').addEventListener('focus', () => place(l));
