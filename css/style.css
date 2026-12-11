@@ -1259,8 +1259,5 @@ html[data-theme=light] .sf-logo img{filter:invert(1)}
   html[data-theme=light] .side-nav, html[data-theme=light] .project-page .side-nav{background-color:var(--tile)!important}
 }
 html[data-theme=light] body::before,html[data-theme=light] .ps-list{background-color:rgba(255,255,255,.6)}
-/* Visuels de charte dessinés en blanc (typographie, repères, palette, déclinaisons) : en clair, ils gardent leur fond noir d'origine */
-html[data-theme=light] img[src*="typographie-noctalis"],html[data-theme=light] img[src*="repere-logo-noctalis"],
-/* cr. — Déclinaisons et palette : en clair, versions dédiées (fond blanc, le blanc du logo passe en noir, gris et vert inchangés) */
+/* Visuels de charte (cr. et Noctalis) : en clair, versions dédiées (fond blanc, le blanc du logo passe en noir, gris et vert inchangés) */
 html[data-theme=light] img[data-src-light]{background:none}
-html[data-theme=light] .logo-col .logo-grid{width:auto;max-width:100%;align-self:flex-start;aspect-ratio:1/1}
