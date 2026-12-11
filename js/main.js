@@ -444,3 +444,30 @@ new MutationObserver(() => {
     if (prev && history.length > 1) { e.preventDefault(); history.back(); }
   });
 })();
+
+/* Page Contact : calendrier de prise de rendez-vous (Cal.com, thème sombre, accent blanc).
+   Renseigner CAL_LINK (ex. "corentinribezzo/30min") une fois le compte Cal.com créé.
+   Tant qu'il est vide, un aperçu statique montre la mise en page. */
+(function(){
+  const box = document.getElementById('cal-inline');
+  if (!box) return;
+  const CAL_LINK = '';
+  if (CAL_LINK) {
+    (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+    Cal("init", "rdv", {origin: "https://app.cal.com"});
+    Cal.ns.rdv("inline", {elementOrSelector: "#cal-inline", calLink: CAL_LINK, config: {layout: "month_view", theme: "dark"}});
+    Cal.ns.rdv("ui", {theme: "dark", hideEventTypeDetails: true, layout: "month_view",
+      cssVarsPerTheme: {dark: {"cal-brand": "#ffffff", "cal-bg": "#141414", "cal-bg-muted": "#000000", "cal-border": "#262626"}}});
+    return;
+  }
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+  const name = now.toLocaleDateString('fr-FR', {month: 'long', year: 'numeric'});
+  let cells = ['L','M','M','J','V','S','D'].map(d => '<b>' + d + '</b>').join('');
+  for (let i = 0; i < first; i++) cells += '<i class="empty"></i>';
+  for (let d = 1; d <= days; d++) {
+    const wd = (first + d - 1) % 7, free = wd < 5 && d >= now.getDate();
+    cells += '<i class="' + (free ? 'free' : '') + '">' + d + '</i>';
+  }
+  box.innerHTML = '<div class="cal-preview" aria-hidden="true"><div class="cal-month"><span>‹</span>' + name.charAt(0).toUpperCase() + name.slice(1) + '<span>›</span></div><div class="cal-grid">' + cells + '</div><p class="cal-note">Aperçu : le vrai calendrier Cal.com s’affichera ici.</p></div>';
+})();
