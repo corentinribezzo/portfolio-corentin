@@ -1011,13 +1011,13 @@ html{background:#000}
 .sf-legal{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:6px 30px;font-size:14px;line-height:1;letter-spacing:-.01em}
 .sf-legal li{display:flex;align-items:baseline;gap:4px}
 .sf-legal li::before{content:"";flex:none;width:.28em;height:.28em;background:currentColor}
-.sf-logo{position:absolute;right:min(.28vw,4px);bottom:0;width:min(36.2vw,521px);line-height:0}
+.sf-logo{position:absolute;z-index:0;right:0;bottom:0;width:min(36.2vw,521px);line-height:0;pointer-events:none;user-select:none}
 .sf-logo img{display:block;width:100%;height:auto}
 @media (max-width:820px){
   .site-footer{min-height:0;gap:32px;margin-top:16vw;padding:40px var(--pad) 0}
   .sf-contact{font-size:7.4vw}
   .sf-legal{flex-direction:column;gap:10px}
-  .sf-logo{position:relative;right:auto;align-self:flex-end;width:72vw;margin-right:calc(-1 * var(--pad) + 4px);margin-top:8px}
+  .sf-logo{position:relative;right:auto;align-self:flex-end;width:72vw;margin-right:calc(-1 * var(--pad));margin-top:8px}
 }
 /* La dernière partie d'un projet n'a plus besoin d'occuper l'écran : le pied de page prend le relais */
 @media (max-width:820px){
