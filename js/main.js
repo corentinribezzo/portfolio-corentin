@@ -441,3 +441,13 @@ new MutationObserver(() => {
     if (prev && history.length > 1) { e.preventDefault(); history.back(); }
   });
 })();
+
+/* iPhone : teinte du bas de Safari (voir .chin-tint dans le CSS) — active seulement quand le pied de page est visible */
+(function(){
+  const f = document.querySelector('.site-footer');
+  if (!f || !('IntersectionObserver' in window)) return;
+  const t = document.createElement('div'); t.className = 'chin-tint'; t.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(t);
+  new IntersectionObserver(([e]) => document.body.classList.toggle('footer-in-view', e.isIntersecting), {threshold: 0})
+    .observe(f);
+})();
