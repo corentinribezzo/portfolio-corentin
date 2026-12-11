@@ -963,3 +963,11 @@ html{background:#000}
 .cr-texte{margin:0;font-weight:500;font-size:4.63cqi;line-height:1.02;letter-spacing:-.035em;color:rgba(255,255,255,.7)}
 /* cr. mobile : mêmes marges latérales que les autres parties (Identité et Textile touchaient les bords) */
 @media (max-width:820px){ .cr-identite, .cr-textile{padding-inline:var(--pad)} .cr-identite{container-type:inline-size} }
+
+/* Pages projet : les parties remontent juste sous la Présentation, avec le même écart qu'entre deux parties */
+@media (min-width:821px){
+  .project-page .project-head{min-height:0!important;padding-bottom:0!important}
+}
+@media (max-width:820px){
+  .project-page .project-head{min-height:0!important;padding-bottom:12vw!important}
+}
