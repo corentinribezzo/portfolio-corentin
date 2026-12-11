@@ -428,3 +428,16 @@ new MutationObserver(() => {
   document.getElementById('contact-form').addEventListener('submit', () => { if (!checked()) run(); });
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(run, 400));
 })();
+
+/* Flèche retour des pages légales : revient à la page consultée juste avant (si elle est sur ce site),
+   sinon à l'accueil */
+(function(){
+  const a = document.querySelector('.back-link[data-back]');
+  if (!a) return;
+  let prev = null;
+  try { const r = document.referrer && new URL(document.referrer); if (r && r.origin === location.origin && r.pathname !== location.pathname) prev = r; } catch (e) {}
+  if (prev) a.href = prev.pathname + prev.search + prev.hash;
+  a.addEventListener('click', e => {
+    if (prev && history.length > 1) { e.preventDefault(); history.back(); }
+  });
+})();
