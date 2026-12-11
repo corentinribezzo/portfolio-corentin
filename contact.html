@@ -8,7 +8,7 @@
 <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("is-loading")</script>
-<link rel="stylesheet" href="/css/style.css?v=1796994761">
+<link rel="stylesheet" href="/css/style.css?v=1796995225">
 <script>/* Au rechargement : ne pas restaurer l'ancienne position (évite le saut causé par l'aimant) */if("scrollRestoration" in history)history.scrollRestoration="manual";</script>
 
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -30,9 +30,9 @@
   <section class="page-todo contact-page">
     <h1 class="sr-only">Contact</h1>
     <form class="contact-form" id="contact-form" action="mailto:contact@corentinribezzo.fr" method="post" enctype="text/plain" novalidate>
-      <fieldset class="cf-subjects">
+      <fieldset class="cf-subjects" aria-describedby="cf-status">
         <legend class="sr-only">Sujet</legend>
-        <label><input type="radio" name="sujet" value="Projet" checked><span>Projet</span></label>
+        <label><input type="radio" name="sujet" value="Projet" required><span>Projet</span></label>
         <label><input type="radio" name="sujet" value="Collab"><span>Collab</span></label>
         <label><input type="radio" name="sujet" value="Recrutement"><span>Recrutement</span></label>
         <label><input type="radio" name="sujet" value="Autre"><span>Autre</span></label>
@@ -54,7 +54,7 @@
 
       <div class="cf-actions">
         <button class="cf-submit" type="submit">Envoyer<svg viewBox="0 0 22 14" aria-hidden="true"><path d="M1 7h19.5M14.5 1l6 6-6 6"/></svg></button>
-        <p class="cf-status" role="status" aria-live="polite"></p>
+        <p class="cf-status" id="cf-status" role="status" aria-live="polite"></p>
       </div>
     </form>
   </section>
@@ -73,6 +73,6 @@
   <div class="sf-logo" aria-hidden="true"><img src="/img/logo-cr.png" alt="" width="700" height="386" loading="lazy" decoding="async"></div>
 </footer>
 
-<script src="/js/main.js?v=1796994761"></script>
+<script src="/js/main.js?v=1796995225"></script>
 </body>
 </html>

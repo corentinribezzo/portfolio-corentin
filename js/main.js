@@ -364,6 +364,14 @@ new MutationObserver(() => {
   form.addEventListener('submit', e => {
     e.preventDefault();
     const [nom, email, message] = fields;
+    if (!form.querySelector('input[name=sujet]:checked')) {
+      const g = form.querySelector('.cf-subjects');
+      g.classList.add('is-missing');
+      status.textContent = 'Choisissez d’abord un sujet.';
+      g.querySelector('input').focus({preventScroll: true});
+      g.scrollIntoView({block: 'center', behavior: 'smooth'});
+      return;
+    }
     const bad = fields.filter(f => !f.value.trim() || (f.type === 'email' && !f.checkValidity()));
     fields.forEach(f => f.classList.toggle('cf-invalid', bad.includes(f)));
     if (bad.length) {
@@ -371,10 +379,50 @@ new MutationObserver(() => {
       bad[0].focus();
       return;
     }
-    const sujet = (form.querySelector('input[name=sujet]:checked') || {}).value || 'Contact';
+    const sujet = form.querySelector('input[name=sujet]:checked').value;
     const subject = sujet + ' — ' + nom.value.trim();
     const body = message.value.trim() + '\n\n— \n' + nom.value.trim() + '\n' + email.value.trim();
     location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     status.textContent = 'Votre messagerie s’ouvre avec le message prêt à partir.';
   });
+})();
+
+/* Page Contact : curseur de choix du sujet (petit carré de la marque).
+   Tant qu'aucun sujet n'est choisi, il passe d'un mot à l'autre et allume chacun au passage,
+   pour montrer qu'il y a un choix à faire. Au survol il suit la souris ; une fois choisi, il se pose. */
+(function(){
+  const g = document.querySelector('.cf-subjects');
+  if (!g) return;
+  const labels = [...g.querySelectorAll('label')];
+  const cur = document.createElement('span');
+  cur.className = 'cf-cursor'; cur.setAttribute('aria-hidden', 'true');
+  g.appendChild(cur);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i = 0, timer = null, hover = null;
+
+  const place = lab => {
+    const t = lab.querySelector('span'), r = document.createRange(); r.selectNodeContents(t);
+    const b = r.getBoundingClientRect(), gb = g.getBoundingClientRect(), size = cur.offsetWidth;
+    const x = b.left - gb.left - size - size * 1.1;              // juste devant le mot
+    const y = b.top - gb.top + b.height * .78 - size;              // posé sur la ligne de base
+    cur.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    labels.forEach(l => l.classList.toggle('is-lit', l === lab && !checked()));
+  };
+  const checked = () => labels.find(l => l.querySelector('input').checked);
+  const step = () => { if (hover || checked()) return; place(labels[i]); i = (i + 1) % labels.length; };
+  const start = () => { stop(); if (reduce) { place(labels[0]); return; } step(); timer = setInterval(step, 900); };
+  const stop = () => { clearInterval(timer); timer = null; };
+
+  labels.forEach(l => {
+    l.addEventListener('mouseenter', () => { hover = l; place(l); });
+    l.addEventListener('mouseleave', () => { hover = null; const c = checked(); if (c) place(c); });
+    l.querySelector('input').addEventListener('change', () => {
+      stop(); g.classList.add('is-chosen'); g.classList.remove('is-missing');
+      const s = document.querySelector('.cf-status'); if (s && /sujet/.test(s.textContent)) s.textContent = '';
+      place(l);
+    });
+    l.querySelector('input').addEventListener('focus', () => place(l));
+  });
+  addEventListener('resize', () => { const c = checked() || hover || labels[(i + labels.length - 1) % labels.length]; place(c); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
 })();
