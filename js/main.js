@@ -384,7 +384,9 @@ new MutationObserver(() => {
     }
     const sujet = form.querySelector('input[name=sujet]:checked').value;
     const subject = sujet + ' — ' + nom.value.trim();
-    const body = message.value.trim() + '\n\n— \n' + nom.value.trim() + '\n' + email.value.trim();
+    const cal = document.getElementById('cal-inline');
+    const rdv = cal && cal.dataset.rdv ? 'Rendez-vous proposé : ' + cal.dataset.rdv + '\n\n' : '';
+    const body = rdv + message.value.trim() + '\n\n— \n' + nom.value.trim() + '\n' + email.value.trim();
     location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     status.textContent = 'Votre messagerie s’ouvre avec le message prêt à partir.';
   });
@@ -445,29 +447,60 @@ new MutationObserver(() => {
   });
 })();
 
-/* Page Contact : calendrier de prise de rendez-vous (Cal.com, thème sombre, accent blanc).
-   Renseigner CAL_LINK (ex. "corentinribezzo/30min") une fois le compte Cal.com créé.
-   Tant qu'il est vide, un aperçu statique montre la mise en page. */
+/* Page Contact : calendrier de prise de rendez-vous, fait main dans la DA du site.
+   On choisit un jour (jours ouvrés à venir), puis un créneau ; la proposition est ajoutée au message envoyé.
+   Recliquer sur le jour ou le créneau choisi le désélectionne. Aucun service extérieur, aucun cookie. */
 (function(){
   const box = document.getElementById('cal-inline');
   if (!box) return;
-  const CAL_LINK = '';
-  if (CAL_LINK) {
-    (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
-    Cal("init", "rdv", {origin: "https://app.cal.com"});
-    Cal.ns.rdv("inline", {elementOrSelector: "#cal-inline", calLink: CAL_LINK, config: {layout: "month_view", theme: "dark"}});
-    Cal.ns.rdv("ui", {theme: "dark", hideEventTypeDetails: true, layout: "month_view",
-      cssVarsPerTheme: {dark: {"cal-brand": "#ffffff", "cal-bg": "#141414", "cal-bg-muted": "#000000", "cal-border": "#262626"}}});
-    return;
-  }
-  const now = new Date(), y = now.getFullYear(), m = now.getMonth();
-  const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
-  const name = now.toLocaleDateString('fr-FR', {month: 'long', year: 'numeric'});
-  let cells = ['L','M','M','J','V','S','D'].map(d => '<b>' + d + '</b>').join('');
-  for (let i = 0; i < first; i++) cells += '<i class="empty"></i>';
-  for (let d = 1; d <= days; d++) {
-    const wd = (first + d - 1) % 7, free = wd < 5 && d >= now.getDate();
-    cells += '<i class="' + (free ? 'free' : '') + '">' + d + '</i>';
-  }
-  box.innerHTML = '<div class="cal-preview" aria-hidden="true"><div class="cal-month"><span>‹</span>' + name.charAt(0).toUpperCase() + name.slice(1) + '<span>›</span></div><div class="cal-grid">' + cells + '</div><p class="cal-note">Prise de rendez-vous en ligne bientôt disponible.</p></div>';
+  const SLOTS = ['9h', '10h', '11h', '14h', '15h', '16h', '17h'];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const minMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const maxMonth = new Date(today.getFullYear(), today.getMonth() + 2, 1);
+  let view = new Date(minMonth), day = null, slot = null;
+  const fmtMonth = d => { const s = d.toLocaleDateString('fr-FR', {month: 'long', year: 'numeric'}); return s.charAt(0).toUpperCase() + s.slice(1); };
+  const fmtDay = d => d.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
+  const same = (a, b) => a && b && a.getTime() === b.getTime();
+
+  box.innerHTML = '<div class="cal-ui">' +
+    '<div class="cal-month"><button type="button" class="cal-nav cal-prev" aria-label="Mois précédent">‹</button><span class="cal-title" aria-live="polite"></span><button type="button" class="cal-nav cal-next" aria-label="Mois suivant">›</button></div>' +
+    '<div class="cal-grid" role="grid"></div>' +
+    '<div class="cal-slots" hidden><p class="cal-sub">Choisir un créneau.</p><div class="cal-slot-list"></div></div>' +
+    '<p class="cal-summary" aria-live="polite"></p></div>';
+  const $ = s => box.querySelector(s);
+  const grid = $('.cal-grid'), slots = $('.cal-slots'), list = $('.cal-slot-list'), summary = $('.cal-summary');
+
+  const render = () => {
+    $('.cal-title').textContent = fmtMonth(view);
+    $('.cal-prev').disabled = view <= minMonth;
+    $('.cal-next').disabled = view >= maxMonth;
+    const y = view.getFullYear(), m = view.getMonth();
+    const first = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
+    let h = ['L','M','M','J','V','S','D'].map(d => '<b aria-hidden="true">' + d + '</b>').join('');
+    for (let i = 0; i < first; i++) h += '<i class="empty"></i>';
+    for (let d = 1; d <= n; d++) {
+      const date = new Date(y, m, d), wd = (date.getDay() + 6) % 7;
+      const ok = wd < 5 && date > today;
+      h += '<button type="button" class="cal-day' + (same(date, day) ? ' is-on' : '') + '" data-d="' + date.getTime() + '"' +
+           (ok ? '' : ' disabled') + ' aria-pressed="' + same(date, day) + '" aria-label="' + fmtDay(date) + '">' + d + '</button>';
+    }
+    grid.innerHTML = h;
+    slots.hidden = !day;
+    list.innerHTML = SLOTS.map(t => '<button type="button" class="cal-slot' + (t === slot ? ' is-on' : '') + '" aria-pressed="' + (t === slot) + '">' + t + '</button>').join('');
+    summary.textContent = day ? ('Rendez-vous proposé : ' + fmtDay(day) + (slot ? ', ' + slot : '') + '.') : '';
+    box.dataset.rdv = day && slot ? fmtDay(day) + ', ' + slot : (day ? fmtDay(day) : '');
+  };
+  $('.cal-prev').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); });
+  $('.cal-next').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); });
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('.cal-day'); if (!b || b.disabled) return;
+    const d = new Date(+b.dataset.d);
+    if (same(d, day)) { day = null; slot = null; } else { day = d; }
+    render();
+  });
+  list.addEventListener('click', e => {
+    const b = e.target.closest('.cal-slot'); if (!b) return;
+    slot = (slot === b.textContent) ? null : b.textContent; render();
+  });
+  render();
 })();
