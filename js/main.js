@@ -415,6 +415,15 @@ new MutationObserver(() => {
       const s = document.querySelector('.cf-status'); if (s && /thème/.test(s.textContent)) s.textContent = '';
     });
   });
+  // Recliquer (ou retaper) sur le thème déjà choisi le désélectionne, sur ordinateur comme sur mobile
+  let last = checked() ? checked().querySelector('input') : null;
+  labels.forEach(l => {
+    const inp = l.querySelector('input');
+    inp.addEventListener('click', () => {
+      if (inp === last) { inp.checked = false; last = null; }
+      else last = inp;
+    });
+  });
   // Si on tente d'envoyer sans thème, le passage se rejoue une fois pour montrer où choisir
   document.getElementById('contact-form').addEventListener('submit', () => { if (!checked()) run(); });
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(run, 400));
