@@ -515,6 +515,10 @@ new MutationObserver(() => {
     if (t === 'light') root.dataset.theme = 'light'; else delete root.dataset.theme;
     if (meta) meta.content = t === 'light' ? '#ffffff' : '#000000';
     btns.forEach(b => { b.textContent = t === 'light' ? 'Mode sombre' : 'Mode clair'; });
+    document.querySelectorAll('img[data-src-light]').forEach(img => {
+      const src = t === 'light' ? img.dataset.srcLight : img.dataset.srcDark;
+      if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    });
   };
   apply(root.dataset.theme === 'light' ? 'light' : 'dark');
   let timer;
