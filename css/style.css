@@ -1246,7 +1246,10 @@ html[data-theme=light] .cal-day:focus-visible,html[data-theme=light] .cal-slot:f
 /* Textes et filets */
 html[data-theme=light] .case-intro{color:#656565}
 html[data-theme=light] .case-row img{background:var(--card)}
-html[data-theme=light] .card-img,html[data-theme=light] [data-panel=noctalis] .card-img--dark{border-color:var(--line)}
+html[data-theme=light] .card-img{border-color:var(--line)}
+/* Noctalis, cartes de visite : en clair, le contour passe des cartes noires aux cartes blanches */
+html[data-theme=light] [data-panel=noctalis] .card-img{border:1px solid var(--line)}
+html[data-theme=light] [data-panel=noctalis] .card-img--dark{border:0}
 html[data-theme=light] .cr-charte img{outline-color:var(--line)}
 html[data-theme=light] .todo h2{color:#e0e0e0}
 html[data-theme=light] .cr-texte,html[data-theme=light] .legal-page section p,html[data-theme=light] .legal-page .legal-list{color:rgba(0,0,0,.7)}
