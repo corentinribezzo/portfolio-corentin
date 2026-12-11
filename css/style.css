@@ -1141,3 +1141,8 @@ body.ps-fast .ps-sticky .ps-list li{transition:opacity .14s ease-in,transform .1
 body.ps-fast.project-page::before{transition:height .18s ease-in 0s,opacity .3s var(--ease)!important}
 body.ps-fast .ps-sticky .ps-chev{transition-duration:.18s}
 
+
+/* Pages légales : le titre commence au même niveau que la phrase d'accroche de l'accueil
+   (« Je suis un designer… »), qui se trouve sous la ligne des mots-clés */
+@media (min-width:821px){ .legal-page h1{margin-top:calc(1.4 * clamp(15px,1.45vw,22px))} }
+@media (max-width:820px){ body[data-page=legal] .legal-page h1{margin-top:calc(1.8 * 21px + 16px)!important} }
