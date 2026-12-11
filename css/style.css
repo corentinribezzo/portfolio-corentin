@@ -1045,7 +1045,7 @@ html{background:#000}
   font:inherit;letter-spacing:inherit;color:var(--fg);background:#141414;border:1px solid transparent;border-radius:0;
   padding:.8em .9em;transition:border-color .2s}
 .contact-form textarea{resize:none;height:9em;overflow-y:auto;line-height:1.25}
-.cf-count{display:block;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:.5em}
+.cf-count{display:block;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px;line-height:1;letter-spacing:0;margin-top:8px}
 .cf-count.is-full{color:var(--fg)}
 .contact-form input:focus,.contact-form textarea:focus{outline:none;border-color:#fff}
 .contact-form .cf-invalid,.contact-form .cf-invalid:focus{border-color:#ff5a4f}
