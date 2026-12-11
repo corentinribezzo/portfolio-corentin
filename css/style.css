@@ -996,3 +996,26 @@ html{background:#000}
   .carousel-btn:disabled{opacity:.35;cursor:default}
   .carousel-btn:focus-visible{outline:1px solid #fff;outline-offset:2px}
 }
+
+/* Pied de page commun à tout le site */
+.site-footer{position:relative;z-index:1;display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:3vw;
+  margin-top:12vh;padding:48px var(--pad) 40px clamp(170px,13vw,230px);border-top:1px solid #262626;color:#fff}
+.sf-logo{display:block;width:64px;transition:opacity .2s}
+.sf-logo img{display:block;width:100%;height:auto}
+.sf-logo:hover{opacity:.6}
+.site-footer{font-size:clamp(15px,1.45vw,22px);font-weight:400;line-height:1.1;letter-spacing:-0.56px}
+.sf-nav{display:flex;flex-wrap:wrap;gap:.2em 1em}
+.sf-nav a{color:var(--muted);text-decoration:none;transition:color .3s}
+.sf-nav a.active,.sf-nav a:hover,.sf-nav a:focus-visible{color:var(--fg)}
+.sf-copy{margin:0;color:var(--muted);white-space:nowrap}
+@media (max-width:820px){
+  .site-footer{grid-template-columns:1fr;align-items:start;gap:28px;margin-top:16vw;padding:40px var(--pad) calc(32px + env(safe-area-inset-bottom,0px))}
+  .sf-logo{width:56px}
+  .site-footer{font-size:21px}
+  .sf-nav{flex-direction:column;gap:.2em}
+  .sf-copy{white-space:normal}
+}
+/* La dernière partie d'un projet n'a plus besoin d'occuper l'écran : le pied de page prend le relais */
+@media (max-width:820px){
+  .project-page .projects .part:last-child{min-height:0!important;padding-bottom:0!important}
+}
