@@ -1045,13 +1045,12 @@ html{background:#000}
 .cf-subjects.is-missing .cf-prompt{color:#ff5a4f}
 .cf-subjects.is-missing label span{color:#ff5a4f}
 .cf-subjects.is-missing label:hover span,.cf-subjects.is-missing label.is-lit span{color:var(--fg)}
-/* Barre sous le thème sélectionné : un fond de 2 px tracé en bas du mot (aucun pseudo-élément,
-   fonctionne partout, Safari iOS compris) ; le mot ne bouge pas */
-.cf-subjects label span{background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;
-  background-position:0 100%;background-size:0 2px;transition:color .3s;
-  padding-bottom:.3em;margin-bottom:-.3em}  /* la barre descend de .3em sous le mot, sans rien décaler */
-.cf-subjects input:checked + span,.cf-subjects label.is-lit span{background-size:100% 2px}  /* aussi pendant le passage d’accueil */
-.cf-subjects input:focus-visible:not(:checked) + span{background-size:100% 1px}
+/* Barre sous le thème : un soulignement qui apparaît en fondu, exactement comme le mot passe en blanc
+   (même durée .3s), sous le mot allumé pendant le passage d'accueil et sous le thème choisi ; le mot ne bouge pas */
+.cf-subjects label span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.42em;
+  text-decoration-skip-ink:none;text-decoration-color:transparent;transition:color .3s,text-decoration-color .3s}
+.cf-subjects input:checked + span,.cf-subjects label.is-lit span{text-decoration-color:var(--fg)}
+.cf-subjects input:focus-visible:not(:checked) + span{text-decoration-color:rgba(255,255,255,.5)}
 .contact-form input[type=text],.contact-form input[type=email],.contact-form textarea{
   -webkit-appearance:none;appearance:none;display:block;width:100%;box-sizing:border-box;margin:0;
   font:inherit;letter-spacing:inherit;color:var(--fg);background:#141414;border:1px solid transparent;border-radius:0;
