@@ -1110,13 +1110,13 @@ html{background:#000}
   body{background:#000}
 }
 
-/* iPhone (Safari 26) : Safari colore la zone sous sa barre d'adresse (le « menton ») d'après la couleur
-   d'un élément fixe opaque qui touche le bas de l'écran. On en place un, couleur du pied de page,
-   qui n'apparaît que lorsque le pied de page est à l'écran : le menton devient #141414 et prolonge
-   le pied de page jusqu'au bas de l'écran ; le reste du temps il reste noir comme la page. */
-.chin-tint{display:none}
+/* iPhone (Safari 26) : Safari colore la zone sous sa barre d'adresse (le « menton ») avec la couleur
+   de fond du body. Quand le pied de page est à l'écran, le body passe en #141414 (couleur du pied de page) :
+   le menton prolonge alors le pied de page jusqu'au bas de l'écran. Le contenu garde un fond noir
+   (main), et l'espace au-dessus du pied de page est une bordure noire pour ne pas changer de couleur. */
 @media (max-width:820px){
-  .chin-tint{display:block;position:fixed;left:0;right:0;bottom:0;height:2px;background-color:#141414;z-index:1;pointer-events:none;
-    opacity:0;visibility:hidden}
-  body.footer-in-view .chin-tint{opacity:1;visibility:visible}
+  main{background:#000}
+  .site-footer{margin-top:0!important;border-top:16vw solid #000}
+  body{transition:background-color .2s}
+  body.footer-in-view{background:#141414}
 }
