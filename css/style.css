@@ -1223,7 +1223,13 @@ html[data-theme=light] body::before,html[data-theme=light] .ps-list{background-c
 /* Visuels de charte (cr. et Noctalis) : en clair, versions dédiées (fond blanc, le blanc du logo passe en noir, gris et vert inchangés) */
 html[data-theme=light] img[data-src-light]{background:none}
 
-/* T-shirt cr. noir : image fixe détourée (fond transparent : suit le mode clair ou sombre) */
-.cr-tshirt{display:flex;justify-content:center}
-.cr-tshirt img{width:auto;max-width:100%;height:min(76vh,760px);object-fit:contain}
-@media (max-width:820px){ .cr-tshirt{padding-inline:var(--pad)} .cr-tshirt img{height:auto;max-height:64vh} }
+/* T-shirt cr. noir : image fixe détourée, posée sur un fond studio éclairé (halo central, bords plus sombres) */
+.cr-tshirt{padding:0}
+.tshirt-stage{position:relative;display:flex;justify-content:center;align-items:center;width:100%;height:min(80vh,780px);overflow:hidden;
+  background:radial-gradient(ellipse 58% 62% at 50% 44%,#474747 0%,#2c2c2c 38%,#161616 72%,#0b0b0b 100%)}
+.tshirt-stage::after{content:"";position:absolute;left:50%;bottom:7%;width:44%;height:5%;transform:translateX(-50%);
+  background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));pointer-events:none}
+.tshirt-stage img{position:relative;z-index:1;width:auto;max-width:80%;height:86%;object-fit:contain}
+html[data-theme=light] .tshirt-stage{background:radial-gradient(ellipse 58% 62% at 50% 44%,#ffffff 0%,#f4f4f4 40%,#e3e3e3 78%,#d9d9d9 100%)}
+html[data-theme=light] .tshirt-stage::after{background:radial-gradient(closest-side,rgba(0,0,0,.22),rgba(0,0,0,0))}
+@media (max-width:820px){ .cr-tshirt{padding-inline:var(--pad)} .tshirt-stage{height:auto;aspect-ratio:4/5} .tshirt-stage img{height:80%;max-width:88%} }
