@@ -863,11 +863,14 @@ html{background:#000}
 /* chaque colonne : recto + verso côte à côte, avec un petit écart, sans déborder de la colonne */
 .card-col{display:grid;grid-template-columns:1fr 1fr;gap:1.2vw;min-width:0}
 .card-col .card-img{min-width:0}
+/* cr. : même intercolonne que les visuels du site Ely Light Studio */
+[data-panel=cr] .card-pair{gap:1.2vw}
 [data-panel=noctalis] .card-img--dark{border:1px solid #262626}
 @media (max-width:820px){
   .diag-pair, .card-pair{grid-template-columns:1fr;gap:12vw}
   .card-pair .card-img{width:100%!important}
   .card-col{gap:3vw}
+  [data-panel=cr] .card-col{gap:1.2vw}
 }
 /* Noctalis : cartes à angles droits */
 [data-panel=noctalis] .card-img, .card-pair .card-img{border-radius:0!important}
