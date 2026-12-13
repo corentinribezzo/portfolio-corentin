@@ -1245,7 +1245,7 @@ html[data-theme=light] .tshirt-stage.fond-palette{box-shadow:inset 0 0 0 1px #d9
 .tshirt-stage.fond-degrade::after,.tshirt-stage.fond-palette::after,.tshirt-stage.fond-vert::after{background:radial-gradient(closest-side,rgba(0,0,0,.4),rgba(0,0,0,0))}
 /* 4. Quatre carrés de la charte, collés en un grand carré : vert | blanc / noir | gris (#808080, gris de la palette) */
 .cr-tshirt:has(.fond-carres){display:flex;justify-content:center}
-.tshirt-stage.fond-carres,html[data-theme=light] .tshirt-stage.fond-carres{width:min(100%,80vh,780px);height:auto;aspect-ratio:1/1;
+.tshirt-stage.fond-carres,html[data-theme=light] .tshirt-stage.fond-carres{width:100%;height:auto;aspect-ratio:1/1;
   background:linear-gradient(#00E476,#00E476) 0 0/50% 50% no-repeat,linear-gradient(#fff,#fff) 100% 0/50% 50% no-repeat,
              linear-gradient(#000,#000) 0 100%/50% 50% no-repeat,linear-gradient(#808080,#808080) 100% 100%/50% 50% no-repeat}
 .tshirt-stage.fond-carres{box-shadow:inset 0 0 0 1px #262626}
