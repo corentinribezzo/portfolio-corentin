@@ -1,0 +1,24 @@
+/* Contour des 4 carrés t-shirt : plus de cadre global ; 1px sur noir (sombre) ou blanc (clair) */
+.tshirt-stage.fond-carres,
+html[data-theme=light] .tshirt-stage.fond-carres{
+  box-shadow:none;
+}
+.tshirt-stage.fond-carres::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  box-sizing:border-box;
+  width:var(--sq);
+  height:var(--sq);
+  left:0;
+  bottom:0;
+  box-shadow:inset 0 0 0 1px #262626;
+}
+html[data-theme=light] .tshirt-stage.fond-carres::before{
+  left:auto;
+  right:0;
+  bottom:auto;
+  top:0;
+  box-shadow:inset 0 0 0 1px #d9d9d9;
+}
