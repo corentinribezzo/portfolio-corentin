@@ -1,4 +1,4 @@
-/* 4 carrés t-shirt : gap = cartes recto-verso ; t-shirt centré dans le carré gris */
+/* 4 carrés + 4 t-shirts : chacun centré dans son carré, padding interne 1.2vw */
 .tshirt-stage.fond-carres,
 html[data-theme=light] .tshirt-stage.fond-carres{
   box-shadow:none;
@@ -17,22 +17,23 @@ html[data-theme=light] .tshirt-stage.fond-carres{
   gap:1.2vw;
   z-index:0;
 }
-.fond-carres-grid .fc{display:block;min-width:0;min-height:0}
-.fond-carres-grid .fc-vert{background:#00E476}
-.fond-carres-grid .fc-blanc{background:#fff}
-.fond-carres-grid .fc-noir{background:#000;box-shadow:inset 0 0 0 1px #262626}
-.fond-carres-grid .fc-gris{
-  background:#808080;
+.fond-carres-grid .fc{
+  min-width:0;
+  min-height:0;
   position:relative;
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:1.2vw; /* même espace interne que l'intercolonne */
+  padding:1.2vw;
   box-sizing:border-box;
 }
+.fond-carres-grid .fc-vert{background:#00E476}
+.fond-carres-grid .fc-blanc{background:#fff}
+.fond-carres-grid .fc-noir{background:#000;box-shadow:inset 0 0 0 1px #262626}
+.fond-carres-grid .fc-gris{background:#808080}
 html[data-theme=light] .fond-carres-grid .fc-noir{box-shadow:none}
 html[data-theme=light] .fond-carres-grid .fc-blanc{box-shadow:inset 0 0 0 1px #d9d9d9}
-.fond-carres-grid .fc-gris img{
+.fond-carres-grid .fc img{
   position:relative;
   z-index:1;
   width:auto;
@@ -42,4 +43,3 @@ html[data-theme=light] .fond-carres-grid .fc-blanc{box-shadow:inset 0 0 0 1px #d
   object-fit:contain;
   display:block;
 }
-.tshirt-stage.fond-carres > img{display:none} /* si ancienne structure */
