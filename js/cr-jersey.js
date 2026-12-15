@@ -1,43 +1,57 @@
-// JS
+const collar = document.querySelector('.cr-collar');
+const modelUrl = '/models/cr-jersey.glb';
 const section = document.querySelector('#tshirt .cr-fit');
 const stage = section?.querySelector('.cr-view');
 const fallback = stage?.querySelector('.cr-art');
 const zoom = stage?.querySelector('input[type="checkbox"]');
 const selected = () => section.querySelector('input[name="cr-coloris"]:checked');
 
-async function mountShirt() {
-  if (!customElements.get('model-viewer')) {
-    await import('https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js');
-  }
 
+function fixedViewer() {
   const viewer = document.createElement('model-viewer');
+  viewer.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;--progress-bar-height:0px';
+  viewer.setAttribute('inert', '');
+  viewer.setAttribute('aria-hidden', 'true');
+  viewer.setAttribute('min-field-of-view', '4deg');
+  viewer.setAttribute('loading', 'eager');
+  viewer.setAttribute('interaction-prompt', 'none');
+  viewer.interpolationDecay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 50;
+  return viewer;
+}
+
+function mountCollar() {
+  const viewer = fixedViewer();
+  viewer.cameraOrbit = '0deg 60deg 1.5m';
+  viewer.cameraTarget = '0m 1.565m 0m';
+  viewer.exposure = 1.35;
+  viewer.addEventListener('load', () => {
+    viewer.fieldOfView = '11.6deg';
+    viewer.jumpCameraToGoal();
+    viewer.style.opacity = '1';
+    collar.classList.add('is-ready');
+  }, { once: true });
+  viewer.addEventListener('error', () => {
+    collar.closest('.cr-textile').hidden = true;
+    viewer.remove();
+  });
+  collar.prepend(viewer);
+  viewer.src = modelUrl;
+}
+
+function mountShirt() {
+  const viewer = fixedViewer();
   const label = zoom.closest('label');
   const events = new AbortController();
   const options = { signal: events.signal };
-  viewer.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;--progress-bar-height:0px';
-  for (const attr of ['camera-controls', 'disable-zoom', 'disable-pan', 'disable-tap']) {
-    viewer.setAttribute(attr, '');
-  }
-  viewer.setAttribute('touch-action', 'pan-y');
-  viewer.setAttribute('interaction-prompt', 'none');
-  viewer.setAttribute('min-camera-orbit', 'auto 48deg auto');
-  viewer.setAttribute('max-camera-orbit', 'auto 132deg auto');
-  viewer.setAttribute('min-field-of-view', '6deg');
-  viewer.setAttribute('loading', 'eager');
-  viewer.cameraOrbit = '0deg 90deg 100%';
-  viewer.fieldOfView = '30deg';
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) viewer.interpolationDecay = 0;
+  viewer.cameraOrbit = '0deg 90deg 1.6m';
 
   function setColor() {
-    const button = selected();
-    viewer.alt = 'T-shirt cr. en 3D — ' + button.getAttribute('aria-label') + '. Faire glisser pour tourner.';
-    viewer.variantName = button.value;
+    viewer.variantName = selected().value;
   }
 
   function frame() {
-    if (zoom.checked) viewer.cameraOrbit = '0deg 90deg 100%';
-    viewer.cameraTarget = zoom.checked ? '0.102m 1.485m 0.074m' : 'auto auto auto';
-    viewer.fieldOfView = zoom.checked ? '10deg' : '30deg';
+    viewer.cameraTarget = zoom.checked ? '0.102m 1.485m 0.074m' : '0m 1.46m 0m';
+    viewer.fieldOfView = zoom.checked ? '9deg' : '15.5deg';
   }
 
   function restoreImages() {
@@ -66,31 +80,40 @@ async function mountShirt() {
     }, options);
     setColor();
     frame();
+    viewer.jumpCameraToGoal();
     zoom.addEventListener('change', frame, options);
     label.style.zIndex = '2';
     fallback.style.display = 'none';
     viewer.style.opacity = '1';
-    viewer.style.pointerEvents = 'auto';
   }, { ...options, once: true });
 
   stage.insertBefore(viewer, label);
-  viewer.src = '/models/cr-jersey.glb';
+  viewer.src = modelUrl;
 }
 
-function start() {
-  mountShirt().catch(error => console.warn('cr. — aperçu en images conservé', error));
-}
 
-if (stage && zoom && fallback && selected()) {
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        observer.disconnect();
-        start();
+function onApproach(element, mount) {
+  if (!element) return;
+  async function start() {
+    try {
+      if (!customElements.get('model-viewer')) {
+        await import('https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js');
       }
-    }, { rootMargin: '250px' });
-    observer.observe(stage);
-  } else {
-    start();
+      mount();
+    } catch (error) {
+      if (element === collar) collar.closest('.cr-textile').hidden = true;
+      console.warn('cr. — modèle 3D indisponible', error);
+    }
   }
+  if (!('IntersectionObserver' in window)) return start();
+  const observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) {
+      observer.disconnect();
+      start();
+    }
+  }, { rootMargin: '350px' });
+  observer.observe(element);
 }
+
+onApproach(collar, mountCollar);
+if (zoom && fallback && selected()) onApproach(stage, mountShirt);
