@@ -12,6 +12,34 @@
 <link rel="stylesheet" href="/css/style.css?v=20261216">
 <!-- CSS -->
 <style>
+  .cr-collar {
+    position: relative; width: 100%; aspect-ratio: 1;
+    overflow: hidden; isolation: isolate; pointer-events: none;
+    background: radial-gradient(ellipse at 48% 35%, #242424, #151515);
+    container-type: inline-size;
+  }
+  .cr-collar:not(.is-ready) > :not(model-viewer) { visibility: hidden }
+  .cr-print {
+    position: absolute; top: 37.5%; left: 44.2%;
+    color: #eee; font-size: .88cqw; font-weight: 500; line-height: 1.19;
+    letter-spacing: -.025em; text-align: left;
+  }
+  .cr-textile .cr-print img { width: 5.2cqw; margin-bottom: .85cqw; filter: none }
+  .cr-fold {
+    position: absolute; left: 54%; top: 64%; width: 75%; height: 75%;
+    transform-origin: top left; transform: rotate(-17deg);
+    background: linear-gradient(90deg, #151515, #1d1d1d 7%, #181818 32%, #131313);
+    border-radius: .7cqw; box-shadow: -1cqw 1cqw 2cqw #0009, inset 0 .25cqw .6cqw #ffffff08;
+  }
+  .cr-fold::before {
+    content: ""; position: absolute; inset: 0 auto 0 4%;
+    border-left: .13cqw dashed #0d0d0d; box-shadow: .2cqw 0 .3cqw #ffffff09;
+  }
+  .cr-collar.is-ready::after {
+    content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(86deg, #fff1 0, transparent .14cqw, #0002 .23cqw);
+    opacity: .14;
+  }
   #tshirt { container-type: inline-size }
   #tshirt .cr-fit {
     --accent: #00e476;
@@ -75,6 +103,7 @@
     height: min(84cqh, 94cqw);
     top: 50%; transform: translate(-50%, -50%);
   }
+  .cr-view:not(:has(:checked)) .cr-art { transform: translateY(39%) scale(1.86) }
   .cr-view:has(:checked) .cr-art { transform: scale(3.2) }
   #tshirt .cr-art img { transition: translate .42s var(--ease, ease) }
   #tshirt .cr-view:has(:checked) img { translate: -9.15% 29.6% }
@@ -176,7 +205,13 @@
       </div>
 
       <div class="cr-textile part" id="textile">
-        <img decoding="async" class="reveal" src="/img/cr-tshirt.jpg" alt="Prototype de t-shirt noir cr., étiquette imprimée au col">
+        <div class="cr-collar" role="img" aria-label="Col du t-shirt noir cr. et étiquette intérieure imprimée, taille M, 100 % coton bio">
+          <div class="cr-print" aria-hidden="true">
+            <img src="/img/logo-cr.png" alt="">
+            TAILLE M<br>100% COTON BIO - 200 G/M²<br>LAVAGE 30°C À L’ENVERS<br>NE PAS SÉCHER EN MACHINE<br>REPASSAGE DOUX À L’ENVERS
+          </div>
+          <div class="cr-fold" aria-hidden="true"></div>
+        </div>
       </div>
 
       <div class="cr-tshirt part" id="tshirt">
@@ -262,6 +297,6 @@
 
 
 <script src="/js/main.js?v=20261216"></script>
-<script type="module" src="/js/cr-jersey.js"></script>
+<script type="module" src="/js/cr-jersey.js?v=20261216"></script>
 </body>
 </html>
