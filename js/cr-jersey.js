@@ -21,11 +21,11 @@ function fixedViewer() {
 
 function mountCollar() {
   const viewer = fixedViewer();
-  viewer.cameraOrbit = '0deg 60deg 1.5m';
-  viewer.cameraTarget = '0m 1.565m 0m';
+  viewer.cameraOrbit = '0deg 48deg 1.5m';
+  viewer.cameraTarget = '0m 1.595m 0m';
   viewer.exposure = 1.35;
   viewer.addEventListener('load', () => {
-    viewer.fieldOfView = '11.6deg';
+    viewer.fieldOfView = '9.8deg';
     viewer.jumpCameraToGoal();
     viewer.style.opacity = '1';
     collar.classList.add('is-ready');
