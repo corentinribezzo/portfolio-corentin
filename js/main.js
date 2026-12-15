@@ -182,64 +182,7 @@ document.querySelectorAll('.audiences').forEach(box => {
   upd();
 });
 
-/* --- Pages projet : sommaire flottant sous le menu --- */
-document.querySelectorAll('.project-switch').forEach(sw => {
-  const btn = sw.querySelector('.ps-current');
-  const list = sw.querySelector('.ps-list');
-  const close = () => { sw.classList.remove('open'); btn.setAttribute('aria-expanded', false); document.body.classList.remove('ps-open'); };
-  btn.addEventListener('click', e => {
-    e.stopPropagation();
-    const open = sw.classList.toggle('open');
-    btn.setAttribute('aria-expanded', open);
-    /* Mobile : la liste agrandit le bandeau flouté du haut (un seul et même menu) */
-    document.body.style.setProperty('--ps-list-h', list.offsetHeight + 'px');
-    document.body.classList.toggle('ps-open', open);
-  });
-  document.addEventListener('click', e => { if (!sw.contains(e.target)) close(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  sw.querySelectorAll('.ps-list a[href^="#"]').forEach(a => a.addEventListener('click', e => {
-    const t = document.querySelector(a.getAttribute('href'));
-    if (!t) return;
-    e.preventDefault(); close();
-    t.scrollIntoView({behavior:'smooth', block:'start'});
-  }));
-  /* Une fois accroché en haut (sous le menu), le bandeau flouté apparaît derrière */
-  /* Une fois accroché, il passe en position fixe (comme la flèche) : il ne bouge plus avec l'effet élastique en bas de page.
-     Un repère invisible garde sa place dans la page pour éviter tout saut. */
-  const mark = document.createElement('div'); mark.className = 'ps-mark'; sw.before(mark);
-  const stuck = () => {
-    sw.classList.remove('is-fixed'); mark.style.height = '0px';
-    const top = parseFloat(getComputedStyle(sw).top) || 0;
-    const on = scrollY > 0 && mark.getBoundingClientRect().top <= top + .5;
-    if (on) { mark.style.height = sw.offsetHeight + 'px'; sw.classList.add('is-fixed'); }
-    document.body.classList.toggle('ps-stuck', on);
-  };
-  addEventListener('scroll', rafify(stuck), {passive:true}); addEventListener('resize', stuck); stuck();
-
-  /* Le nom affiché suit la partie en cours (Sommaire tant qu'aucune partie n'est atteinte) */
-  const label = sw.querySelector('.ps-label');
-  const items = [...sw.querySelectorAll('.ps-list a[href^="#"]')].map(a => ({a, t: document.querySelector(a.getAttribute('href'))})).filter(o => o.t);
-  let current = null;
-  const spy = () => {
-    const line = sw.getBoundingClientRect().bottom + innerHeight * .25;
-    let best = null, bestTop = -Infinity;
-    items.forEach(o => { const top = o.t.getBoundingClientRect().top; if (top <= line && top > bestTop) { bestTop = top; best = o; } });
-    /* tout en bas de la page : la dernière partie visible gagne */
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) {
-      const vis = items.filter(o => o.t.getBoundingClientRect().top < innerHeight);
-      if (vis.length) best = vis.reduce((m, o) => o.t.getBoundingClientRect().top > m.t.getBoundingClientRect().top ? o : m);
-    }
-    if (best === current) return;
-    current = best;
-    items.forEach(o => { o.a.classList.toggle('current', o === best); o.a.parentElement.hidden = (o === best); });
-    label.textContent = best ? best.a.textContent : 'Présentation';
-    document.body.style.setProperty('--ps-list-h', sw.querySelector('.ps-list').offsetHeight + 'px');
-    label.classList.remove('ps-swap'); void label.offsetWidth; label.classList.add('ps-swap');
-  };
-  addEventListener('scroll', rafify(spy), {passive:true}); addEventListener('resize', spy); addEventListener('load', spy); spy();
-});
-
-/* --- Menu burger ou sommaire ouvert : ils se referment dès qu'on fait défiler la page --- */
+/* Le menu mobile se referme dès que la page défile. */
 (function(){
   let y0 = scrollY;
   const watch = () => { y0 = scrollY; };
@@ -247,14 +190,6 @@ document.querySelectorAll('.project-switch').forEach(sw => {
   addEventListener('scroll', () => {
     if (Math.abs(scrollY - y0) < 8) return;
     if (document.body.classList.contains('menu-open')) setMenu(false);
-    document.querySelectorAll('.project-switch.open').forEach(sw => {
-      /* repli rapide quand on fait défiler la page */
-      document.body.classList.add('ps-fast');
-      clearTimeout(window.__psFastT); window.__psFastT = setTimeout(() => document.body.classList.remove('ps-fast'), 260);
-      sw.classList.remove('open');
-      sw.querySelector('.ps-current').setAttribute('aria-expanded', false);
-      document.body.classList.remove('ps-open');
-    });
     y0 = scrollY;
   }, {passive:true});
 })();
@@ -277,16 +212,6 @@ new MutationObserver(() => {
   }, {passive:true});
 })();
 
-/* --- Sommaire : pendant sa fermeture, la ligne remonte exactement au rythme du bandeau --- */
-(function(){
-  let was = document.body.classList.contains('ps-open'), t = 0;
-  new MutationObserver(() => {
-    const now = document.body.classList.contains('ps-open');
-    if (was && !now) { document.body.classList.add('ps-closing'); clearTimeout(t); t = setTimeout(() => document.body.classList.remove('ps-closing'), 700); }
-    was = now;
-  }).observe(document.body, {attributes:true, attributeFilter:['class']});
-})();
-
 /* --- iPhone : après un « tirer pour recharger », la page peut se charger légèrement décalée vers le bas
    (le contenu passe sous le menu). Une fois la page affichée, on la ramène tout en haut si le décalage est petit. --- */
 (function(){
@@ -300,31 +225,6 @@ new MutationObserver(() => {
 (function(){
   const d = document.createElement('div'); d.className = 'sb-tint'; d.setAttribute('aria-hidden','true');
   document.body.prepend(d);
-})();
-
-/* --- Ordinateur, pages projet : petit aimant — quand le défilement s'arrête près du début d'une partie,
-   la page s'y cale en douceur (Safari ignore presque l'aimant CSS « proximity ») --- */
-(function(){
-  if (!document.body.classList.contains('project-page')) return;
-  const parts = [...document.querySelectorAll('.project-page .part, .project-page .type-specimen')];
-  if (!parts.length) return;
-  let t = 0, busy = false;
-  addEventListener('scroll', () => {
-    if (innerWidth <= 820 || busy) return;
-    clearTimeout(t);
-    t = setTimeout(() => {
-      const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      const zone = Math.min(200, innerHeight * .22);
-      let best = null, bd = Infinity;
-      parts.forEach(p => { const d = p.getBoundingClientRect().top - pad; if (Math.abs(d) < Math.abs(bd)) { bd = d; best = p; } });
-      if (!best || Math.abs(bd) < 2 || Math.abs(bd) > zone) return;
-      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2 && bd > 0) return;
-      busy = true;
-      scrollBy({ top: bd, behavior: 'smooth' });
-      setTimeout(() => { busy = false; }, 600);
-    }, 160);
-  }, { passive: true });
-  addEventListener('wheel', () => { if (busy) busy = false; }, { passive: true });
 })();
 
 /* Accueil mobile : flèches du carrousel des derniers projets
