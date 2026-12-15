@@ -88,7 +88,7 @@
   .cr-info legend { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
   .cr-info label {
     position: relative; display: flex; align-items: center;
-    gap: max(12px, 1.2vw); height: calc(100cqi * 48.209 / 487); cursor: pointer;
+    width: fit-content; height: calc(100cqi * 48.209 / 487); cursor: pointer;
   }
   .cr-info .cr-chip {
     flex: none; height: 100%; aspect-ratio: 1;
@@ -97,17 +97,14 @@
   }
   .cr-info label:has(:focus-visible) .cr-chip { outline: 2px solid currentColor; outline-offset: 3px }
   .cr-info label:hover .cr-chip { outline: 1px solid currentColor; outline-offset: 2px }
-  .cr-info .project-desc { opacity: 0; transition: opacity .2s ease }
-  .cr-info input:checked ~ .project-desc { opacity: 1 }
   @media (max-width: 820px) {
     .project-page #tshirt .cr-fit { padding-top: 56px }
     .cr-info fieldset {
       position: relative; grid-template-columns: repeat(4, auto);
-      justify-content: center; padding-bottom: 44px;
+      justify-content: center;
     }
     .cr-info label { position: static; justify-content: center; width: calc(100cqi * 48.209 / 487) }
     .cr-info label::before { content: ""; position: absolute; width: 44px; height: 44px; align-self: center }
-    .cr-info .project-desc { position: absolute; bottom: 0; left: 0; width: 100%; max-width: none; text-align: center; pointer-events: none }
     .cr-fit .cr-view { min-height: 0; height: clamp(210px, 40svh, 520px) }
     .cr-fit .cr-shot small { top: 12px; left: 12px; font-size: 13px }
   }
@@ -207,24 +204,20 @@
             <fieldset>
               <legend>Couleur du T-shirt et du logo</legend>
               <label>
-                <input type="radio" name="cr-coloris" value="noirblanc" checked>
+                <input type="radio" name="cr-coloris" value="noirblanc" checked aria-label="Noir, logo blanc">
                 <span class="cr-chip" style="--ink:#fff" aria-hidden="true"></span>
-                <span class="project-desc">Noir, logo blanc</span>
               </label>
               <label>
-                <input type="radio" name="cr-coloris" value="blancnoir">
+                <input type="radio" name="cr-coloris" value="blancnoir" aria-label="Blanc, logo noir">
                 <span class="cr-chip" style="--ink:#000" aria-hidden="true"></span>
-                <span class="project-desc">Blanc, logo noir</span>
               </label>
               <label>
-                <input type="radio" name="cr-coloris" value="blancvert">
+                <input type="radio" name="cr-coloris" value="blancvert" aria-label="Blanc, logo vert">
                 <span class="cr-chip" style="--ink:#00E476" aria-hidden="true"></span>
-                <span class="project-desc">Blanc, logo vert</span>
               </label>
               <label>
-                <input type="radio" name="cr-coloris" value="grisnoir">
+                <input type="radio" name="cr-coloris" value="grisnoir" aria-label="Gris, logo noir">
                 <span class="cr-chip" style="--ink:#000" aria-hidden="true"></span>
-                <span class="project-desc">Gris, logo noir</span>
               </label>
             </fieldset>
           </div>
