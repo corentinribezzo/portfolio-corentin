@@ -16,14 +16,16 @@
     display: grid; grid-template-columns: 1fr; justify-items: center;
     padding-inline: var(--pad); padding-bottom: 0 !important;
   }
-  .cr-head .project-logo { justify-self: center }
   .project-page #identite { min-height: 0 !important }
   #identite .case-row { margin: 0; align-items: start }
   #identite .case-row img { display: block; background: transparent }
   @media (min-width: 821px) {
     .project-page .project-head.cr-head { padding-top: clamp(66px, 10vh, 132px) }
+    .cr-head .project-grid { width: calc(100% + var(--pad) - clamp(170px, 13vw, 230px)) }
+    .cr-head .project-tile { grid-column: 2 }
   }
   @media (max-width: 820px) {
+    .cr-head .project-tile { translate: calc(50% + var(--pad) / 2) 0 }
     .project-page #identite { margin-block: 8vw 12vw }
     #identite .case-row { grid-template-columns: 1fr; gap: 12vw }
   }
@@ -203,7 +205,9 @@
 
 <main>
   <header class="project-head cr-head">
-    <div class="project-logo project-logo--cr"><h1 class="sr-only">cr. — Corentin Ribezzo</h1><img src="/img/logo-cr.png?v=1796945137" alt="Logo cr."></div>
+    <div class="project-grid">
+      <div class="project-tile project-tile--cr"><h1 class="sr-only">cr. — Corentin Ribezzo</h1><img src="/img/logo-cr.png?v=1796945137" alt="Logo cr."></div>
+    </div>
   </header>
 
   <section class="projects">
