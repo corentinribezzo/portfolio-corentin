@@ -59,7 +59,7 @@
   /* Mobile : chaque partie occupe exactement la hauteur visible (sous la barre du haut) */
   @media (max-width: 820px) {
     /* même hauteur d'apparition que les carrés de la page Collabs, bloc calé à gauche */
-    .project-page .project-head.cr-head { min-height: 100svh !important; padding-block: calc(var(--barh) + var(--pad)) 0 !important; align-content: start !important; justify-items: start !important }
+    .project-page .project-head.cr-head { min-height: 100svh !important; padding-block: calc(var(--barh) + 2 * var(--pad)) 0 !important; align-content: start !important; justify-items: start !important }
     .cr-head .project-info { justify-self: start !important; width: 100% }
     .project-page [data-panel="cr"] > .part {
       box-sizing: border-box; min-height: calc(100svh - var(--barh)) !important;
