@@ -75,7 +75,8 @@
     .cr-head .project-tile { grid-column: 2 }
   }
   @media (max-width: 820px) {
-    .cr-head .project-tile { translate: none !important; grid-column: 1 !important }
+    .cr-head .project-grid { grid-template-columns: 1fr !important }
+    .cr-head .project-tile { translate: none !important; grid-column: 1 !important; width: 100% !important; height: auto !important; aspect-ratio: 1 }
 
   }
   .cr-collar {
