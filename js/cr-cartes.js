@@ -22,16 +22,25 @@ async function loadViewer() {
 }
 
 function mountCards() {
+  // une seule carte, au format paysage : on la fait tourner pour voir le recto puis le verso
   const viewer = document.createElement('model-viewer');
-  viewer.setAttribute('inert', '');
-  viewer.setAttribute('aria-hidden', 'true');
   viewer.setAttribute('loading', 'eager');
+  viewer.setAttribute('camera-controls', '');
+  viewer.setAttribute('disable-zoom', '');
+  viewer.setAttribute('disable-pan', '');
+  viewer.setAttribute('touch-action', 'pan-y');
   viewer.setAttribute('interaction-prompt', 'none');
-  viewer.setAttribute('shadow-intensity', '1');
-  viewer.setAttribute('shadow-softness', '0.35');
+  viewer.setAttribute('auto-rotate', '');
+  viewer.setAttribute('auto-rotate-delay', '2500');
+  viewer.setAttribute('rotation-per-second', '24deg');
+  viewer.setAttribute('min-camera-orbit', 'auto 55deg auto');
+  viewer.setAttribute('max-camera-orbit', 'auto 125deg auto');
+  viewer.setAttribute('shadow-intensity', '0.6');
+  viewer.setAttribute('shadow-softness', '1');
   viewer.setAttribute('exposure', '1.05');
-  viewer.cameraOrbit = '0deg 40deg auto';
-  viewer.fieldOfView = '11deg';
+  viewer.setAttribute('alt', 'Carte de visite cr. au format paysage, recto et verso');
+  viewer.cameraOrbit = '-25deg 80deg auto';
+  viewer.fieldOfView = '17deg';
   const selected = () => section.querySelector('input[name="cr-carte"]:checked');
   const setColor = () => { viewer.variantName = selected().value; };
   viewer.addEventListener('load', () => {
@@ -41,7 +50,7 @@ function mountCards() {
     section.addEventListener('change', e => { if (e.target.name === 'cr-carte') setColor(); });
   }, { once: true });
   stage.append(viewer);
-  viewer.src = '/models/cartes-cr.glb?v=1';
+  viewer.src = '/models/cartes-cr.glb?v=2';
 }
 
 if (stage) {
