@@ -53,7 +53,9 @@
   @media (max-width: 820px) { #supports.part { padding-inline: var(--pad) } #supports .cr-fit .cr-view { width: 100%; min-height: 0; aspect-ratio: 4 / 5 } }
   /* Mobile : chaque partie occupe exactement la hauteur visible (sous la barre du haut) */
   @media (max-width: 820px) {
-    .project-page .project-head.cr-head { min-height: 100svh !important; padding-block: calc(var(--barh) + var(--pad)) var(--pad) !important }
+    /* même hauteur d'apparition que les carrés de la page Collabs, bloc calé à gauche */
+    .project-page .project-head.cr-head { min-height: 100svh !important; padding-block: calc(133.8px + var(--sat, 0px)) 0 !important; align-content: start !important; justify-items: start !important }
+    .cr-head .project-info { justify-self: start !important; width: 100% }
     .project-page [data-panel="cr"] > .part {
       box-sizing: border-box; min-height: calc(100svh - var(--barh)) !important;
       display: grid !important; align-content: center; padding-block: 0 !important; margin-block: 0 !important;
@@ -69,7 +71,7 @@
     .cr-head .project-tile { grid-column: 2 }
   }
   @media (max-width: 820px) {
-    .cr-head .project-tile { translate: calc(50% + var(--pad) / 2) 0 }
+    .cr-head .project-tile { translate: none !important; grid-column: 1 !important }
 
   }
   .cr-collar {
