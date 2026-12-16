@@ -19,10 +19,39 @@
     align-content: center;
   }
   /* Ouverture : le carré de marque seul à l'écran, à la même taille que sur la page Collabs */
+  /* Partie 2 : même apparition verticale que les mots-clés de l'accueil, même écart avec le lien */
+  .project-page #identite.part { display: block !important; min-height: 100vh !important; min-height: 100svh !important; padding-top: 27vh !important }
+  #identite .project-info { gap: 0; font-size: clamp(15px, 1.45vw, 22px) }
+  #identite .project-info > .project-desc + .project-desc { margin-top: .3em }
+  @media (max-width: 820px) {
+    .project-page #identite.part { padding-top: 26px !important; min-height: calc(100svh - var(--barh)) !important }
+    #identite .project-info { font-size: 21px }
+    #identite .project-info > .project-desc + .project-desc { margin-top: .7em }
+  }
+  /* Partie 3 : les quatre déclinaisons, en pleine largeur, apparaissent une à une */
+  .cr-logos.part { display: grid !important; grid-template-columns: 1fr 1fr; column-gap: 3.9cqi; row-gap: 4.1cqi; container-type: inline-size; align-content: center }
+  .cr-logos img { width: 100%; height: auto; display: block }
+  @media (prefers-reduced-motion: no-preference) {
+    .cr-logos.is-armed img { opacity: 0; transform: translateY(14px); transition: opacity .7s var(--ease, ease), transform .7s var(--ease, ease) }
+    .cr-logos.is-armed.is-in img { opacity: 1; transform: none }
+    .cr-logos.is-in img:nth-child(2) { transition-delay: .35s }
+    .cr-logos.is-in img:nth-child(3) { transition-delay: .7s }
+    .cr-logos.is-in img:nth-child(4) { transition-delay: 1.05s }
+  }
+  @media (max-width: 820px) { .cr-logos.part { padding-inline: var(--pad) } }
+  /* Partie 4 : cartes de visite en 3D, mêmes codes que la présentation des t-shirts */
+  #supports { container-type: inline-size }
+  #supports .cr-fit { --fond-blanche: #141414; --fond-noire: #ececec; width: 100%; color: var(--fg) }
+  #supports .cr-view { background: var(--fond-blanche) }
+  #supports .cr-fit:has([value="noire"]:checked) .cr-view { background: var(--fond-noire) }
+  #supports .cr-view model-viewer { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .4s ease; --progress-bar-height: 0px; background: transparent }
+  #supports .cr-info { min-width: 0; align-self: start; gap: inherit }
+  .cr-info input[value="blanche"] + .cr-chip::after { border-color: #000 }
+  @media (min-width: 821px) { #supports .cr-fit { grid-template-columns: calc(50% - 1.5vw) auto 1fr } #supports .cr-view { aspect-ratio: 24 / 25; align-self: start } }
+  @media (max-width: 820px) { #supports.part { padding-inline: var(--pad) } #supports .cr-fit .cr-view { width: 100%; min-height: 0; aspect-ratio: 4 / 5 } }
   /* Texte d'identité : mêmes caractéristiques que le cartel des t-shirts */
   #identite .cr-texte.project-desc { font-size: clamp(15px, 1.45vw, 22px); font-weight: inherit; line-height: 1.3; letter-spacing: -.02em; color: var(--fg); max-width: 34em }
   @media (max-width: 820px) { #identite .cr-texte.project-desc { font-size: 21px } }
-  .project-page #identite { min-height: 0 !important }
 
 
   @media (min-width: 821px) {
@@ -31,7 +60,6 @@
   }
   @media (max-width: 820px) {
     .cr-head .project-tile { translate: calc(50% + var(--pad) / 2) 0 }
-    .project-page #identite { margin-block: 8vw 12vw }
 
   }
   .cr-collar {
@@ -219,21 +247,33 @@
     <div class="project-panel" data-panel="cr">
       <div class="cr-identite part" id="identite">
         <div class="project-info">
-          <p class="cr-texte project-desc reveal">Le logotype associe les initiales de Corentin Ribezzo dans une signature sobre et affirmée. Des lettres minuscules ponctuées d’un carré, clin d’œil aux repères des outils de création. Inter Medium, unique police et graisse de l’identité pour prolonger l’esprit. Son dessin sobre et précis traduit une recherche de simplicité. La hiérarchie repose sur les tailles, les opacités et, ponctuellement, la couleur. Cette continuité donne une voix homogène aux contenus, tout en laissant les informations essentielles se distinguer naturellement.</p>
+          <p class="cr-texte project-desc">Le logotype associe les initiales de Corentin Ribezzo dans une signature sobre et affirmée. Des lettres minuscules ponctuées d’un carré, clin d’œil aux repères des outils de création. Inter Medium, unique police et graisse de l’identité pour prolonger l’esprit. Son dessin sobre et précis traduit une recherche de simplicité. La hiérarchie repose sur les tailles, les opacités et, ponctuellement, la couleur. Cette continuité donne une voix homogène aux contenus, tout en laissant les informations essentielles se distinguer naturellement.</p>
           <p class="project-desc"><a class="project-link" href="/docs/charte-graphique-cr.pdf" download="Charte graphique cr. — Corentin Ribezzo.pdf">Télécharger la charte graphique (PDF)</a></p>
         </div>
-        <img decoding="async" class="reveal" src="/img/cr-declinaisons.svg?v=1796945974" data-src-dark="/img/cr-declinaisons.svg?v=1796945974" data-src-light="/img/cr-declinaisons-clair.svg?v=1797014461" alt="Déclinaisons du logotype cr. en noir, gris, vert et noir au point vert">
       </div>
 
-      <div class="card-study part" id="supports">
-        <div class="card-pair reveal">
-          <div class="card-col">
-            <img decoding="async" class="card-img" src="/img/cr-carte-h-recto.jpg" alt="Carte de visite cr. horizontale, recto : « Design de produit numérique »">
-            <img decoding="async" class="card-img" src="/img/cr-carte-h-verso.jpg" alt="Carte de visite cr. horizontale, verso : QR code et coordonnées">
-          </div>
-          <div class="card-col">
-            <img decoding="async" class="card-img" src="/img/cr-carte-v-recto.jpg" alt="Carte de visite cr. verticale, recto : « Design de produit numérique »">
-            <img decoding="async" class="card-img" src="/img/cr-carte-v-verso.jpg" alt="Carte de visite cr. verticale, verso : coordonnées et QR code">
+      <div class="cr-logos part" id="declinaisons" role="img" aria-label="Les quatre déclinaisons du logotype cr. : blanc, gris, vert, et blanc au point vert">
+        <img decoding="async" src="/img/cr-declinaison-1.svg?v=1" data-src-dark="/img/cr-declinaison-1.svg?v=1" data-src-light="/img/cr-declinaison-1-clair.svg?v=1" alt="">
+        <img decoding="async" src="/img/cr-declinaison-2.svg?v=1" data-src-dark="/img/cr-declinaison-2.svg?v=1" data-src-light="/img/cr-declinaison-2-clair.svg?v=1" alt="">
+        <img decoding="async" src="/img/cr-declinaison-3.svg?v=1" data-src-dark="/img/cr-declinaison-3.svg?v=1" data-src-light="/img/cr-declinaison-3-clair.svg?v=1" alt="">
+        <img decoding="async" src="/img/cr-declinaison-4.svg?v=1" data-src-dark="/img/cr-declinaison-4.svg?v=1" data-src-light="/img/cr-declinaison-4-clair.svg?v=1" alt="">
+      </div>
+
+      <div class="cr-cartes part" id="supports">
+        <div class="cr-fit card-pair">
+          <div class="cr-view" role="img" aria-label="Cartes de visite cr., recto et verso, posées à plat"></div>
+          <div class="cr-info">
+            <fieldset>
+              <legend>Couleur des cartes de visite</legend>
+              <label>
+                <input type="radio" name="cr-carte" value="blanche" checked aria-label="Cartes blanches">
+                <span class="cr-chip" style="--fond:#fff" aria-hidden="true"></span>
+              </label>
+              <label>
+                <input type="radio" name="cr-carte" value="noire" aria-label="Cartes noires">
+                <span class="cr-chip" style="--fond:#000" aria-hidden="true"></span>
+              </label>
+            </fieldset>
           </div>
         </div>
       </div>
@@ -333,5 +373,6 @@
 <script src="/js/main.js?v=20261216"></script>
 <script type="module" src="/js/cr-jersey.js?v=20261216c"></script>
 <script src="/js/cr-aimant.js?v=1" defer></script>
+<script type="module" src="/js/cr-cartes.js?v=1"></script>
 </body>
 </html>
