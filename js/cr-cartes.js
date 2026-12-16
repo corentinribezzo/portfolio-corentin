@@ -4,10 +4,18 @@
 const logos = document.querySelector('.cr-logos');
 if (logos && 'IntersectionObserver' in window) {
   logos.classList.add('is-armed');
-  const seen = new IntersectionObserver(entries => {
-    if (entries.some(e => e.isIntersecting)) { logos.classList.add('is-in'); seen.disconnect(); }
-  }, { threshold: 0.35 });
-  seen.observe(logos);
+  if (matchMedia('(max-width: 820px)').matches) {
+    // mobile : les déclinaisons sont empilées, chacune apparaît brièvement quand le défilement l'atteint
+    const each = new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); each.unobserve(e.target); }
+    }, { threshold: 0.3 });
+    logos.querySelectorAll('img').forEach(img => each.observe(img));
+  } else {
+    const seen = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { logos.classList.add('is-in'); seen.disconnect(); }
+    }, { threshold: 0.35 });
+    seen.observe(logos);
+  }
 }
 
 // Partie 4 : cartes de visite posées à plat, blanches ou noires (variantes du même modèle)

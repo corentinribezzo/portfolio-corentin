@@ -42,6 +42,10 @@
     .cr-logos.is-in img:nth-child(3) { transition-delay: .6s }
     .cr-logos.is-in img:nth-child(4) { transition-delay: .9s }
   }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 820px) {
+    .cr-logos.is-armed img { transition: opacity .45s ease; transition-delay: 0s !important }
+    .cr-logos.is-armed img.is-in { opacity: 1 }
+  }
   @media (max-width: 820px) { .cr-logos.part { padding-inline: var(--pad); grid-template-columns: 1fr !important; row-gap: 8vw !important } }
   /* Partie 4 : cartes de visite en 3D, mêmes codes que la présentation des t-shirts */
   #supports { container-type: inline-size }
@@ -385,6 +389,6 @@
 <script src="/js/main.js?v=20261216"></script>
 <script type="module" src="/js/cr-jersey.js?v=20261216c"></script>
 <script src="/js/cr-aimant.js?v=2" defer></script>
-<script type="module" src="/js/cr-cartes.js?v=3"></script>
+<script type="module" src="/js/cr-cartes.js?v=4"></script>
 </body>
 </html>
