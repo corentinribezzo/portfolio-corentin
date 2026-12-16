@@ -7,10 +7,11 @@
     .filter(el => el && !el.hidden && el.offsetHeight > 0);
   const top = el => el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const mobile = matchMedia('(max-width: 820px)');   // sur mobile : défilement libre, sans verrouillage
   let timer = 0, until = 0, touching = false;
 
   function settle() {
-    if (touching || performance.now() < until || document.body.classList.contains('menu-open')) return;
+    if (mobile.matches || touching || performance.now() < until || document.body.classList.contains('menu-open')) return;
     const y = scrollY, zone = innerHeight * 0.3;
     let target = null, gap = Infinity;
     for (const el of parts()) {
