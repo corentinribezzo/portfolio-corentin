@@ -24,8 +24,8 @@
     [data-panel="cr"] > .part > * { scroll-margin-top: clamp(82px, 10vh, 132px) }
   }
   .project-page #identite { min-height: 0 !important }
-  #identite .case-row { margin: 0; align-items: start }
-  #identite .case-row img { display: block; background: transparent }
+
+
   @media (min-width: 821px) {
     .cr-head .project-grid { width: calc(100% + var(--pad) - clamp(170px, 13vw, 230px)) }
     .cr-head .project-tile { grid-column: 2 }
@@ -33,7 +33,7 @@
   @media (max-width: 820px) {
     .cr-head .project-tile { translate: calc(50% + var(--pad) / 2) 0 }
     .project-page #identite { margin-block: 8vw 12vw }
-    #identite .case-row { grid-template-columns: 1fr; gap: 12vw }
+
   }
   .cr-collar {
     position: relative; width: 100%; aspect-ratio: 1;
@@ -219,13 +219,11 @@
   <section class="projects">
     <div class="project-panel" data-panel="cr">
       <div class="cr-identite part" id="identite">
-        <div class="case-row">
-          <div class="project-info">
-            <p class="project-desc">Deux lettres minuscules, ponctuées d’un carré : un clin d’œil aux repères des outils de création. cr. est une signature sobre, en noir, en gris et d’un seul accent vert, pensée pour s’effacer derrière les projets qu’elle porte. Elle ne s’arrête pas à l’écran : cartes de visite et textile en prolongent la voix.<br><a class="project-link" href="/docs/charte-graphique-cr.pdf" download="Charte graphique cr. — Corentin Ribezzo.pdf">Télécharger la charte graphique (PDF)</a></p>
-          </div>
-          <img decoding="async" class="reveal" src="/img/cr-declinaisons.svg?v=1796945974" data-src-dark="/img/cr-declinaisons.svg?v=1796945974" data-src-light="/img/cr-declinaisons-clair.svg?v=1797014461" alt="Déclinaisons du logotype cr. en noir, gris, vert et noir au point vert">
+        <div class="project-info">
+          <p class="cr-texte reveal">Le logotype associe les initiales de Corentin Ribezzo dans une signature sobre et affirmée. Des lettres minuscules ponctuées d’un carré, clin d’œil aux repères des outils de création. Inter Medium, unique police et graisse de l’identité pour prolonger l’esprit. Son dessin sobre et précis traduit une recherche de simplicité. La hiérarchie repose sur les tailles, les opacités et, ponctuellement, la couleur. Cette continuité donne une voix homogène aux contenus, tout en laissant les informations essentielles se distinguer naturellement.</p>
+          <p class="project-desc"><a class="project-link" href="/docs/charte-graphique-cr.pdf" download="Charte graphique cr. — Corentin Ribezzo.pdf">Télécharger la charte graphique (PDF)</a></p>
         </div>
-        <p class="cr-texte reveal">Le logotype associe les initiales de Corentin Ribezzo dans une signature sobre et affirmée. Des lettres minuscules ponctuées d’un carré, clin d’œil aux repères des outils de création. Inter Medium, unique police et graisse de l’identité pour prolonger l’esprit. Son dessin sobre et précis traduit une recherche de simplicité. La hiérarchie repose sur les tailles, les opacités et, ponctuellement, la couleur. Cette continuité donne une voix homogène aux contenus, tout en laissant les informations essentielles se distinguer naturellement.</p>
+        <img decoding="async" class="reveal" src="/img/cr-declinaisons.svg?v=1796945974" data-src-dark="/img/cr-declinaisons.svg?v=1796945974" data-src-light="/img/cr-declinaisons-clair.svg?v=1797014461" alt="Déclinaisons du logotype cr. en noir, gris, vert et noir au point vert">
       </div>
 
       <div class="card-study part" id="supports">
