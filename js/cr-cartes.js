@@ -30,9 +30,6 @@ function mountCards() {
   viewer.setAttribute('disable-pan', '');
   viewer.setAttribute('touch-action', 'pan-y');
   viewer.setAttribute('interaction-prompt', 'none');
-  viewer.setAttribute('auto-rotate', '');
-  viewer.setAttribute('auto-rotate-delay', '2500');
-  viewer.setAttribute('rotation-per-second', '24deg');
   viewer.setAttribute('min-camera-orbit', 'auto 55deg auto');
   viewer.setAttribute('max-camera-orbit', 'auto 125deg auto');
   viewer.setAttribute('shadow-intensity', '0.6');
