@@ -18,11 +18,12 @@
     min-height: 100vh !important; min-height: 100dvh !important;
     align-content: center;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    html:has(body.project-page .cr-head) { scroll-snap-type: y proximity !important }
-    .cr-head, [data-panel="cr"] > .part > * { scroll-snap-align: start }
-    [data-panel="cr"] > .part > * { scroll-margin-top: clamp(82px, 10vh, 132px) }
-  }
+  /* Léger verrouillage : chaque partie s'aimante en haut de l'écran quand on s'arrête près d'elle */
+  html:has(body.project-page .cr-head) { scroll-snap-type: y proximity !important }
+  .cr-head, [data-panel="cr"] > .part { scroll-snap-align: start; scroll-snap-stop: normal }
+  .cr-head { scroll-margin-top: 0 }
+  [data-panel="cr"] > .part { scroll-margin-top: 0 }
+  @media (max-width: 820px) { [data-panel="cr"] > .part { scroll-margin-top: var(--barh) } }
   .project-page #identite { min-height: 0 !important }
 
 
