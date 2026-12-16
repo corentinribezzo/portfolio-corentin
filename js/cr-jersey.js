@@ -97,7 +97,9 @@ function onApproach(element, mount) {
   async function start() {
     try {
       if (!customElements.get('model-viewer')) {
-        await import('https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js');
+        // décodeur Draco hébergé sur le site : plus aucune dépendance externe pour afficher les modèles 3D
+        self.ModelViewerElement = { ...(self.ModelViewerElement || {}), dracoDecoderLocation: '/js/draco/' };
+        await import('/js/model-viewer.min.js?v=4.4.0');
       }
       mount();
     } catch (error) {
@@ -116,4 +118,8 @@ function onApproach(element, mount) {
 }
 
 onApproach(collar, mountCollar);
-if (zoom && fallback && selected()) onApproach(stage, mountShirt);
+if (zoom && fallback && selected()) {
+  // le t-shirt est montré en 3D : les images ne servent qu'en secours, si le modèle ne peut pas se charger
+  fallback.style.display = 'none';
+  onApproach(stage, mountShirt);
+}
