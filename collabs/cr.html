@@ -14,13 +14,19 @@
 <style>
   .project-page .project-head.cr-head {
     display: grid; grid-template-columns: 1fr; justify-items: center;
-    padding-inline: var(--pad); padding-bottom: 0 !important;
+    padding-inline: var(--pad); padding-block: 0 !important;
+    min-height: 100vh !important; min-height: 100dvh !important;
+    align-content: center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(body.project-page .cr-head) { scroll-snap-type: y proximity !important }
+    .cr-head, [data-panel="cr"] > .part > * { scroll-snap-align: start }
+    [data-panel="cr"] > .part > * { scroll-margin-top: clamp(82px, 10vh, 132px) }
   }
   .project-page #identite { min-height: 0 !important }
   #identite .case-row { margin: 0; align-items: start }
   #identite .case-row img { display: block; background: transparent }
   @media (min-width: 821px) {
-    .project-page .project-head.cr-head { padding-top: clamp(66px, 10vh, 132px) }
     .cr-head .project-grid { width: calc(100% + var(--pad) - clamp(170px, 13vw, 230px)) }
     .cr-head .project-tile { grid-column: 2 }
   }
