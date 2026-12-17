@@ -233,17 +233,19 @@
   const part = document.getElementById('presentation');
   const text = part?.querySelector('.cr-texte');
   if (!part || !text) return;
-  const full = text.textContent.trim().replace(/\s+/g, ' ');
+  // le texte peut contenir des retours à la ligne voulus (<br>) : on les garde
+  const lines = text.innerHTML.split(/<br\s*\/?>/i).map(h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.trim().replace(/\s+/g, ' '); });
+  const full = lines.join(' ');
   // texte lisible tel quel par les lecteurs d'écran ; découpage visuel en mots (insécables) puis en lettres
   const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = full;
   const vis = document.createElement('span'); vis.setAttribute('aria-hidden', 'true');
   const letters = [];
-  full.split(' ').forEach((word, k) => {
+  lines.forEach((line, n) => { if (n) vis.append(document.createElement('br')); line.split(' ').forEach((word, k) => {
     if (k) vis.append(' ');
     const w = document.createElement('span'); w.style.whiteSpace = 'nowrap'; w.style.display = 'inline-block';
     for (const ch of word) { const l = document.createElement('span'); l.textContent = ch; w.append(l); letters.push(l); }
     vis.append(w);
-  });
+  }); });
   text.replaceChildren(sr, vis);
   const GRIS = [128, 128, 128];
   const N = letters.length, W = 0.12;                             // chaque lettre bascule sur 12 % du parcours
