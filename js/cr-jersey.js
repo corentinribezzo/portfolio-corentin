@@ -3,7 +3,7 @@ const section = document.querySelector('#tshirt .cr-fit');
 const stage = section?.querySelector('.cr-view');
 const fallback = stage?.querySelector('.cr-art');
 const zoom = stage?.querySelector('input[type="checkbox"]');
-let zoomAmount = 0, refreshFrame = () => {};
+let zoomAmount = 0, scrubT = 0, refreshFrame = () => {};
 const selected = () => section.querySelector('input[name="cr-coloris"]:checked');
 
 
@@ -27,27 +27,14 @@ function mountShirt() {
   const options = { signal: events.signal };
   viewer.cameraOrbit = '0deg 90deg 1.6m';
 
-  // Changement de version en douceur : le t-shirt s'efface dans le fond vert, la nouvelle version
-  // est appliquée pendant qu'il est invisible, puis il réapparaît.
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let swapTimer = 0, swapId = 0;
-  function setColor() {
-    const name = selected().value;
-    if (viewer.variantName === name && !swapTimer) return;
-    if (!viewer.loaded || reduce.matches) { viewer.variantName = name; return; }
-    const id = ++swapId;
-    clearTimeout(swapTimer);
-    viewer.style.transition = 'opacity .28s ease';
-    viewer.style.opacity = '0';
-    swapTimer = setTimeout(() => {
-      swapTimer = 0;
-      if (id !== swapId) return;
-      const show = () => { if (id === swapId) { viewer.style.transition = 'opacity .45s ease'; viewer.style.opacity = '1'; } };
-      viewer.addEventListener('variant-applied', () => requestAnimationFrame(show), { once: true });
-      setTimeout(show, 500);                                 // filet de sécurité si l'événement ne vient pas
-      viewer.variantName = selected().value;
-    }, 280);
-  }
+  // Deux vues 3D superposées pour le carrousel des versions : le t-shirt courant part à droite
+  // pendant que le suivant arrive par la gauche, au rythme du défilement.
+  const twin = fixedViewer();
+  twin.cameraOrbit = viewer.cameraOrbit;
+  const pair = [viewer, twin];
+  const names = [...section.querySelectorAll('input[name="cr-coloris"]')].map(r => r.value);
+  let twinReady = false;
+  const role = new Map();                                    // vue → version affichée la dernière fois
 
   // Le t-shirt occupe toute la vue : on garde le même cadrage qu'avant (ordinateur : même hauteur ;
   // mobile : même largeur qu'une vue 4:5) et on le décale pour laisser la place au texte
@@ -92,14 +79,39 @@ function mountShirt() {
     // champ interpolé en échelle logarithmique : le rapprochement paraît régulier
     const ta = Math.tan(a.fov * rad / 2), tb = Math.tan(b.fov * rad / 2);
     const fov = 2 * Math.atan(Math.exp(lerp(Math.log(ta), Math.log(tb)))) / rad;
-    viewer.cameraTarget = `${lerp(a.tx, b.tx).toFixed(4)}m ${lerp(a.ty, b.ty).toFixed(4)}m ${lerp(a.tz, b.tz).toFixed(4)}m`;
-    viewer.fieldOfView = fov.toFixed(3) + 'deg';
+    const tx = lerp(a.tx, b.tx), ty = lerp(a.ty, b.ty), tz = lerp(a.tz, b.tz);
+    twin.style.height = viewer.style.height; twin.style.bottom = viewer.style.bottom;
+    const place = (v, name, dx, visible) => {
+      const swapped = role.get(v) !== name;
+      if (swapped) { role.set(v, name); v.variantName = name; }
+      v.fieldOfView = fov.toFixed(3) + 'deg';
+      v.cameraTarget = `${(tx + dx).toFixed(4)}m ${ty.toFixed(4)}m ${tz.toFixed(4)}m`;
+      if (swapped) v.jumpCameraToGoal();                       // changement de rôle hors champ : pas de traversée de l'écran
+      v.style.opacity = visible ? '1' : '0';
+    };
+    const T = Math.max(0, Math.min(names.length, scrubT));
+    if (T <= 1 || !twinReady) {
+      place(viewer, names[Math.max(0, Math.min(names.length - 1, Math.round(T - 1)))] || names[0], 0, true);
+      if (twinReady) twin.style.opacity = '0';
+      return;
+    }
+    // carrousel : entre la version i et la version i+1, s va de 0 à 1
+    const i = Math.min(names.length - 2, Math.floor(T - 1)), u = Math.max(0, Math.min(1, T - 1 - i));
+    const s2 = u * u * (3 - 2 * u);
+    // distance pour sortir entièrement du champ : demi-largeur visible + demi-largeur du t-shirt (≈ 0,3 m, logo à 0,1 m du centre)
+    const vw = viewer.clientWidth, vh = Math.max(1, viewer.clientHeight);
+    const halfW = 1.6 * Math.tan(fov * rad / 2) * Math.min(vw / vh, desk.matches ? 9 : vw / vh);
+    const D = Math.max(halfW + 0.42, 0.66);
+    const cur = pair[i % 2], nxt = pair[(i + 1) % 2];
+    place(cur, names[i], -s2 * D, s2 < 1);                     // caméra vers la gauche : le t-shirt courant glisse à droite
+    place(nxt, names[i + 1], (1 - s2) * D, s2 > 0);           // caméra à droite de lui : le suivant arrive par la gauche
   }
   refreshFrame = frame;
 
   function restoreImages() {
     events.abort();
     viewer.remove();
+    twin.remove();
     fallback.style.removeProperty('display');
     label.style.removeProperty('z-index');
   }
@@ -118,16 +130,17 @@ function mountShirt() {
       return;
     }
     if (events.signal.aborted) return;
-    section.addEventListener('change', event => {
-      if (event.target.name === 'cr-coloris') setColor();
-    }, options);
-    setColor();
     frame();
     viewer.jumpCameraToGoal();
     addEventListener('resize', frame, options);
     label.style.zIndex = '2';
     fallback.style.display = 'none';
     viewer.style.opacity = '1';
+    // seconde vue pour le carrousel (même modèle, déjà en cache)
+    twin.addEventListener('load', () => { twinReady = true; frame(); twin.jumpCameraToGoal(); }, { ...options, once: true });
+    twin.addEventListener('error', () => twin.remove(), options);
+    viewer.after(twin);
+    twin.src = modelUrl;
   }, { ...options, once: true });
 
   stage.insertBefore(viewer, label);
@@ -172,6 +185,7 @@ const part = document.getElementById('tshirt');
 const side = section?.querySelector('.cr-side');
 if (part && section) part.addEventListener('cr:defile', e => {
   const t = e.detail;
+  scrubT = t;
   zoomAmount = Math.max(0, Math.min(1, t));
   if (side) {
     const o = Math.max(0, 1 - zoomAmount * 2.5);               // les infos disparaissent dès le début du zoom
@@ -179,10 +193,11 @@ if (part && section) part.addEventListener('cr:defile', e => {
     side.style.visibility = o > 0 ? '' : 'hidden';
   }
   if (zoom) zoom.checked = zoomAmount >= 0.5;                  // pour les images de secours (sans 3D)
-  refreshFrame();
+  // version la plus présente à l'écran (images de secours, couleur du menu)
   const radios = [...section.querySelectorAll('input[name="cr-coloris"]')];
-  const v = t < 1.5 ? 0 : Math.min(radios.length - 1, Math.round(t - 1));
-  if (radios[v] && !radios[v].checked) { radios[v].checked = true; radios[v].dispatchEvent(new Event('change', { bubbles: true })); }
-  // menu de gauche : en gros plan il passe sur le t-shirt → blanc sur le t-shirt noir, noir sinon (fond vert, t-shirts clairs)
+  const v = Math.max(0, Math.min(radios.length - 1, Math.round(t - 1)));
+  if (radios[v] && !radios[v].checked) radios[v].checked = true;
+  refreshFrame();
+  // menu de gauche : en gros plan il passe sur le t-shirt → blanc sur le t-shirt noir, noir sinon
   document.documentElement.dataset.crMenu = zoomAmount >= 0.45 && radios[v]?.value === 'noirblanc' ? 'blanc' : 'noir';
 });

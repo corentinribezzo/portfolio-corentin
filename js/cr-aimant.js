@@ -14,7 +14,8 @@
   if (!panel || !head) return;
   let layers = [], pos = [], free = [], stops = 0, spacer = null, start = 0, step = innerHeight, timer = 0, until = 0, touching = false, frame = 0;
   const shown = new WeakSet(), etape = new WeakMap(), defile = new WeakMap();
-  const inFree = (y, dir) => free.some(f => dir > 0 ? (y >= f * step - 2 && y < (f + 1) * step - 2) : (y > f * step + 2 && y <= (f + 1) * step + 2));
+  const inZone = ([a, b], y, dir) => dir > 0 ? (y >= a * step - 2 && y < b * step - 2) : (y > a * step + 2 && y <= b * step + 2);
+  const inFree = (y, dir) => free.some(f => inZone(f, y, dir));
 
   function setup() {
     if (head.parentNode !== panel) panel.prepend(head);                // le carré de marque devient la première vue
@@ -25,8 +26,8 @@
     pos = []; stops = 0; free = [];
     layers.forEach(el => {
       pos.push(stops);
-      // data-libre : la 1re étape interne se parcourt librement (zoom contrôlé au défilement)
-      if (el.dataset.libre && parseInt(el.dataset.holds, 10)) free.push(stops);
+      // data-libre : toutes les étapes internes se parcourent librement (zoom puis carrousel, au défilement)
+      if (el.dataset.libre && parseInt(el.dataset.holds, 10)) free.push([stops, stops + parseInt(el.dataset.holds, 10)]);
       stops += 1 + (parseInt(el.dataset.holds, 10) || 0);
     });
     if (!spacer) { spacer = document.createElement('div'); spacer.className = 'cr-pin-spacer'; spacer.setAttribute('aria-hidden', 'true'); }
@@ -39,10 +40,10 @@
       spacer.replaceChildren(...Array.from({ length: stops }, () => { const s = document.createElement('div'); s.className = 'cr-snap'; return s; }));
     }
     [...spacer.children].forEach((s, i) => {
-      const libre = free.includes(i), apres = free.includes(i - 1);
-      s.classList.toggle('is-libre', libre);
-      // zone libre : un seul point d'accroche haut de 2 vues ; le suivant est absorbé
-      s.style.height = (libre ? 2 * step : apres ? 0 : step) + 'px';
+      const zone = free.find(([a]) => a === i), apres = free.some(([a, b]) => i > a && i <= b);
+      s.classList.toggle('is-libre', !!zone);
+      // zone libre : un seul point d'accroche couvrant toute la zone ; les suivants sont absorbés
+      s.style.height = (zone ? (zone[1] - zone[0] + 1) * step : apres ? 0 : step) + 'px';
       s.style.display = apres ? 'none' : '';
     });
     spacer.style.height = stops * step + 'px';
@@ -82,7 +83,7 @@
     if (!desk.matches || !layers.length || touching || performance.now() < until || document.body.classList.contains('menu-open')) return;
     const y = scrollY - start;
     if (y < -step * 0.3 || y > (stops - 1) * step + step * 0.3) return;
-    if (free.some(f => y > f * step + 2 && y < (f + 1) * step - 2)) return;   // zoom contrôlé : on reste où l'on s'arrête
+    if (free.some(([a, b]) => y > a * step + 2 && y < b * step - 2)) return;   // zoom contrôlé : on reste où l'on s'arrête
     const k = Math.round(y / step), target = start + Math.max(0, Math.min(stops - 1, k)) * step;
     if (Math.abs(target - scrollY) < 2 || Math.abs(target - scrollY) > step * 0.3) return;
     until = performance.now() + 900;
@@ -114,13 +115,13 @@
     // le geste est alors consommé : il faut un nouveau geste pour passer à la version suivante
     if (layers.length) {
       const y = scrollY - start, now = performance.now();
-      const fz = free.find(f => dir > 0 ? (y >= f * step - 2 && y < (f + 1) * step - 2) : (y > f * step + 2 && y <= (f + 1) * step + 2));
+      const fz = free.find(f => inZone(f, y, dir));
       if (fz !== undefined) {
         lastWheel = now; lastDelta = Math.abs(e.deltaY); used = true; lastGo = now; freeAt = now;
         // position pilotée ici (instantanée, bornée au zoom) ; la caméra 3D lisse elle-même le mouvement
         e.preventDefault();
         const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * step : e.deltaY;
-        const top = Math.max(fz * step, Math.min((fz + 1) * step, y + px));
+        const top = Math.max(fz[0] * step, Math.min(fz[1] * step, y + px));
         scrollTo({ top: start + top, behavior: 'instant' });
         return;
       }
