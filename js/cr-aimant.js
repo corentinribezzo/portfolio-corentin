@@ -69,7 +69,7 @@
         if (etape.get(el) !== k) { etape.set(el, k); el.dispatchEvent(new CustomEvent('cr:etape', { detail: k })); }
         let t = Math.max(0, Math.min(holds, (y - pos[j] * step) / step));
         // petit espace de défilement au début de l'animation : l'élan de la partie précédente ne l'entame pas
-        if (t < 1) t = Math.max(0, (t - 0.15) / 0.85);
+        if (t < 1) t = Math.max(0, (t - 0.1) / 0.9);
         if (defile.get(el) !== t) { defile.set(el, t); el.dispatchEvent(new CustomEvent('cr:defile', { detail: t })); }
       }
       if (!j) return;
@@ -129,8 +129,10 @@
   //  • après chaque arrivée, verrou court : 350 ms où tout est ignoré, puis on ignore toute la traîne d'inertie
   //    du pavé tactile (événements qui faiblissent, jusqu'à 2-3 s sur Mac) : seul un vrai nouveau geste
   //    (pause, ou geste qui repart) fait avancer — la partie suivante n'est jamais entamée par l'élan de la précédente.
-  let lastT = 0, lastD = 0, lockMin = 0, locked = false, acc = 0;
-  const lock = (from, extra = 0) => { lockMin = from + extra + 350; locked = true; };
+  // Distinguer l'inertie d'un défilement volontaire : l'inertie faiblit (deltas qui baissent jusqu'à 1-2) ;
+  // une molette qu'on continue de tourner, ou un doigt qui continue de glisser, garde des deltas stables ou croissants.
+  let lastT = 0, lastD = 0, lockMin = 0, lockAt = 0, locked = false, acc = 0;
+  const lock = (from, extra = 0) => { lockMin = from + extra + 350; lockAt = from + extra; locked = true; };
   addEventListener('wheel', e => {
     if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
     const dir = Math.sign(e.deltaY);
@@ -141,9 +143,15 @@
     e.preventDefault();
     const now = performance.now(), d = Math.abs(e.deltaY);
     const fresh = now - lastT > 160 || d > lastD * 1.3 + 3;    // nouveau geste (et non la traîne d'inertie)
+    const prevD = lastD;
     lastT = now; lastD = d;
     if (now < lockMin) return;                                 // mini-verrouillage
-    if (locked && !fresh) return;                              // inertie du geste précédent : ignorée
+    if (locked && !fresh) {
+      // défilement volontaire qui continue (deltas qui ne faiblissent pas) : on repart après 0,6 s ;
+      // au-delà de 1,5 s, seule la toute fin d'inertie (deltas ≤ 2) reste ignorée
+      const steady = d >= 4 && d >= prevD * 0.95;
+      if (!(steady && now - lockAt > 600) && !(d > 2 && now - lockAt > 1500)) return;
+    }
     locked = false;
     if (zone) {
       // le défilement suit le geste jusqu'au prochain point d'arrivée, où il s'arrête net

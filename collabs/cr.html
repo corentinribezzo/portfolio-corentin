@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<script>try{if(localStorage.getItem("cr-theme")==="light"){document.documentElement.dataset.theme="light";document.querySelector('meta[name="theme-color"]').content="#ffffff"}}catch(e){}</script>
+<meta name="theme-color" content="#ffffff">
+<!-- page cr. : toujours en mode clair (pas de changement de mode sur cette page) -->
+<script>document.documentElement.dataset.theme="light"</script>
 <title>cr. — Corentin Ribezzo</title>
 <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -333,7 +334,6 @@
   <a href="/collabs" class="active" aria-current="page">Collabs</a>
   <a href="/background">Background</a>
   <a href="/contact">Contact</a>
-  <button class="theme-toggle" type="button">Mode clair</button>
 </nav>
 
 <main>
@@ -433,7 +433,7 @@
 
 <script src="/js/main.js?v=20261216"></script>
 <script type="module" src="/js/cr-jersey.js?v=20261217r"></script>
-<script src="/js/cr-aimant.js?v=29" defer></script>
+<script src="/js/cr-aimant.js?v=30" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=10"></script>
 </body>
 </html>
