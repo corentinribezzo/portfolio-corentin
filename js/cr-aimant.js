@@ -195,9 +195,8 @@
 
 /* cr. — carré de marque, au défilement :
    1) le carré s'étend progressivement jusqu'à couvrir toute la partie visible ;
-   2) puis les trois autres déclinaisons de couleur du logo (gris, vert, blanc au point vert) arrivent par la droite,
-      chacune dans son carré plein écran, et les carrés défilent vers la gauche — comme le carrousel des t-shirts
-      (suit le scroll, aimant et mini-verrouillage sur chaque carré, petit espace entre les carrés). */
+   2) puis, sur place, le logo passe d'une déclinaison de couleur à l'autre (blanc, gris, vert, blanc au point vert)
+      en fondu, et grandit au fil du défilement. Suit le scroll ; aimant et mini-verrouillage sur chaque déclinaison. */
 (() => {
   const head = document.querySelector('.cr-head');
   const tile = head?.querySelector('.project-tile--cr');
@@ -207,53 +206,45 @@
   grow.className = 'cr-grow';
   grow.setAttribute('aria-hidden', 'true');
   grow.style.cssText = 'position:absolute;z-index:1;display:none;pointer-events:none;overflow:hidden';
-  const track = document.createElement('div');
-  track.style.cssText = 'position:absolute;left:0;top:0;height:100%;display:flex;will-change:transform';
   const sources = [logo.currentSrc || logo.src, '/img/cr-declinaison-2.svg?v=1', '/img/cr-declinaison-3.svg?v=1', '/img/cr-declinaison-4.svg?v=1'];
-  const panels = sources.map(src => {
-    const panel = document.createElement('div');
-    panel.style.cssText = 'flex:none;height:100%;display:flex;align-items:center;justify-content:center';
+  const imgs = sources.map((src, i) => {
     const img = document.createElement('img'); img.alt = ''; img.src = src; img.decoding = 'async';
-    panel.append(img); track.append(panel);
-    return panel;
+    img.style.cssText = 'position:absolute;left:50%;top:50%;height:auto;transform:translate(-50%,-50%);opacity:' + (i ? 0 : 1);
+    grow.append(img);
+    return img;
   });
-  grow.append(track);
   head.append(grow);
-  const GAP = () => Math.round(Math.max(8, innerWidth * 0.012));   // espace entre les carrés
   let base = null;
   head.addEventListener('cr:defile', e => {
-    const T = Math.max(0, Math.min(panels.length, e.detail));
+    const T = Math.max(0, Math.min(imgs.length, e.detail));
     if (T <= 0) { grow.style.display = 'none'; tile.style.visibility = ''; base = null; return; }
     if (!base) {
       const h = head.getBoundingClientRect(), r = tile.getBoundingClientRect(), cs = getComputedStyle(tile);
-      base = { x: r.left - h.left, y: r.top - h.top, w: r.width, h: r.height, W: h.width, H: h.height };
-      const lw = logo.getBoundingClientRect().width + 'px', filter = getComputedStyle(logo).filter;
-      panels.forEach((p, i) => {
-        p.style.background = cs.backgroundColor;
-        const img = p.firstChild; img.style.width = lw; img.style.height = 'auto';
-        if (!i) img.style.filter = filter;
-      });
+      base = { x: r.left - h.left, y: r.top - h.top, w: r.width, h: r.height, W: h.width, H: h.height,
+               lw: logo.getBoundingClientRect().width };
+      // taille d'arrivée : le logo prend la hauteur du bloc des quatre déclinaisons (sans dépasser 90 % de la largeur)
+      const grid = document.querySelector('.cr-logos-grid'), gh = grid ? grid.getBoundingClientRect().height : 0;
+      const ratio = (logo.naturalWidth / logo.naturalHeight) || 1.81;
+      base.tw = Math.max(base.lw, Math.min(gh * ratio || base.lw * 2.4, base.W * 0.9));
+      grow.style.background = cs.backgroundColor;
+      imgs[0].style.filter = getComputedStyle(logo).filter;
       if (getComputedStyle(head).position === 'static') head.style.position = 'relative';
     }
     // 1) agrandissement du carré
     const t = Math.min(1, T), e2 = t * t * (3 - 2 * t), lerp = (a, b) => a + (b - a) * e2;
-    const w = lerp(base.w, base.W), hgt = lerp(base.h, base.H);
     grow.style.display = 'block';
     grow.style.left = lerp(base.x, 0) + 'px';
     grow.style.top = lerp(base.y, 0) + 'px';
-    grow.style.width = w + 'px';
-    grow.style.height = hgt + 'px';
-    const gap = GAP();
-    track.style.gap = gap + 'px';
-    panels.forEach(p => { p.style.width = w + 'px'; });
-    // 2) carrousel des déclinaisons : de droite à gauche, glissement sur les 60 % centraux de chaque défilement
-    let off = 0;
-    if (T > 1) {
-      const i = Math.min(panels.length - 2, Math.floor(T - 1));
-      const u = Math.max(0, Math.min(1, (T - 1 - i - 0.2) / 0.6));
-      off = i + u * u * (3 - 2 * u);
-    }
-    track.style.transform = `translate3d(${(-off * (w + gap)).toFixed(1)}px,0,0)`;
+    grow.style.width = lerp(base.w, base.W) + 'px';
+    grow.style.height = lerp(base.h, base.H) + 'px';
+    // 2) déclinaisons : fondu sur place (sur les 60 % centraux de chaque défilement) et logo qui grandit en continu
+    const v = Math.max(0, T - 1), n = imgs.length - 1;
+    const i = Math.min(n - 1, Math.floor(v)), u = Math.max(0, Math.min(1, (v - i - 0.2) / 0.6)), m = u * u * (3 - 2 * u);
+    const size = base.lw + (base.tw - base.lw) * Math.min(1, v / n);
+    imgs.forEach((img, k) => {
+      img.style.width = size + 'px';
+      img.style.opacity = T <= 1 ? (k ? 0 : 1) : k === i ? 1 - m : k === i + 1 ? m : 0;
+    });
     tile.style.visibility = 'hidden';
   });
   addEventListener('resize', () => { base = null; });
