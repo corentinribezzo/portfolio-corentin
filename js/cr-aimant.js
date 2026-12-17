@@ -234,16 +234,17 @@
   const text = part?.querySelector('.cr-texte');
   if (!part || !text) return;
   // le texte peut contenir des retours à la ligne voulus (<br>) : on les garde
-  const lines = text.innerHTML.split(/<br\s*\/?>/i).map(h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.trim().replace(/\s+/g, ' '); });
-  const full = lines.join(' ');
+  // une ligne marquée data-garde (ex. « Bref, une signature sobre. ») garde sa couleur et ne passe pas au gris
+  const lines = text.innerHTML.split(/<br\s*\/?>/i).map(h => { const d = document.createElement('div'); d.innerHTML = h; return { txt: d.textContent.trim().replace(/\s+/g, ' '), keep: !!d.querySelector('[data-garde]') }; });
+  const full = lines.map(l => l.txt).join(' ');
   // texte lisible tel quel par les lecteurs d'écran ; découpage visuel en mots (insécables) puis en lettres
   const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = full;
   const vis = document.createElement('span'); vis.setAttribute('aria-hidden', 'true');
   const letters = [];
-  lines.forEach((line, n) => { if (n) vis.append(document.createElement('br')); line.split(' ').forEach((word, k) => {
+  lines.forEach((line, n) => { if (n) vis.append(document.createElement('br')); line.txt.split(' ').forEach((word, k) => {
     if (k) vis.append(' ');
     const w = document.createElement('span'); w.style.whiteSpace = 'nowrap'; w.style.display = 'inline-block';
-    for (const ch of word) { const l = document.createElement('span'); l.textContent = ch; w.append(l); letters.push(l); }
+    for (const ch of word) { const l = document.createElement('span'); l.textContent = ch; w.append(l); if (!line.keep) letters.push(l); }
     vis.append(w);
   }); });
   text.replaceChildren(sr, vis);
