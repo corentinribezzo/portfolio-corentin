@@ -21,8 +21,8 @@
   /* Ouverture : le carré de marque seul à l'écran, à la même taille que sur la page Collabs */
   /* Empilement (ordinateur) : chaque partie colle en haut de la fenêtre et la suivante glisse par-dessus */
   .cr-pile .cr-head, .cr-pile [data-panel="cr"] > .part { position: sticky; top: 0; background: var(--bg) }
-  .cr-pile [data-panel="cr"] > .part { box-shadow: 0 -14px 34px -10px rgb(0 0 0 / .16) }
-  html.cr-pile:not([data-theme=light]) [data-panel="cr"] > .part { box-shadow: 0 -14px 34px -8px rgb(0 0 0 / .9), 0 -1px 0 rgb(255 255 255 / .05) }
+  .cr-pile [data-panel="cr"] > .part { box-shadow: 0 -8px 24px -12px rgb(0 0 0 / .06) }
+  html.cr-pile:not([data-theme=light]) [data-panel="cr"] > .part { box-shadow: 0 -8px 24px -12px rgb(0 0 0 / .5), 0 -1px 0 rgb(255 255 255 / .025) }
   .cr-pile [data-panel="cr"] > .part { min-height: 100vh !important }
   /* Ordinateur : 1re partie = le carré seul ; 2e partie = le texte, placé comme les mots-clés de l'accueil */
   @media (min-width: 821px) {
