@@ -74,6 +74,13 @@
       }
       if (!j) return;
       const p = Math.min(1, Math.max(0, (y - (pos[j] - 1) * step) / step));
+      if (el.dataset.entree === 'droite') {
+        // entrée par la droite : la vue précédente part vers la gauche, celle-ci arrive de la droite (même rythme)
+        const e = p * p * (3 - 2 * p);
+        el.style.clipPath = 'none';
+        el.style.transform = `translate3d(${((1 - e) * 100).toFixed(3)}%,0,0)`;
+        layers[j - 1].style.transform = e > 0 ? `translate3d(${(-e * 100).toFixed(3)}%,0,0)` : '';
+      } else
       el.style.clipPath = `inset(${((1 - p) * 100).toFixed(3)}% 0 0 0)`;
       el.style.visibility = p > 0 ? '' : 'hidden';                     // une vue pas encore dévoilée ne capte rien
       if (p >= 0.6 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
