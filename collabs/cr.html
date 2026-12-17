@@ -19,6 +19,11 @@
     align-content: center;
   }
   /* Ouverture : le carré de marque seul à l'écran, à la même taille que sur la page Collabs */
+  /* Empilement (ordinateur) : chaque partie colle en haut de la fenêtre et la suivante glisse par-dessus */
+  .cr-pile .cr-head, .cr-pile [data-panel="cr"] > .part {
+    position: sticky; top: 0; background: var(--bg); transform-origin: 50% 0; will-change: transform;
+  }
+  .cr-pile [data-panel="cr"] > .part { min-height: 100vh !important }
   /* Ordinateur : 1re partie = le carré seul ; 2e partie = le texte, placé comme les mots-clés de l'accueil */
   @media (min-width: 821px) {
     .project-page #presentation.part { display: block !important; min-height: 100vh !important; padding-top: 27vh !important; padding-bottom: 0 !important }
@@ -409,7 +414,7 @@
 
 <script src="/js/main.js?v=20261216"></script>
 <script type="module" src="/js/cr-jersey.js?v=20261216c"></script>
-<script src="/js/cr-aimant.js?v=2" defer></script>
+<script src="/js/cr-aimant.js?v=3" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=4"></script>
 </body>
 </html>
