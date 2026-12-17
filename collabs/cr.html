@@ -19,19 +19,35 @@
     align-content: center;
   }
   /* Ouverture : le carré de marque seul à l'écran, à la même taille que sur la page Collabs */
-  /* Texte de présentation : sous le carré de marque, dans la même partie */
-  .cr-head .project-info { width: min(100%, 34em); gap: 0; margin-top: clamp(28px, 3vw, 48px); font-size: clamp(15px, 1.45vw, 22px); justify-self: center }
-  .cr-head .project-info > .project-desc + .project-desc { margin-top: .8em }
-  /* bouton de téléchargement : mêmes codes que le bouton Envoyer de la page Contact, flèche vers le bas */
-  .cr-head .cf-submit svg { width: .65em; height: 1em }
+  /* Ordinateur : 1re partie = le carré seul ; 2e partie = le texte, placé comme les mots-clés de l'accueil */
+  @media (min-width: 821px) {
+    .project-page #presentation.part { display: block !important; min-height: 100vh !important; padding-top: 27vh !important; padding-bottom: 0 !important }
+    #presentation .project-info { margin-top: 0 !important; justify-self: start !important; width: min(100%, 34em) }
+    /* chaque partie tient dans la fenêtre du navigateur */
+    .project-page .cr-logos.part { padding-bottom: var(--pad) !important }
+    .project-page #textile.part { padding-bottom: var(--pad) !important; display: grid !important; place-items: center }
+    #textile .cr-collar { width: min(100%, calc(100vh - 66px - 3 * var(--pad))) }
+  }
+  /* Mobile : le texte suit le carré, avec le même écart que sur le projet Noctalis */
   @media (max-width: 820px) {
-    .cr-head .project-info { font-size: 21px; margin-top: 0 }
+    .project-page .project-head.cr-head { padding-bottom: 0 !important }
+    .project-page [data-panel="cr"] > #presentation.part { display: block !important; min-height: 0 !important; padding: 8vw var(--pad) var(--pad) !important }
+  }
+  /* Texte de présentation : sous le carré de marque, dans la même partie */
+  #presentation .project-info { width: min(100%, 34em); gap: 0; margin-top: clamp(28px, 3vw, 48px); font-size: clamp(15px, 1.45vw, 22px); justify-self: center }
+  #presentation .project-info > .project-desc + .project-desc { margin-top: .8em }
+  /* bouton de téléchargement : mêmes codes que le bouton Envoyer de la page Contact, flèche vers le bas */
+  #presentation .cf-submit svg { width: .65em; height: 1em }
+  @media (max-width: 820px) {
+    #presentation .project-info { font-size: 21px; margin-top: 0 }
     .project-page .project-head.cr-head { row-gap: 8vw !important }
-    .cr-head .project-info > .project-desc + .project-desc { margin-top: .8em }
+    #presentation .project-info > .project-desc + .project-desc { margin-top: .8em }
   }
   /* Partie 3 : les quatre déclinaisons, en pleine largeur, apparaissent une à une */
-  .cr-logos.part { display: grid !important; grid-template-columns: 1fr 1fr; column-gap: 3.9cqi; row-gap: 4.1cqi; container-type: inline-size; align-content: center }
-  .cr-logos img { width: 100%; height: auto; display: block }
+  .cr-logos.part { display: grid !important; place-items: center; align-content: center }
+  .cr-logos-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; column-gap: 3.9%; row-gap: 7.13%;
+    aspect-ratio: 487 / 279; width: min(100%, calc((100vh - 66px - 3 * var(--pad)) * 487 / 279)) }
+  .cr-logos img { width: 100%; height: 100%; object-fit: contain; display: block }
   /* pleine largeur : d'un bord à l'autre de l'écran (le menu, en différence, reste lisible par-dessus) */
   @media (min-width: 821px) { .project-page .cr-logos.part { padding-left: var(--pad) !important; padding-right: var(--pad) !important } }
   /* apparition simple, une déclinaison après l'autre */
@@ -46,7 +62,7 @@
     .cr-logos.is-armed img { transition: opacity .45s ease; transition-delay: 0s !important }
     .cr-logos.is-armed img.is-in { opacity: 1 }
   }
-  @media (max-width: 820px) { .project-page .cr-logos.part { padding-inline: var(--pad); padding-top: 0 !important; margin-top: 0 !important; grid-template-columns: 1fr !important; row-gap: 8vw !important; align-content: start !important } }
+  @media (max-width: 820px) { .project-page .cr-logos.part { padding-inline: var(--pad); padding-top: 0 !important; margin-top: 0 !important; align-content: start !important } .cr-logos-grid { grid-template-columns: 1fr; grid-template-rows: none; row-gap: 8vw; aspect-ratio: auto; width: 100% } .cr-logos img { height: auto } }
   /* Partie 4 : cartes de visite en 3D, mêmes codes que la présentation des t-shirts */
   #supports { container-type: inline-size }
   #supports .cr-fit { --fond-blanche: #141414; --fond-noire: #ececec; width: 100%; color: var(--fg) }
@@ -61,16 +77,16 @@
   /* Mobile : chaque partie occupe exactement la hauteur visible (sous la barre du haut) */
   @media (max-width: 820px) {
     /* même hauteur d'apparition que les carrés de la page Collabs, bloc calé à gauche */
-    .project-page .project-head.cr-head { min-height: 0 !important; padding-block: calc(var(--barh) + 2 * var(--pad)) var(--pad) !important; align-content: start !important; justify-items: start !important }
-    .cr-head .project-info { justify-self: start !important; width: 100% }
+    .project-page .project-head.cr-head { min-height: 0 !important; padding-block: calc(var(--barh) + 2 * var(--pad)) 0 !important; align-content: start !important; justify-items: start !important }
+    #presentation .project-info { justify-self: start !important; width: 100% }
     .project-page [data-panel="cr"] > .part {
       box-sizing: border-box; min-height: calc(100svh - var(--barh)) !important;
       display: grid !important; align-content: center; padding-block: 0 !important; margin-block: 0 !important;
     }
   }
   /* Texte d'identité : mêmes caractéristiques que le cartel des t-shirts */
-  .cr-head .cr-texte.project-desc { font-size: clamp(15px, 1.45vw, 22px); font-weight: inherit; line-height: 1.3; letter-spacing: -.02em; color: var(--fg); max-width: 34em }
-  @media (max-width: 820px) { .cr-head .cr-texte.project-desc { font-size: 21px } }
+  #presentation .cr-texte.project-desc { font-size: clamp(15px, 1.45vw, 22px); font-weight: inherit; line-height: 1.3; letter-spacing: -.02em; color: var(--fg); max-width: 34em }
+  @media (max-width: 820px) { #presentation .cr-texte.project-desc { font-size: 21px } }
 
 
   @media (min-width: 821px) {
@@ -260,19 +276,24 @@
     <div class="project-grid">
       <div class="project-tile project-tile--cr"><h1 class="sr-only">cr. — Corentin Ribezzo</h1><img src="/img/logo-cr.png?v=1796945137" alt="Logo cr."></div>
     </div>
-    <div class="project-info">
-      <p class="cr-texte project-desc">Le logotype associe les initiales de Corentin Ribezzo dans une signature sobre et affirmée. Des lettres minuscules ponctuées d’un carré, clin d’œil aux repères des outils de création. Inter Medium, unique police et graisse de l’identité pour prolonger l’esprit. Son dessin sobre et précis traduit une recherche de simplicité. La hiérarchie repose sur les tailles, les opacités et, ponctuellement, la couleur. Cette continuité donne une voix homogène aux contenus, tout en laissant les informations essentielles se distinguer naturellement.</p>
-      <p class="project-desc"><a class="cf-submit cr-dl" href="/docs/charte-graphique-cr.pdf" download="Charte graphique cr. — Corentin Ribezzo.pdf" aria-label="Télécharger la charte graphique (PDF)">Charte graphique<svg viewBox="0 0 14 22" aria-hidden="true"><path d="M7 1v19.5M1 14.5l6 6 6-6"/></svg></a></p>
-    </div>
   </header>
 
   <section class="projects">
     <div class="project-panel" data-panel="cr">
+      <div class="cr-presentation part" id="presentation">
+        <div class="project-info">
+          <p class="cr-texte project-desc">Le logotype associe les initiales de Corentin Ribezzo dans une signature sobre et affirmée. Des lettres minuscules ponctuées d’un carré, clin d’œil aux repères des outils de création. Inter Medium, unique police et graisse de l’identité pour prolonger l’esprit. Son dessin sobre et précis traduit une recherche de simplicité. La hiérarchie repose sur les tailles, les opacités et, ponctuellement, la couleur. Cette continuité donne une voix homogène aux contenus, tout en laissant les informations essentielles se distinguer naturellement.</p>
+          <p class="project-desc"><a class="cf-submit cr-dl" href="/docs/charte-graphique-cr.pdf" download="Charte graphique cr. — Corentin Ribezzo.pdf" aria-label="Télécharger la charte graphique (PDF)">Charte graphique<svg viewBox="0 0 14 22" aria-hidden="true"><path d="M7 1v19.5M1 14.5l6 6 6-6"/></svg></a></p>
+        </div>
+      </div>
+
       <div class="cr-logos part" id="declinaisons" role="img" aria-label="Les quatre déclinaisons du logotype cr. : blanc, gris, vert, et blanc au point vert">
-        <img decoding="async" src="/img/cr-declinaison-1.svg?v=1" data-src-dark="/img/cr-declinaison-1.svg?v=1" data-src-light="/img/cr-declinaison-1-clair.svg?v=1" alt="">
-        <img decoding="async" src="/img/cr-declinaison-2.svg?v=1" data-src-dark="/img/cr-declinaison-2.svg?v=1" data-src-light="/img/cr-declinaison-2-clair.svg?v=1" alt="">
-        <img decoding="async" src="/img/cr-declinaison-3.svg?v=1" data-src-dark="/img/cr-declinaison-3.svg?v=1" data-src-light="/img/cr-declinaison-3-clair.svg?v=1" alt="">
-        <img decoding="async" src="/img/cr-declinaison-4.svg?v=1" data-src-dark="/img/cr-declinaison-4.svg?v=1" data-src-light="/img/cr-declinaison-4-clair.svg?v=1" alt="">
+        <div class="cr-logos-grid">
+          <img decoding="async" src="/img/cr-declinaison-1.svg?v=1" data-src-dark="/img/cr-declinaison-1.svg?v=1" data-src-light="/img/cr-declinaison-1-clair.svg?v=1" alt="">
+          <img decoding="async" src="/img/cr-declinaison-2.svg?v=1" data-src-dark="/img/cr-declinaison-2.svg?v=1" data-src-light="/img/cr-declinaison-2-clair.svg?v=1" alt="">
+          <img decoding="async" src="/img/cr-declinaison-3.svg?v=1" data-src-dark="/img/cr-declinaison-3.svg?v=1" data-src-light="/img/cr-declinaison-3-clair.svg?v=1" alt="">
+          <img decoding="async" src="/img/cr-declinaison-4.svg?v=1" data-src-dark="/img/cr-declinaison-4.svg?v=1" data-src-light="/img/cr-declinaison-4-clair.svg?v=1" alt="">
+        </div>
       </div>
 
       <div class="cr-cartes part" id="supports">
