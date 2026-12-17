@@ -226,14 +226,32 @@
   new MutationObserver(() => { base = null; window.dispatchEvent(new Event('scroll')); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();
 
-/* cr. — texte de présentation : au défilement, il s'estompe progressivement jusqu'à 20 % d'opacité
-   (même principe que le t-shirt : suit le scroll, arrêt possible à mi-chemin), puis la partie suivante arrive. */
+/* cr. — texte de présentation : au défilement, les lettres s'estompent une à une, dans l'ordre de lecture,
+   jusqu'à 20 % d'opacité (même principe que le t-shirt : suit le scroll, arrêt possible à mi-chemin). */
 (() => {
   const part = document.getElementById('presentation');
   const text = part?.querySelector('.cr-texte');
   if (!part || !text) return;
+  const full = text.textContent.trim().replace(/\s+/g, ' ');
+  // texte lisible tel quel par les lecteurs d'écran ; découpage visuel en mots (insécables) puis en lettres
+  const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = full;
+  const vis = document.createElement('span'); vis.setAttribute('aria-hidden', 'true');
+  const letters = [];
+  full.split(' ').forEach((word, k) => {
+    if (k) vis.append(' ');
+    const w = document.createElement('span'); w.style.whiteSpace = 'nowrap'; w.style.display = 'inline-block';
+    for (const ch of word) { const l = document.createElement('span'); l.textContent = ch; w.append(l); letters.push(l); }
+    vis.append(w);
+  });
+  text.replaceChildren(sr, vis);
+  const N = letters.length, W = 0.12;                             // chaque lettre s'estompe sur 12 % du parcours
+  let last = -1;
   part.addEventListener('cr:defile', e => {
     const t = Math.max(0, Math.min(1, e.detail));
-    text.style.opacity = (1 - 0.8 * t).toFixed(3);
+    if (t === last) return; last = t;
+    letters.forEach((l, i) => {
+      const p = Math.max(0, Math.min(1, (t * (1 + W) - (i / N)) / W));
+      l.style.opacity = (1 - 0.8 * p).toFixed(3);
+    });
   });
 })();
