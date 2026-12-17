@@ -54,7 +54,8 @@ function mountShirt() {
   // mobile : même largeur qu'une vue 4:5) et on le décale pour laisser la place au texte
   // (à droite sur ordinateur, en bas sur mobile).
   const desk = matchMedia('(min-width: 821px)');
-  let idealAspect = 0;   // format en dessous duquel model-viewer élargit le champ (mesuré au chargement)
+  // format (largeur / hauteur) en dessous duquel model-viewer élargit lui-même le champ pour ce modèle (mesuré : 0,79)
+  const idealAspect = 0.79;
   function frame() {
     const z = zoom.checked, rad = Math.PI / 180;
     const r = stage.getBoundingClientRect(), W = r.width, H = Math.max(1, r.height), aspect = W / H;
@@ -66,18 +67,21 @@ function mountShirt() {
       tx = (z ? 0.102 : 0) + half * aspect * 0.2;
       ty = z ? 1.485 : 1.46;
     } else {
-      // mobile : le t-shirt occupe toute la largeur de l'écran (d'une manche à l'autre), juste sous la barre du haut,
-      // et s'arrête au-dessus du texte (sur un écran très court, il rétrécit plutôt que de passer sous le texte)
+      // mobile : plan rapproché sur le haut du t-shirt (col, poitrine, logo) — le bas n'apporte rien.
+      // La zone 3D s'arrête au-dessus du texte et le bas du t-shirt s'y efface en fondu (masque en CSS).
       const side = section.querySelector('.cr-side');
-      const top = 16, bottom = (side ? side.getBoundingClientRect().top - r.top : H) - 16;
-      const SW = 0.6, SH = 0.69, YC = 1.303;                      // t-shirt : largeur, hauteur et centre (m)
-      const ppm = z ? W / 0.28 : Math.min(W / SW, Math.max(80, bottom - top) / SH);
-      const off = z ? (top + bottom) / 2 - H / 2 : top + SH * ppm / 2 - H / 2;
+      const Hv = Math.max(120, (side ? side.getBoundingClientRect().top - r.top : H) - 8);   // hauteur de la zone 3D
+      viewer.style.height = Hv + 'px'; viewer.style.bottom = 'auto';
+      const top = 16, VIS = 0.7;                                   // on montre les 70 % supérieurs du t-shirt
+      const SH = 0.69, YC = 1.303;                                 // t-shirt : hauteur et centre (m)
+      const ppm = z ? W / 0.28 : (Hv - top) / (SH * VIS);
+      const off = z ? (top + Hv) / 2 - Hv / 2 : top + SH * ppm / 2 - Hv / 2;
       // en portrait, model-viewer élargit lui-même le champ (pour un format plus étroit que idealAspect) : on compense
-      fov = 2 * Math.atan((H / 2) / ppm / 1.6 * Math.min(1, aspect / idealAspect)) / rad;
+      fov = 2 * Math.atan((Hv / 2) / ppm / 1.6 * Math.min(1, (W / Hv) / idealAspect)) / rad;
       tx = z ? 0.102 : 0;
       ty = (z ? 1.485 : YC) + off / ppm;
     }
+    if (desk.matches) { viewer.style.height = '100%'; viewer.style.bottom = '0px'; }
     viewer.cameraTarget = `${tx.toFixed(3)}m ${ty.toFixed(3)}m ${z ? 0.074 : 0}m`;
     viewer.fieldOfView = fov.toFixed(2) + 'deg';
   }
@@ -109,17 +113,6 @@ function mountShirt() {
     setColor();
     frame();
     viewer.jumpCameraToGoal();
-    // mesure : champ réellement appliqué / champ demandé → format idéal du modèle, puis recadrage exact
-    if (!desk.matches) {
-      requestAnimationFrame(() => {
-        const r = stage.getBoundingClientRect(), aspect = r.width / Math.max(1, r.height), rad = Math.PI / 180;
-        const asked = parseFloat(viewer.fieldOfView), got = viewer.getFieldOfView();
-        const k = Math.tan(got * rad / 2) / Math.tan(asked * rad / 2);
-        idealAspect = k > 1.01 ? k * aspect : aspect;
-        frame();
-        viewer.jumpCameraToGoal();
-      });
-    }
     zoom.addEventListener('change', frame, options);
     addEventListener('resize', frame, options);
     label.style.zIndex = '2';
