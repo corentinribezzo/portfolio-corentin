@@ -38,8 +38,6 @@
     #presentation .project-info { margin-top: 0 !important; justify-self: start !important; width: 100% }
     /* chaque partie tient dans la fenêtre du navigateur */
     .project-page .cr-logos.part { padding-bottom: var(--pad) !important }
-    .project-page #textile.part { padding-bottom: var(--pad) !important; display: grid !important; place-items: center }
-    #textile .cr-collar { width: min(100%, calc(100vh - 66px - 3 * var(--pad))) }
   }
   /* Mobile : le texte suit le carré, avec le même écart que sur le projet Noctalis */
   @media (max-width: 820px) {
@@ -102,34 +100,15 @@
     .cr-head .project-tile { translate: none !important; grid-column: 1 !important; width: 100% !important; height: auto !important; aspect-ratio: 1 }
 
   }
-  .cr-collar {
-    position: relative; width: 100%; aspect-ratio: 1;
-    overflow: hidden; isolation: isolate; pointer-events: none;
-    background: radial-gradient(ellipse at 48% 35%, #242424, #151515);
-    container-type: inline-size;
+  /* Partie étiquette : gros plan photo du col (rendu 8K du t-shirt 3D), sur toute la largeur et toute la hauteur de la vue */
+  html body.project-page [data-panel="cr"] > #textile.part,
+  html.cr-pin body.project-page [data-panel="cr"] > #textile.part {
+    position: relative; display: block !important; padding: 0 !important; min-height: 100vh; overflow: hidden; background: #000;
   }
-  .cr-collar:not(.is-ready) > :not(model-viewer) { visibility: hidden }
-  .cr-print {
-    position: absolute; top: 37.5%; left: 44.2%;
-    color: #eee; font-size: .88cqw; font-weight: 500; line-height: 1.19;
-    letter-spacing: -.025em; text-align: left;
-  }
-  .cr-textile .cr-print img { width: 5.2cqw; margin-bottom: .85cqw; filter: none }
-  .cr-fold {
-    position: absolute; left: 54%; top: 64%; width: 75%; height: 75%;
-    transform-origin: top left; transform: rotate(-17deg);
-    background: linear-gradient(90deg, #151515, #1d1d1d 7%, #181818 32%, #131313);
-    border-radius: .7cqw; box-shadow: -1cqw 1cqw 2cqw #0009, inset 0 .25cqw .6cqw #ffffff08;
-  }
-  .cr-fold::before {
-    content: ""; position: absolute; inset: 0 auto 0 4%;
-    border-left: .13cqw dashed #0d0d0d; box-shadow: .2cqw 0 .3cqw #ffffff09;
-  }
-  .cr-collar.is-ready::after {
-    content: ""; position: absolute; inset: 0;
-    background: repeating-linear-gradient(86deg, #fff1 0, transparent .14cqw, #0002 .23cqw);
-    opacity: .14;
-  }
+  html.cr-pin body.project-page [data-panel="cr"] > #textile.part { position: sticky !important }
+  #textile .cr-collar { position: absolute; inset: 0; display: block; margin: 0 }
+  #textile .cr-collar img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50% }
+  @media (max-width: 820px) { html body.project-page [data-panel="cr"] > #textile.part { min-height: calc(100svh - var(--barh)) } }
   #tshirt { container-type: inline-size }
   #tshirt .cr-fit {
     --accent: #00e476;
@@ -293,7 +272,6 @@
       flex: 0 1 auto; aspect-ratio: auto; width: 100%; min-height: 0; height: calc((100vw - 2 * var(--pad)) * 1.25) }
     html.cr-pin body.project-page .cr-fit > .cr-info, html.cr-pin body.project-page .cr-fit > .cr-cartel { flex: none; align-self: stretch; width: 100%; max-width: none }
     html.cr-pin .cr-cartel span { margin-bottom: .6em }
-    html.cr-pin #textile .cr-collar { width: min(100%, calc(var(--crA) - 2 * var(--pad))); justify-self: center }
   }
 
   /* ===== T-shirt : le visuel et son fond occupent toute la vue (hauteur et largeur) =====
@@ -383,13 +361,14 @@
       </div>
 
       <div class="cr-textile part" id="textile">
-        <div class="cr-collar" role="img" aria-label="Col du t-shirt noir cr. et étiquette intérieure imprimée, taille M, 100 % coton bio">
-          <div class="cr-print" aria-hidden="true">
-            <img src="/img/logo-cr.png" alt="">
-            TAILLE M<br>100% COTON BIO - 200 G/M²<br>LAVAGE 30°C À L’ENVERS<br>NE PAS SÉCHER EN MACHINE<br>REPASSAGE DOUX À L’ENVERS
-          </div>
-          <div class="cr-fold" aria-hidden="true"></div>
-        </div>
+        <picture class="cr-collar">
+          <source media="(max-aspect-ratio: 4/5)" type="image/avif" srcset="/img/cr-etiquette-portrait-810.avif?v=1 810w, /img/cr-etiquette-portrait-1215.avif?v=1 1215w, /img/cr-etiquette-portrait-1620.avif?v=1 1620w, /img/cr-etiquette-portrait-2430.avif?v=1 2430w" sizes="(max-aspect-ratio: 9/16) 56.25vh, 100vw">
+          <source media="(max-aspect-ratio: 4/5)" type="image/webp" srcset="/img/cr-etiquette-portrait-810.webp?v=1 810w, /img/cr-etiquette-portrait-1215.webp?v=1 1215w, /img/cr-etiquette-portrait-1620.webp?v=1 1620w, /img/cr-etiquette-portrait-2430.webp?v=1 2430w" sizes="(max-aspect-ratio: 9/16) 56.25vh, 100vw">
+          <source type="image/avif" srcset="/img/cr-etiquette-1280.avif?v=1 1280w, /img/cr-etiquette-1920.avif?v=1 1920w, /img/cr-etiquette-2880.avif?v=1 2880w, /img/cr-etiquette-3840.avif?v=1 3840w, /img/cr-etiquette-5760.avif?v=1 5760w, /img/cr-etiquette-7680.avif?v=1 7680w" sizes="(max-aspect-ratio: 16/9) 177.78vh, 100vw">
+          <source type="image/webp" srcset="/img/cr-etiquette-1280.webp?v=1 1280w, /img/cr-etiquette-1920.webp?v=1 1920w, /img/cr-etiquette-2880.webp?v=1 2880w, /img/cr-etiquette-3840.webp?v=1 3840w" sizes="(max-aspect-ratio: 16/9) 177.78vh, 100vw">
+          <img src="/img/cr-etiquette-1920.jpg?v=1" width="7680" height="4320" loading="lazy" decoding="async"
+               alt="Gros plan sur l’intérieur du col du t-shirt noir cr. : jersey de coton, col en côtes et étiquette imprimée — logo cr., taille M, 100 % coton bio 200 g/m², lavage 30 °C à l’envers, ne pas sécher en machine, repassage doux à l’envers.">
+        </picture>
       </div>
 
       <div class="cr-tshirt part" id="tshirt">
@@ -466,7 +445,7 @@
 
 
 <script src="/js/main.js?v=20261216"></script>
-<script type="module" src="/js/cr-jersey.js?v=20261217e"></script>
+<script type="module" src="/js/cr-jersey.js?v=20261217g"></script>
 <script src="/js/cr-aimant.js?v=8" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=10"></script>
 </body>

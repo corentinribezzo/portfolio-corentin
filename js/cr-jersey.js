@@ -1,4 +1,3 @@
-const collar = document.querySelector('.cr-collar');
 const modelUrl = '/models/cr-jersey.glb';
 const section = document.querySelector('#tshirt .cr-fit');
 const stage = section?.querySelector('.cr-view');
@@ -18,25 +17,6 @@ function fixedViewer() {
   viewer.setAttribute('interaction-prompt', 'none');
   viewer.interpolationDecay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 50;
   return viewer;
-}
-
-function mountCollar() {
-  const viewer = fixedViewer();
-  viewer.cameraOrbit = '0deg 48deg 1.5m';
-  viewer.cameraTarget = '0m 1.595m 0m';
-  viewer.exposure = 1.35;
-  viewer.addEventListener('load', () => {
-    viewer.fieldOfView = '9.8deg';
-    viewer.jumpCameraToGoal();
-    viewer.style.opacity = '1';
-    collar.classList.add('is-ready');
-  }, { once: true });
-  viewer.addEventListener('error', () => {
-    collar.closest('.cr-textile').hidden = true;
-    viewer.remove();
-  });
-  collar.prepend(viewer);
-  viewer.src = modelUrl;
 }
 
 function mountShirt() {
@@ -137,7 +117,6 @@ function onApproach(element, mount) {
       }
       mount();
     } catch (error) {
-      if (element === collar) collar.closest('.cr-textile').hidden = true;
       console.warn('cr. — modèle 3D indisponible', error);
     }
   }
@@ -151,7 +130,6 @@ function onApproach(element, mount) {
   observer.observe(element);
 }
 
-onApproach(collar, mountCollar);
 if (zoom && fallback && selected()) {
   // le t-shirt est montré en 3D : les images ne servent qu'en secours, si le modèle ne peut pas se charger
   fallback.style.display = 'none';
