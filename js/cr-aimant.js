@@ -182,3 +182,46 @@
   addEventListener('load', setup);
   setup();
 })();
+
+/* cr. — carré de marque : au défilement, le carré s'étend progressivement jusqu'à couvrir toute la partie visible
+   (même principe que le zoom du t-shirt : suit le scroll, on peut s'arrêter à mi-chemin, aimant près de la fin).
+   Un calque reprend la couleur du carré et son logo ; il part du carré et grandit jusqu'aux bords de la vue. */
+(() => {
+  const head = document.querySelector('.cr-head');
+  const tile = head?.querySelector('.project-tile--cr');
+  const logo = tile?.querySelector('img');
+  if (!head || !tile || !logo) return;
+  const grow = document.createElement('div');
+  grow.className = 'cr-grow';
+  grow.setAttribute('aria-hidden', 'true');
+  grow.style.cssText = 'position:absolute;z-index:1;display:none;align-items:center;justify-content:center;pointer-events:none;overflow:hidden';
+  const img = document.createElement('img');
+  img.alt = ''; img.src = logo.currentSrc || logo.src; img.decoding = 'async';
+  grow.append(img);
+  head.append(grow);
+  let base = null;
+  head.addEventListener('cr:defile', e => {
+    const t = Math.max(0, Math.min(1, e.detail));
+    if (t <= 0) { grow.style.display = 'none'; tile.style.visibility = ''; base = null; return; }
+    if (!base) {
+      // carré de départ (dans le repère de la vue) et apparence du carré
+      const h = head.getBoundingClientRect(), r = tile.getBoundingClientRect(), cs = getComputedStyle(tile);
+      base = { x: r.left - h.left, y: r.top - h.top, w: r.width, h: r.height, W: h.width, H: h.height };
+      grow.style.background = cs.backgroundColor;
+      img.style.width = logo.getBoundingClientRect().width + 'px';
+      img.style.height = 'auto';
+      img.style.filter = getComputedStyle(logo).filter;
+      if (getComputedStyle(head).position === 'static') head.style.position = 'relative';
+    }
+    const e2 = t * t * (3 - 2 * t), lerp = (a, b) => a + (b - a) * e2;
+    grow.style.display = 'flex';
+    grow.style.left = lerp(base.x, 0) + 'px';
+    grow.style.top = lerp(base.y, 0) + 'px';
+    grow.style.width = lerp(base.w, base.W) + 'px';
+    grow.style.height = lerp(base.h, base.H) + 'px';
+    tile.style.visibility = 'hidden';
+  });
+  addEventListener('resize', () => { base = null; });
+  // changement de thème : on reprend la couleur du carré au prochain défilement
+  new MutationObserver(() => { base = null; window.dispatchEvent(new Event('scroll')); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
