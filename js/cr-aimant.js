@@ -226,8 +226,9 @@
   new MutationObserver(() => { base = null; window.dispatchEvent(new Event('scroll')); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();
 
-/* cr. — texte de présentation : au défilement, les lettres s'estompent une à une, dans l'ordre de lecture,
-   jusqu'à 20 % d'opacité (même principe que le t-shirt : suit le scroll, arrêt possible à mi-chemin). */
+/* cr. — texte de présentation : au défilement, les lettres basculent une à une, dans l'ordre de lecture,
+   vers le gris de la charte graphique (noir à 50 % sur fond blanc, blanc à 50 % sur fond noir : #808080).
+   Même principe que le t-shirt : suit le scroll, arrêt possible à mi-chemin. */
 (() => {
   const part = document.getElementById('presentation');
   const text = part?.querySelector('.cr-texte');
@@ -244,14 +245,20 @@
     vis.append(w);
   });
   text.replaceChildren(sr, vis);
-  const N = letters.length, W = 0.12;                             // chaque lettre s'estompe sur 12 % du parcours
-  let last = -1;
-  part.addEventListener('cr:defile', e => {
-    const t = Math.max(0, Math.min(1, e.detail));
-    if (t === last) return; last = t;
+  const GRIS = [128, 128, 128];
+  const N = letters.length, W = 0.12;                             // chaque lettre bascule sur 12 % du parcours
+  let base = null, last = -1;
+  const paint = t => {
+    if (!base) base = (getComputedStyle(text).color.match(/\d+(\.\d+)?/g) || [0, 0, 0]).slice(0, 3).map(Number);
     letters.forEach((l, i) => {
       const p = Math.max(0, Math.min(1, (t * (1 + W) - (i / N)) / W));
-      l.style.opacity = (1 - 0.8 * p).toFixed(3);
+      l.style.color = p <= 0 ? '' : `rgb(${base.map((c, j) => Math.round(c + (GRIS[j] - c) * p)).join(',')})`;
     });
+  };
+  part.addEventListener('cr:defile', e => {
+    const t = Math.max(0, Math.min(1, e.detail));
+    if (t === last) return; last = t; paint(t);
   });
+  // changement de thème : la couleur de départ du texte change (noir ↔ blanc)
+  new MutationObserver(() => { base = null; if (last > 0) paint(last); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();
