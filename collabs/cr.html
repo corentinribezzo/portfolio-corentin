@@ -12,6 +12,9 @@
 <link rel="stylesheet" href="/css/style.css?v=20261217">
 <!-- CSS -->
 <style>
+  /* carré de marque : noir, logo blanc (mode sombre : déjà un carré sombre au logo blanc, inchangé) */
+  html[data-theme=light] .cr-head .project-tile--cr { background: #000 !important; border-color: #000 !important }
+  html[data-theme=light] .cr-head .project-tile--cr img { filter: none !important }
   .project-page .project-head.cr-head {
     display: grid; grid-template-columns: 1fr; justify-items: center;
     padding-inline: var(--pad); padding-block: 0 !important;
