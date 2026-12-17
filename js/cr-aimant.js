@@ -140,7 +140,53 @@
     return 750;
   }
   // défilement animé maison : durée maîtrisée (le défilement doux du navigateur est trop rapide pour certaines animations)
-  let anim = 0;
+  let anim = 0, introRunning = false, introNeedsGesture = false;
+  const introEnd = () => (parseInt(head.dataset.holds, 10) || 0);
+  const wantsIntro = (y, dir) => desk.matches && !reduce.matches && dir > 0 &&
+    introEnd() === 2 && y >= -2 && y < introEnd() * step - 2;
+
+  // Première impulsion : toute l'ouverture se joue à une cadence constante.
+  // Les trois fondus laissent chaque déclinaison lisible avant la suivante.
+  function playIntro() {
+    cancelAnimationFrame(anim);
+    clearTimeout(timer);
+    introRunning = true;
+    introNeedsGesture = true;
+    until = Infinity;
+    const from = Math.max(0, Math.min(2, (scrollY - start) / step));
+    const keyframes = [
+      { to: 1, ms: 700, hold: 200 },
+      { to: 4 / 3, ms: 460, hold: 340 },
+      { to: 5 / 3, ms: 460, hold: 340 },
+      { to: 2, ms: 460, hold: 0 }
+    ];
+    let prev = from, total = 0;
+    const segments = [];
+    for (const [i, k] of keyframes.entries()) {
+      if (k.to <= prev + 0.001) continue;
+      const full = k.to - (i ? keyframes[i - 1].to : 0);
+      const ms = Math.max(120, k.ms * (k.to - prev) / full);
+      segments.push({ from: prev, to: k.to, at: total, ms, hold: k.hold });
+      total += ms + k.hold;
+      prev = k.to;
+    }
+    const t0 = performance.now();
+    const tick = now => {
+      const elapsed = now - t0;
+      const seg = segments.find(s => elapsed < s.at + s.ms + s.hold);
+      if (!seg) {
+        scrollTo({ top: start + 2 * step, behavior: 'instant' });
+        introRunning = false;
+        until = now + 150;
+        return;
+      }
+      const p = Math.max(0, Math.min(1, (elapsed - seg.at) / seg.ms));
+      const eased = p * p * (3 - 2 * p);
+      scrollTo({ top: start + (seg.from + (seg.to - seg.from) * eased) * step, behavior: 'instant' });
+      anim = requestAnimationFrame(tick);
+    };
+    anim = requestAnimationFrame(tick);
+  }
   function glide(top, dur) {
     cancelAnimationFrame(anim);
     if (reduce.matches) { scrollTo({ top, behavior: 'instant' }); return; }
@@ -186,10 +232,31 @@
     const dir = Math.sign(e.deltaY);
     if (!dir || !layers.length || document.body.classList.contains('menu-open')) return;
     const y = scrollY - start;
+    const now = performance.now(), d = Math.abs(e.deltaY);
+    // Pendant l'ouverture et juste après, la traîne du trackpad ne lance
+    // jamais la transition vers la carte. Attendre une nouvelle impulsion.
+    if (introNeedsGesture && !introRunning && Math.abs(y - introEnd() * step) > 2) introNeedsGesture = false;
+    if (introRunning || introNeedsGesture) {
+      const newGesture = now - lastT > 180 && (d >= 3 || e.deltaMode !== 0 || dir < 0);
+      if (introRunning || now < until || !newGesture) {
+        e.preventDefault();
+        lastT = now; lastD = d;
+        return;
+      }
+      introNeedsGesture = false;
+      locked = false;
+      lockMin = 0;
+      acc = 0;
+    }
+    if (wantsIntro(y, dir)) {
+      e.preventDefault();
+      lastT = now; lastD = d; lastDir = dir;
+      playIntro();
+      return;
+    }
     const zone = free.find(f => inZone(f, y, dir));
     if (!zone && !inStage(dir)) return;                        // hors de la mise en scène : défilement normal
     e.preventDefault();
-    const now = performance.now(), d = Math.abs(e.deltaY);
     const fresh = now - lastT > 160 || d > lastD * 1.3 + 3;    // nouveau geste (et non la traîne d'inertie)
     const prevD = lastD;
     lastT = now; lastD = d;
@@ -226,7 +293,19 @@
     if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
     const map = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 };
     const dir = map[e.key];
-    if (!dir || !inStage(dir)) return;
+    if (!dir) return;
+    if (introRunning || (introNeedsGesture && (e.repeat || performance.now() < until))) {
+      e.preventDefault();
+      return;
+    }
+    if (introNeedsGesture) introNeedsGesture = false;
+    if (wantsIntro(scrollY - start, dir)) {
+      e.preventDefault();
+      lastDir = dir;
+      playIntro();
+      return;
+    }
+    if (!inStage(dir)) return;
     e.preventDefault();
     if (performance.now() >= until) go(dir);
   });
@@ -256,7 +335,7 @@
    1) le carré s'étend progressivement jusqu'à couvrir toute la partie visible ;
    2) puis, dans la foulée, le logo passe en fondu continu d'une déclinaison à l'autre
       (blanc, gris, vert, blanc au point vert), sans palier, et grandit en même temps.
-   Deux étapes : un cran étend le carré ; le suivant joue lentement le changement de couleurs et le zoom du logo. */
+   Sur ordinateur, un seul geste lance les deux étapes, puis il faut un nouveau geste pour la carte. */
 (() => {
   const head = document.querySelector('.cr-head');
   const tile = head?.querySelector('.project-tile--cr');
