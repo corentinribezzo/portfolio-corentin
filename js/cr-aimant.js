@@ -80,10 +80,24 @@
 
   // Ordinateur seulement : sur mobile, c'est l'accroche native du défilement qui pose la page sur chaque vue
   function settle() {
-    if (!desk.matches || !layers.length || touching || performance.now() < until || document.body.classList.contains('menu-open')) return;
+    if (!layers.length || touching || performance.now() < until || document.body.classList.contains('menu-open')) return;
     const y = scrollY - start;
+    // zone libre (zoom puis carrousel des t-shirts) : aimant sur chaque t-shirt centré, ordinateur et mobile ;
+    // ailleurs dans la zone (zoom en cours), on reste où l'on s'arrête
+    const zone = free.find(([a, b]) => y > a * step + 2 && y < b * step - 2);
+    if (zone) {
+      const [a, b] = zone, k = Math.max(a + 1, Math.min(b, Math.round(y / step)));
+      const d = k * step - y;
+      // carrousel : on se pose toujours sur le t-shirt le plus proche ; zoom : seulement tout près du gros plan
+      const reach = y > (a + 1) * step ? step * 0.51 : step * 0.3;
+      if (Math.abs(d) > 2 && Math.abs(d) < reach) {
+        until = performance.now() + 700;
+        scrollTo({ top: start + k * step, behavior: reduce.matches ? 'instant' : 'smooth' });
+      }
+      return;
+    }
+    if (!desk.matches) return;
     if (y < -step * 0.3 || y > (stops - 1) * step + step * 0.3) return;
-    if (free.some(([a, b]) => y > a * step + 2 && y < b * step - 2)) return;   // zoom contrôlé : on reste où l'on s'arrête
     const k = Math.round(y / step), target = start + Math.max(0, Math.min(stops - 1, k)) * step;
     if (Math.abs(target - scrollY) < 2 || Math.abs(target - scrollY) > step * 0.3) return;
     until = performance.now() + 900;
