@@ -41,14 +41,17 @@ function mountCards() {
   viewer.setAttribute('disable-pan', '');
   viewer.setAttribute('touch-action', 'pan-y');
   viewer.setAttribute('interaction-prompt', 'none');
-  viewer.setAttribute('min-camera-orbit', 'auto 55deg auto');
-  viewer.setAttribute('max-camera-orbit', 'auto 125deg auto');
+  // recul important et focale serrée : la carte tourne sans déformation de perspective
+  viewer.setAttribute('min-camera-orbit', 'auto 55deg 1.5m');
+  viewer.setAttribute('max-camera-orbit', 'auto 125deg 1.5m');
   viewer.setAttribute('shadow-intensity', '0.6');
   viewer.setAttribute('shadow-softness', '1');
   viewer.setAttribute('exposure', '1.05');
   viewer.setAttribute('alt', 'Carte de visite cr. au format paysage, recto et verso');
-  viewer.cameraOrbit = '-25deg 80deg auto';
-  viewer.fieldOfView = '17deg';
+  viewer.setAttribute('min-field-of-view', '5deg');
+  viewer.setAttribute('max-field-of-view', '5deg');
+  viewer.cameraOrbit = '-25deg 80deg 1.5m';
+  viewer.fieldOfView = '5deg';
   const selected = () => section.querySelector('input[name="cr-carte"]:checked');
   const setColor = () => { viewer.variantName = selected().value; };
   viewer.addEventListener('load', () => {

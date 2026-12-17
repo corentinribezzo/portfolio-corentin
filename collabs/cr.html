@@ -75,9 +75,10 @@
   @media (max-width: 820px) { .project-page .cr-logos.part { padding-inline: var(--pad); padding-top: 0 !important; margin-top: 0 !important; align-content: start !important } .cr-logos-grid { grid-template-columns: 1fr; grid-template-rows: none; row-gap: 8vw; aspect-ratio: auto; width: 100% } .cr-logos img { height: auto } }
   /* Partie 4 : cartes de visite en 3D, mêmes codes que la présentation des t-shirts */
   #supports { container-type: inline-size }
-  #supports .cr-fit { --fond-blanche: #141414; --fond-noire: #ececec; width: 100%; color: var(--fg) }
-  #supports .cr-view { background: var(--fond-blanche) }
-  #supports .cr-fit:has([value="noire"]:checked) .cr-view { background: var(--fond-noire) }
+  #supports .cr-fit { --fond-blanche: #141414; --fond-noire: #ececec; width: 100%; color: #fff }
+  /* fond noir sur toute la partie visible, plus de carré derrière la carte */
+  html .project-page #supports.part, html.cr-pin [data-panel="cr"] > #supports.part { background: #000 }
+  #supports .cr-view, #supports .cr-fit:has([value="noire"]:checked) .cr-view { background: transparent }
   #supports .cr-view model-viewer { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .4s ease; --progress-bar-height: 0px; background: transparent; cursor: grab; outline: none }
   #supports .cr-view model-viewer:active { cursor: grabbing }
   #supports .cr-info { min-width: 0; align-self: start; gap: inherit }
@@ -421,6 +422,6 @@
 <script src="/js/main.js?v=20261216"></script>
 <script type="module" src="/js/cr-jersey.js?v=20261216c"></script>
 <script src="/js/cr-aimant.js?v=5" defer></script>
-<script type="module" src="/js/cr-cartes.js?v=5"></script>
+<script type="module" src="/js/cr-cartes.js?v=7"></script>
 </body>
 </html>
