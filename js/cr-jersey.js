@@ -26,8 +26,26 @@ function mountShirt() {
   const options = { signal: events.signal };
   viewer.cameraOrbit = '0deg 90deg 1.6m';
 
+  // Changement de version en douceur : le t-shirt s'efface dans le fond vert, la nouvelle version
+  // est appliquée pendant qu'il est invisible, puis il réapparaît.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let swapTimer = 0, swapId = 0;
   function setColor() {
-    viewer.variantName = selected().value;
+    const name = selected().value;
+    if (viewer.variantName === name && !swapTimer) return;
+    if (!viewer.loaded || reduce.matches) { viewer.variantName = name; return; }
+    const id = ++swapId;
+    clearTimeout(swapTimer);
+    viewer.style.transition = 'opacity .28s ease';
+    viewer.style.opacity = '0';
+    swapTimer = setTimeout(() => {
+      swapTimer = 0;
+      if (id !== swapId) return;
+      const show = () => { if (id === swapId) { viewer.style.transition = 'opacity .45s ease'; viewer.style.opacity = '1'; } };
+      viewer.addEventListener('variant-applied', () => requestAnimationFrame(show), { once: true });
+      setTimeout(show, 500);                                 // filet de sécurité si l'événement ne vient pas
+      viewer.variantName = selected().value;
+    }, 280);
   }
 
   // Le t-shirt occupe toute la vue : on garde le même cadrage qu'avant (ordinateur : même hauteur ;

@@ -43,6 +43,11 @@
     frame = 0;
     if (!layers.length) return;
     const y = scrollY - start;
+    // vue affichée (pour adapter le menu à son fond) : la dernière dévoilée à plus de moitié
+    let vue = layers[0];
+    layers.forEach((el, j) => { if (j && y - (pos[j] - 1) * step >= step / 2) vue = el; });
+    const past = y > (stops - 1) * step + step / 2;              // on est passé au pied de page
+    root.dataset.crVue = past ? '' : (vue.id || 'marque');
     layers.forEach((el, j) => {
       // étapes internes : 0 = vue telle que présentée, puis 1, 2… à chaque défilement (événement cr:etape)
       const holds = parseInt(el.dataset.holds, 10) || 0;

@@ -308,6 +308,12 @@
     #tshirt .cr-side .cr-cartel, #tshirt .cr-side .cr-next { font-size: inherit }
   }
   @media (prefers-reduced-motion: reduce) { #tshirt .cr-side, #tshirt .cr-next { transition: none } }
+  /* sur le fond vert du t-shirt, le menu et la flèche retour passent en noir (plus d'effet d'inversion, qui les teintait en violet) */
+  @media (min-width: 821px) {
+    html[data-cr-vue="tshirt"] .side-nav, html[data-cr-vue="tshirt"] .back-link { mix-blend-mode: normal }
+    html[data-cr-vue="tshirt"] .side-nav a, html[data-cr-vue="tshirt"] .theme-toggle { color: rgba(0, 0, 0, .55) !important }
+    html[data-cr-vue="tshirt"] .side-nav a.active, html[data-cr-vue="tshirt"] .back-link { color: #000 !important }
+  }
 </style>
 
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -447,8 +453,8 @@
 
 
 <script src="/js/main.js?v=20261216"></script>
-<script type="module" src="/js/cr-jersey.js?v=20261217j"></script>
-<script src="/js/cr-aimant.js?v=9" defer></script>
+<script type="module" src="/js/cr-jersey.js?v=20261217l"></script>
+<script src="/js/cr-aimant.js?v=10" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=10"></script>
 </body>
 </html>
