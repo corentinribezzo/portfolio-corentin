@@ -245,20 +245,22 @@
     if (!dir || !layers.length || document.body.classList.contains('menu-open')) return;
     const y = scrollY - start;
     const now = performance.now(), d = Math.abs(e.deltaY);
-    // L'ouverture inclut l'entrée de la carte. L'inertie ne doit pas
-    // déclencher ses étapes internes : attendre une nouvelle impulsion.
-    if (introNeedsGesture && !introRunning && Math.abs(y - introTarget() * step) > 2) introNeedsGesture = false;
-    if (introRunning || introNeedsGesture) {
-      const newGesture = now - lastT > 180 && (d >= 3 || e.deltaMode !== 0 || dir < 0);
-      if (introRunning || now < until || !newGesture) {
-        e.preventDefault();
-        lastT = now; lastD = d;
-        return;
-      }
+    // On bloque uniquement pendant l'ouverture automatique. Dès que la
+    // carte est en place, tout geste est accepté, même un départ très léger.
+    // Ne pas exiger une pause ET un delta minimal sur le même événement :
+    // un trackpad commence souvent à moins de 3 px, puis accélère.
+    if (introRunning) {
+      e.preventDefault();
+      lastT = now; lastD = d;
+      return;
+    }
+    if (introNeedsGesture) {
       introNeedsGesture = false;
       locked = false;
       lockMin = 0;
       acc = 0;
+      lastT = 0; lastD = 0; notch = false;
+      until = now;
     }
     if (wantsIntro(y, dir)) {
       e.preventDefault();
