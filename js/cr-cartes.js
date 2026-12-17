@@ -52,13 +52,10 @@ function mountCards() {
   viewer.setAttribute('max-field-of-view', '5deg');
   viewer.cameraOrbit = '-25deg 80deg 1.5m';
   viewer.fieldOfView = '5deg';
-  const selected = () => section.querySelector('input[name="cr-carte"]:checked');
-  const setColor = () => { viewer.variantName = selected().value; };
   viewer.addEventListener('load', () => {
-    setColor();
+    viewer.variantName = 'blanche';   // seule la carte blanche est présentée
     viewer.jumpCameraToGoal();
     viewer.style.opacity = '1';
-    section.addEventListener('change', e => { if (e.target.name === 'cr-carte') setColor(); });
   }, { once: true });
   stage.append(viewer);
   viewer.src = '/models/cartes-cr.glb?v=2';
