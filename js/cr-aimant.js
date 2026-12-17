@@ -225,3 +225,15 @@
   // changement de thème : on reprend la couleur du carré au prochain défilement
   new MutationObserver(() => { base = null; window.dispatchEvent(new Event('scroll')); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();
+
+/* cr. — texte de présentation : au défilement, il s'estompe progressivement jusqu'à 20 % d'opacité
+   (même principe que le t-shirt : suit le scroll, arrêt possible à mi-chemin), puis la partie suivante arrive. */
+(() => {
+  const part = document.getElementById('presentation');
+  const text = part?.querySelector('.cr-texte');
+  if (!part || !text) return;
+  part.addEventListener('cr:defile', e => {
+    const t = Math.max(0, Math.min(1, e.detail));
+    text.style.opacity = (1 - 0.8 * t).toFixed(3);
+  });
+})();
