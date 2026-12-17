@@ -56,25 +56,13 @@
     .project-page .project-head.cr-head { row-gap: 8vw !important }
     #presentation .project-info > .project-desc + .project-desc { margin-top: .8em }
   }
-  /* Partie 3 : les quatre déclinaisons, en pleine largeur, apparaissent une à une */
+  /* Partie 3 : les quatre déclinaisons, en pleine largeur, affichées d'emblée (sans animation d'apparition) */
   .cr-logos.part { display: grid !important; place-items: center; align-content: center }
   .cr-logos-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; column-gap: 3.9%; row-gap: 7.13%;
     aspect-ratio: 487 / 279; width: min(100%, calc((100vh - 66px - 3 * var(--pad)) * 487 / 279)) }
   .cr-logos img { width: 100%; height: 100%; object-fit: contain; display: block }
   /* pleine largeur : d'un bord à l'autre de l'écran (le menu, en différence, reste lisible par-dessus) */
   @media (min-width: 821px) { .project-page .cr-logos.part { padding-left: var(--pad) !important; padding-right: var(--pad) !important } }
-  /* apparition simple, une déclinaison après l'autre */
-  @media (prefers-reduced-motion: no-preference) {
-    .cr-logos.is-armed img { opacity: 0; transition: opacity .8s ease }
-    .cr-logos.is-armed.is-in img { opacity: 1 }
-    .cr-logos.is-in img:nth-child(2) { transition-delay: .3s }
-    .cr-logos.is-in img:nth-child(3) { transition-delay: .6s }
-    .cr-logos.is-in img:nth-child(4) { transition-delay: .9s }
-  }
-  @media (prefers-reduced-motion: no-preference) and (max-width: 820px) {
-    .cr-logos.is-armed img { transition: opacity .45s ease; transition-delay: 0s !important }
-    .cr-logos.is-armed img.is-in { opacity: 1 }
-  }
   @media (max-width: 820px) { .project-page .cr-logos.part { padding-inline: var(--pad); padding-top: 0 !important; margin-top: 0 !important; align-content: start !important } .cr-logos-grid { grid-template-columns: 1fr; grid-template-rows: none; row-gap: 8vw; aspect-ratio: auto; width: 100% } .cr-logos img { height: auto } }
   /* Partie 4 : cartes de visite en 3D, mêmes codes que la présentation des t-shirts */
   #supports { container-type: inline-size }
@@ -268,6 +256,45 @@
   @media (prefers-reduced-motion:reduce) {
     #tshirt .cr-fit * { transition:none }
   }
+
+  /* ===== Mobile : même principe de parties qui s'empilent que sur ordinateur =====
+     Chaque vue est épinglée juste sous la barre du haut et la suivante se dévoile du bas vers le haut.
+     --crA = hauteur toujours visible (barre du navigateur dépliée) : tout le contenu y tient.
+     La vue elle-même descend jusqu'en bas de l'écran barre repliée (100lvh) : pas de bande vide en bas.
+     Un geste = une vue, grâce à l'accroche native du défilement (points d'accroche créés par cr-aimant.js). */
+  @media (max-width: 820px) {
+    :root.cr-pin { scroll-snap-type: y mandatory !important; scroll-padding-top: calc(var(--strip, 70px) + var(--sat, 0px)) }
+    html.cr-pin .cr-snap { scroll-snap-align: start; scroll-snap-stop: always }
+    html.cr-pin .project-page .site-footer { scroll-snap-align: end }
+    html.cr-pin body .projects { padding-top: var(--barh) !important }
+    html.cr-pin body.project-page { --crA: calc(100svh - var(--barh)); --crGap: max(0px, calc(100lvh - 100svh)) }
+    html.cr-pin body.project-page [data-panel="cr"] > .cr-head,
+    html.cr-pin body.project-page [data-panel="cr"] > .part,
+    html.cr-pin body.project-page [data-panel="cr"] > #presentation.part {
+      top: var(--barh) !important; height: calc(100lvh - var(--barh)) !important; min-height: 0 !important;
+      margin: 0 0 calc(var(--barh) - 100lvh) !important;
+      padding: var(--pad) var(--pad) calc(var(--pad) + var(--crGap)) !important;
+      display: grid !important; align-content: center !important; justify-items: stretch !important;
+    }
+    /* le carré et le texte démarrent au même niveau qu'avant (sous la barre + 2 marges) */
+    html.cr-pin body.project-page [data-panel="cr"] > .cr-head,
+    html.cr-pin body.project-page [data-panel="cr"] > #presentation.part { padding-top: calc(2 * var(--pad)) !important; align-content: start !important }
+    html.cr-pin #presentation .cr-texte.project-desc { font-size: min(56px, calc(var(--crA) * .066)) }
+    html.cr-pin #presentation .project-info > .project-desc + .project-desc { margin-top: .8em }
+    /* déclinaisons : les quatre, l'une sous l'autre, tiennent dans l'écran */
+    html.cr-pin .cr-logos-grid { grid-template-columns: 1fr; grid-template-rows: repeat(4, minmax(0, 1fr)); row-gap: 5vw; aspect-ratio: auto; width: 100%;
+      height: calc(var(--crA) - 4 * var(--pad)) }
+    html.cr-pin .cr-logos img { height: 100%; width: 100% }
+    /* cartes et t-shirt : le visuel se réduit si besoin pour laisser la place au texte et aux couleurs */
+    html.cr-pin body.project-page #supports .cr-fit, html.cr-pin body.project-page #tshirt .cr-fit {
+      display: flex; flex-direction: column; justify-content: center; gap: 6vw; padding-top: 0;
+      height: calc(var(--crA) - 2 * var(--pad)); min-height: 0 }
+    html.cr-pin body.project-page .cr-fit .cr-view, html.cr-pin body.project-page #supports .cr-fit .cr-view {
+      flex: 0 1 auto; aspect-ratio: auto; width: 100%; min-height: 0; height: calc((100vw - 2 * var(--pad)) * 1.25) }
+    html.cr-pin body.project-page .cr-fit > .cr-info, html.cr-pin body.project-page .cr-fit > .cr-cartel { flex: none; align-self: stretch; width: 100%; max-width: none }
+    html.cr-pin .cr-cartel span { margin-bottom: .6em }
+    html.cr-pin #textile .cr-collar { width: min(100%, calc(var(--crA) - 2 * var(--pad))); justify-self: center }
+  }
 </style>
 
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -417,7 +444,7 @@
 
 <script src="/js/main.js?v=20261216"></script>
 <script type="module" src="/js/cr-jersey.js?v=20261216c"></script>
-<script src="/js/cr-aimant.js?v=7" defer></script>
-<script type="module" src="/js/cr-cartes.js?v=9"></script>
+<script src="/js/cr-aimant.js?v=8" defer></script>
+<script type="module" src="/js/cr-cartes.js?v=10"></script>
 </body>
 </html>

@@ -1,8 +1,10 @@
-/* cr. — sur ordinateur, mécanique de « rideau » inspirée de vincentdelhaye.fr :
+/* cr. — mécanique de « rideau » inspirée de vincentdelhaye.fr, sur ordinateur comme sur mobile :
    toutes les vues (le carré de marque puis chaque partie) sont épinglées au même endroit de l'écran ;
    au fil du défilement, la vue suivante se dévoile du bas vers le haut (clip-path) par-dessus la précédente,
-   sans que son contenu ne bouge. Quand le défilement s'arrête près d'une vue, la page s'y pose en douceur.
-   Sur mobile : défilement libre, rien de tout cela. */
+   sans que son contenu ne bouge.
+   Ordinateur : vues plein écran ; un geste de molette = une vue, et la page se pose en douceur sur la vue la plus proche.
+   Mobile : vues épinglées sous la barre du haut ; un geste du doigt = une vue, via l'accroche native du défilement
+   (des points d'accroche invisibles, un par vue, sont placés dans l'espaceur). */
 (() => {
   const root = document.documentElement;
   const desk = matchMedia('(min-width: 821px)');
@@ -10,50 +12,49 @@
   const panel = document.querySelector('[data-panel="cr"]');
   const head = document.querySelector('.cr-head');
   if (!panel || !head) return;
-  const home = { parent: head.parentNode, next: head.nextSibling };
-  let layers = [], spacer = null, start = 0, vh = innerHeight, timer = 0, until = 0, touching = false, frame = 0;
+  let layers = [], spacer = null, start = 0, step = innerHeight, timer = 0, until = 0, touching = false, frame = 0;
   const shown = new WeakSet();
 
   function setup() {
-    vh = innerHeight;
-    if (desk.matches) {
-      if (head.parentNode !== panel) panel.prepend(head);              // le carré de marque devient la première vue
-      root.classList.add('cr-pin');
-      layers = [head, ...panel.querySelectorAll(':scope > .part')].filter(el => !el.hidden);
-      if (!spacer) { spacer = document.createElement('div'); spacer.className = 'cr-pin-spacer'; spacer.setAttribute('aria-hidden', 'true'); }
-      panel.append(spacer);
-      spacer.style.height = layers.length * vh + 'px';                  // une hauteur d'écran de défilement par vue
-      start = panel.getBoundingClientRect().top + scrollY;
-    } else {
-      root.classList.remove('cr-pin');
-      if (head.parentNode === panel) home.parent.insertBefore(head, home.next);
-      spacer?.remove();
-      layers.forEach(el => { el.style.clipPath = ''; el.style.visibility = ''; });
-      layers = [];
+    if (head.parentNode !== panel) panel.prepend(head);                // le carré de marque devient la première vue
+    root.classList.add('cr-pin');
+    layers = [head, ...panel.querySelectorAll(':scope > .part')].filter(el => !el.hidden);
+    if (!spacer) { spacer = document.createElement('div'); spacer.className = 'cr-pin-spacer'; spacer.setAttribute('aria-hidden', 'true'); }
+    if (spacer.parentNode !== panel || panel.lastElementChild !== spacer) panel.append(spacer);
+    // hauteur de défilement d'une vue = hauteur d'une vue (100vh sur ordinateur, écran sous la barre sur mobile)
+    step = Math.round(layers[0].getBoundingClientRect().height) || innerHeight;
+    const top = parseFloat(getComputedStyle(layers[0]).top) || 0;   // 0 sur ordinateur, hauteur de la barre sur mobile
+    // un point d'accroche par vue (utilisé seulement sur mobile, où l'accroche du défilement est activée en CSS)
+    if (spacer.children.length !== layers.length) {
+      spacer.replaceChildren(...layers.map(() => { const s = document.createElement('div'); s.className = 'cr-snap'; return s; }));
     }
+    [...spacer.children].forEach(s => { s.style.height = step + 'px'; });
+    spacer.style.height = layers.length * step + 'px';
+    start = panel.getBoundingClientRect().top + scrollY - top;
     paint();
   }
 
-  // vue j (j ≥ 1) : se dévoile entre start + (j-1)·vh et start + j·vh
+  // vue j (j ≥ 1) : se dévoile entre start + (j-1)·step et start + j·step
   function paint() {
     frame = 0;
     if (!layers.length) return;
     const y = scrollY - start;
     layers.forEach((el, j) => {
       if (!j) return;
-      const p = Math.min(1, Math.max(0, (y - (j - 1) * vh) / vh));
+      const p = Math.min(1, Math.max(0, (y - (j - 1) * step) / step));
       el.style.clipPath = `inset(${((1 - p) * 100).toFixed(3)}% 0 0 0)`;
       el.style.visibility = p > 0 ? '' : 'hidden';                     // une vue pas encore dévoilée ne capte rien
       if (p >= 0.6 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
     });
   }
 
+  // Ordinateur seulement : sur mobile, c'est l'accroche native du défilement qui pose la page sur chaque vue
   function settle() {
-    if (!layers.length || touching || performance.now() < until || document.body.classList.contains('menu-open')) return;
+    if (!desk.matches || !layers.length || touching || performance.now() < until || document.body.classList.contains('menu-open')) return;
     const y = scrollY - start;
-    if (y < -vh * 0.3 || y > (layers.length - 1) * vh + vh * 0.3) return;
-    const k = Math.round(y / vh), target = start + Math.max(0, Math.min(layers.length - 1, k)) * vh;
-    if (Math.abs(target - scrollY) < 2 || Math.abs(target - scrollY) > vh * 0.3) return;
+    if (y < -step * 0.3 || y > (layers.length - 1) * step + step * 0.3) return;
+    const k = Math.round(y / step), target = start + Math.max(0, Math.min(layers.length - 1, k)) * step;
+    if (Math.abs(target - scrollY) < 2 || Math.abs(target - scrollY) > step * 0.3) return;
     until = performance.now() + 900;
     scrollTo({ top: target, behavior: reduce.matches ? 'instant' : 'smooth' });
   }
@@ -61,13 +62,13 @@
   // Blocage franc : un geste de molette / pavé tactile = une vue. Le défilement s'arrête sur chaque vue ;
   // il faut un nouveau geste pour passer à la suivante (l'inertie du pavé tactile est ignorée).
   function go(dir) {
-    const k = Math.round((scrollY - start) / vh), next = Math.max(0, Math.min(layers.length - 1, k + dir));
+    const k = Math.round((scrollY - start) / step), next = Math.max(0, Math.min(layers.length - 1, k + dir));
     until = performance.now() + 800;
-    scrollTo({ top: start + next * vh, behavior: reduce.matches ? 'instant' : 'smooth' });
+    scrollTo({ top: start + next * step, behavior: reduce.matches ? 'instant' : 'smooth' });
   }
   function inStage(dir) {
     if (!layers.length) return false;
-    const y = scrollY - start, last = (layers.length - 1) * vh;
+    const y = scrollY - start, last = (layers.length - 1) * step;
     if (y < -2 || y > last + 2) return false;                  // au-dessus ou dans le pied de page : défilement normal
     if (dir > 0 && y >= last - 2) return false;                // dernière vue : on laisse descendre vers le pied de page
     if (dir < 0 && y <= 2) return false;
@@ -105,8 +106,14 @@
   addEventListener('touchstart', () => { touching = true; clearTimeout(timer); }, { passive: true });
   addEventListener('touchend', () => { touching = false; later(); }, { passive: true });
   addEventListener('touchcancel', () => { touching = false; later(); }, { passive: true });
-  let rs = 0;
-  addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(setup, 150); });
+  // iPhone : la barre de Safari qui se replie déclenche « resize » (hauteur seulement) ; les vues mobiles
+  // ont une hauteur fixe (svh / lvh), donc on ne recalcule que si la largeur change
+  let rs = 0, lastW = innerWidth;
+  addEventListener('resize', () => {
+    if (!desk.matches && innerWidth === lastW) return;
+    lastW = innerWidth;
+    clearTimeout(rs); rs = setTimeout(setup, 150);
+  });
   desk.addEventListener('change', setup);
   addEventListener('load', setup);
   setup();
