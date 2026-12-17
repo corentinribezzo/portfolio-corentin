@@ -222,8 +222,9 @@
       const h = head.getBoundingClientRect(), r = tile.getBoundingClientRect(), cs = getComputedStyle(tile);
       base = { x: r.left - h.left, y: r.top - h.top, w: r.width, h: r.height, W: h.width, H: h.height,
                lw: logo.getBoundingClientRect().width };
-      // taille d'arrivée : le logo prend la hauteur du bloc des quatre déclinaisons (sans dépasser 90 % de la largeur)
-      const grid = document.querySelector('.cr-logos-grid'), gh = grid ? grid.getBoundingClientRect().height : 0;
+      // taille d'arrivée : la hauteur qu'avait le bloc des quatre déclinaisons (≈ 85 % de la vue),
+      // sans dépasser 90 % de la largeur
+      const gh = base.H * 0.85;
       const ratio = (logo.naturalWidth / logo.naturalHeight) || 1.81;
       base.tw = Math.max(base.lw, Math.min(gh * ratio || base.lw * 2.4, base.W * 0.9));
       grow.style.background = cs.backgroundColor;
