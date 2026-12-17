@@ -49,7 +49,7 @@ function mountCards() {
     const dx = (vr.left - pr.left + vr.width / 2) - W / 2, dy = (vr.top - pr.top + vr.height / 2) - H / 2;
     const z = Math.max(0, Math.min(1, scrub)), ez = z * z * (3 - 2 * z);
     const sc = 1 + (finW / bigW - 1) * ez;
-    viewer.style.transform = `translate3d(${(dx * ez).toFixed(1)}px,${(dy * ez).toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
+    viewer.style.transform = `translate3d(calc(${(dx * ez).toFixed(1)}px + var(--entree, 0px)),${(dy * ez).toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
     // retournement rapide (sur la moitié centrale de l'étape) : verso (180°) → recto (360°)
     const f = Math.max(0, Math.min(1, (scrub - 1 - 0.25) / 0.5)), ef = f * f * (3 - 2 * f);
     viewer.cameraOrbit = `${(180 + 180 * ef).toFixed(2)}deg 90deg ${R}m`;

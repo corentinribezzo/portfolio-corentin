@@ -28,7 +28,7 @@
       pos.push(stops);
       // data-libre : toutes les étapes internes se parcourent librement (zoom puis carrousel, au défilement)
       // une vue qui entre par la droite (data-entree) : son entrée suit aussi le défilement
-      if (el.dataset.libre && parseInt(el.dataset.holds, 10)) free.push([el.dataset.entree && stops ? stops - 1 : stops, stops + parseInt(el.dataset.holds, 10)]);
+      if (el.dataset.libre && parseInt(el.dataset.holds, 10)) free.push([el.dataset.entree && stops ? stops - 1 : stops, stops + parseInt(el.dataset.holds, 10), el]);
       stops += 1 + (parseInt(el.dataset.holds, 10) || 0);
     });
     if (!spacer) { spacer = document.createElement('div'); spacer.className = 'cr-pin-spacer'; spacer.setAttribute('aria-hidden', 'true'); }
@@ -76,11 +76,15 @@
       if (!j) return;
       const p = Math.min(1, Math.max(0, (y - (pos[j] - 1) * step) / step));
       if (el.dataset.entree === 'droite') {
-        // entrée par la droite : la vue précédente part vers la gauche, celle-ci arrive de la droite (même rythme)
-        const e = p * p * (3 - 2 * p);
+        // entrée par la droite, sur un fond continu : seuls les contenus glissent (le contenu précédent part à gauche,
+        // celui-ci arrive de la droite) ; pas de panneaux qui se suivent, donc pas de trait de séparation
+        const e = p * p * (3 - 2 * p), W = el.clientWidth;
         el.style.clipPath = 'none';
-        el.style.transform = `translate3d(${((1 - e) * 100).toFixed(3)}%,0,0)`;
-        layers[j - 1].style.transform = e > 0 ? `translate3d(${(-e * 100).toFixed(3)}%,0,0)` : '';
+        el.style.background = e < 1 ? 'transparent' : '';
+        el.style.setProperty('--entree', ((1 - e) * W).toFixed(1) + 'px');
+        layers[j - 1].style.setProperty('--sortie', (-e * W).toFixed(1) + 'px');
+        el.style.visibility = p > 0 ? '' : 'hidden';
+        return;
       } else
       el.style.clipPath = `inset(${((1 - p) * 100).toFixed(3)}% 0 0 0)`;
       el.style.visibility = p > 0 ? '' : 'hidden';                     // une vue pas encore dévoilée ne capte rien
@@ -101,7 +105,7 @@
       const d = k * step - y;
       // carrousel des t-shirts : on va toujours au suivant (dans le sens du geste) ; première animation : seulement tout près de la fin
       // on termine toujours l'étape dans le sens du geste, sauf sur une vue data-pause (zoom du t-shirt : arrêt libre)
-      const L = layers.find((el, j) => pos[j] === a), pause = L && L.dataset.pause && y < (a + 1) * step;
+      const pause = zone[2] && zone[2].dataset.pause && y < (a + 1) * step;   // première étape de la zone : arrêt libre
       const reach = pause ? step * 0.3 : step;
       if (Math.abs(d) > 2 && Math.abs(d) < reach) {
         const dur = Math.max(350, duration(Math.floor(y / step), k) * Math.abs(d) / step);
@@ -265,7 +269,7 @@
   const sources = [logo.currentSrc || logo.src, '/img/cr-declinaison-2.svg?v=1', '/img/cr-declinaison-3.svg?v=1', '/img/cr-declinaison-4.svg?v=1'];
   const imgs = sources.map((src, i) => {
     const img = document.createElement('img'); img.alt = ''; img.src = src; img.decoding = 'async';
-    img.style.cssText = 'position:absolute;left:50%;top:50%;height:auto;transform:translate(-50%,-50%);opacity:' + (i ? 0 : 1);
+    img.style.cssText = 'position:absolute;left:50%;top:50%;height:auto;transform:translate(calc(-50% + var(--sortie, 0px)),-50%);opacity:' + (i ? 0 : 1);
     grow.append(img);
     return img;
   });
