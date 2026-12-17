@@ -69,7 +69,7 @@
         if (etape.get(el) !== k) { etape.set(el, k); el.dispatchEvent(new CustomEvent('cr:etape', { detail: k })); }
         let t = Math.max(0, Math.min(holds, (y - pos[j] * step) / step));
         // petit espace de défilement au début de l'animation : l'élan de la partie précédente ne l'entame pas
-        if (t < 1) t = Math.max(0, (t - 0.1) / 0.9);
+        if (t < 1 && j) t = Math.max(0, (t - 0.1) / 0.9);
         if (defile.get(el) !== t) { defile.set(el, t); el.dispatchEvent(new CustomEvent('cr:defile', { detail: t })); }
       }
       if (!j) return;
@@ -81,17 +81,18 @@
   }
 
   // Ordinateur seulement : sur mobile, c'est l'accroche native du défilement qui pose la page sur chaque vue
+  // Aimant : il va toujours dans le sens du dernier défilement (jamais de retour en arrière non voulu)
+  let lastDir = 1;
   function settle() {
     if (!layers.length || touching || performance.now() < until || document.body.classList.contains('menu-open')) return;
     const y = scrollY - start;
-    // zone libre (zoom puis carrousel des t-shirts) : aimant sur chaque t-shirt centré, ordinateur et mobile ;
-    // ailleurs dans la zone (zoom en cours), on reste où l'on s'arrête
     const zone = free.find(([a, b]) => y > a * step + 2 && y < b * step - 2);
     if (zone) {
-      const [a, b] = zone, k = Math.max(a + 1, Math.min(b, Math.round(y / step)));
+      const [a, b] = zone;
+      const k = Math.max(a, Math.min(b, lastDir > 0 ? Math.ceil(y / step - 1e-3) : Math.floor(y / step + 1e-3)));
       const d = k * step - y;
-      // carrousel : on se pose toujours sur le t-shirt le plus proche ; zoom : seulement tout près du gros plan
-      const reach = y > (a + 1) * step ? step * 0.51 : step * 0.3;
+      // carrousel des t-shirts : on va toujours au suivant (dans le sens du geste) ; première animation : seulement tout près de la fin
+      const reach = y > (a + 1) * step ? step : step * 0.3;
       if (Math.abs(d) > 2 && Math.abs(d) < reach) {
         until = performance.now() + 700;
         scrollTo({ top: start + k * step, behavior: reduce.matches ? 'instant' : 'smooth' });
@@ -100,16 +101,19 @@
     }
     if (!desk.matches) return;
     if (y < -step * 0.3 || y > (stops - 1) * step + step * 0.3) return;
-    const k = Math.round(y / step), target = start + Math.max(0, Math.min(stops - 1, k)) * step;
-    if (Math.abs(target - scrollY) < 2 || Math.abs(target - scrollY) > step * 0.3) return;
+    const k = lastDir > 0 ? Math.ceil(y / step - 0.02) : Math.floor(y / step + 0.02);
+    const target = start + Math.max(0, Math.min(stops - 1, k)) * step;
+    if (Math.abs(target - scrollY) < 2) return;
     until = performance.now() + 900;
     scrollTo({ top: target, behavior: reduce.matches ? 'instant' : 'smooth' });
   }
 
+
   // Blocage franc : un geste de molette / pavé tactile = une vue. Le défilement s'arrête sur chaque vue ;
   // il faut un nouveau geste pour passer à la suivante (l'inertie du pavé tactile est ignorée).
   function go(dir) {
-    const k = Math.round((scrollY - start) / step), next = Math.max(0, Math.min(stops - 1, k + dir));
+    const y = (scrollY - start) / step;
+    const next = Math.max(0, Math.min(stops - 1, dir > 0 ? Math.floor(y + 1e-3) + 1 : Math.ceil(y - 1e-3) - 1));
     until = performance.now() + 800;
     scrollTo({ top: start + next * step, behavior: reduce.matches ? 'instant' : 'smooth' });
   }
@@ -131,7 +135,7 @@
   //    (pause, ou geste qui repart) fait avancer — la partie suivante n'est jamais entamée par l'élan de la précédente.
   // Distinguer l'inertie d'un défilement volontaire : l'inertie faiblit (deltas qui baissent jusqu'à 1-2) ;
   // une molette qu'on continue de tourner, ou un doigt qui continue de glisser, garde des deltas stables ou croissants.
-  let lastT = 0, lastD = 0, lockMin = 0, lockAt = 0, locked = false, acc = 0;
+  let lastT = 0, lastD = 0, lockMin = 0, lockAt = 0, locked = false, acc = 0, notch = false;
   const lock = (from, extra = 0) => { lockMin = from + extra + 350; lockAt = from + extra; locked = true; };
   addEventListener('wheel', e => {
     if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
@@ -145,6 +149,9 @@
     const fresh = now - lastT > 160 || d > lastD * 1.3 + 3;    // nouveau geste (et non la traîne d'inertie)
     const prevD = lastD;
     lastT = now; lastD = d;
+    lastDir = dir;
+    // souris à crans : un geste qui commence d'emblée par un grand pas (ou en lignes) ; pavé tactile : départ en douceur
+    if (fresh) notch = e.deltaMode !== 0 || d >= 50;
     if (now < lockMin) return;                                 // mini-verrouillage
     if (locked && !fresh) {
       // défilement volontaire qui continue (deltas qui ne faiblissent pas) : on repart après 0,6 s ;
@@ -153,7 +160,7 @@
       if (!(steady && now - lockAt > 600) && !(d > 2 && now - lockAt > 1500)) return;
     }
     locked = false;
-    if (zone) {
+    if (zone && !notch) {
       // le défilement suit le geste jusqu'au prochain point d'arrivée, où il s'arrête net
       const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * step : e.deltaY;
       const next = dir > 0 ? Math.floor(y / step + 1e-3) + 1 : Math.ceil(y / step - 1e-3) - 1;
@@ -163,7 +170,7 @@
       scrollTo({ top: start + top, behavior: 'instant' });
       return;
     }
-    // un geste = une vue ; verrou après l'arrivée (animation de ~0,7 s)
+    // un cran de molette (ou un geste, hors zone libre) = l'étape suivante, animation jouée jusqu'au bout ; verrou après l'arrivée
     if (fresh) acc = 0;
     acc += e.deltaY;
     if (Math.abs(acc) < 16) return;
@@ -203,8 +210,9 @@
 
 /* cr. — carré de marque, au défilement :
    1) le carré s'étend progressivement jusqu'à couvrir toute la partie visible ;
-   2) puis, sur une seule longueur de défilement, le logo passe en fondu continu d'une déclinaison à l'autre
-      (blanc, gris, vert, blanc au point vert), sans palier, et grandit en même temps. Arrêt seulement à la fin. */
+   2) puis, dans la foulée, le logo passe en fondu continu d'une déclinaison à l'autre
+      (blanc, gris, vert, blanc au point vert), sans palier, et grandit en même temps.
+   Le tout tient sur une seule longueur de défilement, sans arrêt intermédiaire : arrêt seulement à la fin. */
 (() => {
   const head = document.querySelector('.cr-head');
   const tile = head?.querySelector('.project-tile--cr');
@@ -224,7 +232,8 @@
   head.append(grow);
   let base = null;
   head.addEventListener('cr:defile', e => {
-    const T = Math.max(0, Math.min(2, e.detail));
+    // une seule étape : 0 → 0,4 le carré s'étend, 0,4 → 1 les couleurs défilent et le logo grandit
+    const T0 = Math.max(0, Math.min(1, e.detail)), T = T0 <= 0.4 ? T0 / 0.4 : 1 + (T0 - 0.4) / 0.6;
     if (T <= 0) { grow.style.display = 'none'; tile.style.visibility = ''; base = null; return; }
     if (!base) {
       const h = head.getBoundingClientRect(), r = tile.getBoundingClientRect(), cs = getComputedStyle(tile);
