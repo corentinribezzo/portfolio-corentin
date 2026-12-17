@@ -29,6 +29,8 @@
   }
   html.cr-pin [data-panel="cr"] > .part { clip-path: inset(100% 0 0 0) }
   html.cr-pin .cr-pin-spacer { pointer-events: none }
+  /* le pied de page passe par-dessus la dernière vue, sur un fond plein */
+  .project-page .site-footer { position: relative; z-index: 2; background: var(--bg) }
   /* Ordinateur : 1re partie = le carré seul ; 2e partie = le texte, placé comme les mots-clés de l'accueil */
   @media (min-width: 821px) {
     .project-page #presentation.part { display: block !important; min-height: 100vh !important; padding-top: calc(27vh + 1.4 * clamp(15px, 1.45vw, 22px)) !important; padding-bottom: 0 !important }
