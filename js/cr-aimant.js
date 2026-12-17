@@ -67,7 +67,9 @@
       if (holds) {
         const k = Math.max(0, Math.min(holds, Math.round((y - pos[j] * step) / step)));
         if (etape.get(el) !== k) { etape.set(el, k); el.dispatchEvent(new CustomEvent('cr:etape', { detail: k })); }
-        const t = Math.max(0, Math.min(holds, (y - pos[j] * step) / step));
+        let t = Math.max(0, Math.min(holds, (y - pos[j] * step) / step));
+        // petit espace de défilement au début de l'animation : l'élan de la partie précédente ne l'entame pas
+        if (t < 1) t = Math.max(0, (t - 0.15) / 0.85);
         if (defile.get(el) !== t) { defile.set(el, t); el.dispatchEvent(new CustomEvent('cr:defile', { detail: t })); }
       }
       if (!j) return;
@@ -120,38 +122,46 @@
     if (inFree(y, dir)) return false;                          // zoom contrôlé : défilement libre
     return true;
   }
-  let lastWheel = 0, lastDelta = 0, lastGo = 0, used = false, acc = 0, freeAt = 0;
+  // Molette / pavé tactile — « mini-verrouillage » en fin de chaque animation, comme sur les sites qui le font bien :
+  //  • zones libres (carré qui s'étend, texte, zoom et carrousel du t-shirt) : le défilement suit le geste,
+  //    mais s'arrête net sur chaque point d'arrivée (fin d'animation, chaque t-shirt centré) ;
+  //  • ailleurs : un geste = une vue ;
+  //  • après chaque arrivée, verrou court : 350 ms où tout est ignoré, puis on ignore toute la traîne d'inertie
+  //    du pavé tactile (événements qui faiblissent, jusqu'à 2-3 s sur Mac) : seul un vrai nouveau geste
+  //    (pause, ou geste qui repart) fait avancer — la partie suivante n'est jamais entamée par l'élan de la précédente.
+  let lastT = 0, lastD = 0, lockMin = 0, locked = false, acc = 0;
+  const lock = (from, extra = 0) => { lockMin = from + extra + 350; locked = true; };
   addEventListener('wheel', e => {
     if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
     const dir = Math.sign(e.deltaY);
-    if (!dir || document.body.classList.contains('menu-open')) return;
-    // zoom contrôlé : défilement libre, mais arrêt net au bout du zoom (ou à son début en remontant) ;
-    // le geste est alors consommé : il faut un nouveau geste pour passer à la version suivante
-    if (layers.length) {
-      const y = scrollY - start, now = performance.now();
-      const fz = free.find(f => inZone(f, y, dir));
-      if (fz !== undefined) {
-        lastWheel = now; lastDelta = Math.abs(e.deltaY); used = true; lastGo = now; freeAt = now;
-        // position pilotée ici (instantanée, bornée au zoom) ; la caméra 3D lisse elle-même le mouvement
-        e.preventDefault();
-        const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * step : e.deltaY;
-        const top = Math.max(fz[0] * step, Math.min(fz[1] * step, y + px));
-        scrollTo({ top: start + top, behavior: 'instant' });
-        return;
-      }
-    }
-    if (!inStage(dir)) return;
+    if (!dir || !layers.length || document.body.classList.contains('menu-open')) return;
+    const y = scrollY - start;
+    const zone = free.find(f => inZone(f, y, dir));
+    if (!zone && !inStage(dir)) return;                        // hors de la mise en scène : défilement normal
     e.preventDefault();
     const now = performance.now(), d = Math.abs(e.deltaY);
-    // on sort du zoom contrôlé : tant que la molette continue sans pause, on reste en butée
-    if (now - freeAt < 300) { freeAt = now; return; }
-    // nouveau geste : petite pause, accélération nette (le doigt relance) ou délai écoulé
-    if (now - lastWheel > 140 || d > lastDelta * 1.4 + 4 || now - lastGo > 1400) { used = false; acc = 0; }
-    lastWheel = now; lastDelta = d;
-    if (used || now < until - 250) return;
+    const fresh = now - lastT > 160 || d > lastD * 1.3 + 3;    // nouveau geste (et non la traîne d'inertie)
+    lastT = now; lastD = d;
+    if (now < lockMin) return;                                 // mini-verrouillage
+    if (locked && !fresh) return;                              // inertie du geste précédent : ignorée
+    locked = false;
+    if (zone) {
+      // le défilement suit le geste jusqu'au prochain point d'arrivée, où il s'arrête net
+      const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * step : e.deltaY;
+      const next = dir > 0 ? Math.floor(y / step + 1e-3) + 1 : Math.ceil(y / step - 1e-3) - 1;
+      const stop = Math.max(zone[0], Math.min(zone[1], next)) * step;
+      let top = y + px;
+      if (dir > 0 ? top >= stop : top <= stop) { top = stop; lock(now); }
+      scrollTo({ top: start + top, behavior: 'instant' });
+      return;
+    }
+    // un geste = une vue ; verrou après l'arrivée (animation de ~0,7 s)
+    if (fresh) acc = 0;
     acc += e.deltaY;
     if (Math.abs(acc) < 16) return;
-    used = true; lastGo = now; go(dir);
+    acc = 0;
+    go(dir);
+    lock(now, 650);
   }, { passive: false });
   addEventListener('keydown', e => {
     if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
