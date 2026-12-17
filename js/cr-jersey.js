@@ -27,8 +27,8 @@ function mountShirt() {
   const options = { signal: events.signal };
   viewer.cameraOrbit = '0deg 90deg 1.6m';
 
-  // Deux vues 3D superposées pour le carrousel des versions : le t-shirt courant part à droite
-  // pendant que le suivant arrive par la gauche, au rythme du défilement.
+  // Deux vues 3D superposées pour le carrousel des versions : le t-shirt courant part à gauche
+  // pendant que le suivant arrive par la droite, au rythme du défilement.
   const twin = fixedViewer();
   twin.cameraOrbit = viewer.cameraOrbit;
   const pair = [viewer, twin];
@@ -103,8 +103,8 @@ function mountShirt() {
     const halfW = 1.6 * Math.tan(fov * rad / 2) * Math.min(vw / vh, desk.matches ? 9 : vw / vh);
     const D = Math.max(halfW + 0.42, 0.66);
     const cur = pair[i % 2], nxt = pair[(i + 1) % 2];
-    place(cur, names[i], -s2 * D, s2 < 1);                     // caméra vers la gauche : le t-shirt courant glisse à droite
-    place(nxt, names[i + 1], (1 - s2) * D, s2 > 0);           // caméra à droite de lui : le suivant arrive par la gauche
+    place(cur, names[i], s2 * D, s2 < 1);                      // caméra vers la droite : le t-shirt courant part à gauche
+    place(nxt, names[i + 1], -(1 - s2) * D, s2 > 0);          // caméra à gauche de lui : le suivant arrive par la droite
   }
   refreshFrame = frame;
 
