@@ -321,6 +321,11 @@
     #tshirt .cr-side { top: auto; left: var(--pad); right: var(--pad); bottom: calc(var(--pad) + var(--crGap, 0px)); width: auto; gap: 6vw; justify-items: stretch }
     #tshirt .cr-fit .cr-zoom { top: 10px; bottom: auto }
   }
+  /* petits écrans (iPhone SE…) : texte plus petit pour laisser au t-shirt toute la largeur */
+  @media (max-width: 820px) and (max-height: 720px) {
+    #tshirt .cr-side { font-size: 15px; gap: 4vw }
+    #tshirt .cr-side .cr-cartel, #tshirt .cr-side .cr-next { font-size: inherit }
+  }
   @media (prefers-reduced-motion: reduce) { #tshirt .cr-side, #tshirt .cr-next { transition: none } }
 </style>
 
@@ -461,7 +466,7 @@
 
 
 <script src="/js/main.js?v=20261216"></script>
-<script type="module" src="/js/cr-jersey.js?v=20261217"></script>
+<script type="module" src="/js/cr-jersey.js?v=20261217c"></script>
 <script src="/js/cr-aimant.js?v=8" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=10"></script>
 </body>
