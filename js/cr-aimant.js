@@ -27,7 +27,8 @@
     layers.forEach(el => {
       pos.push(stops);
       // data-libre : toutes les étapes internes se parcourent librement (zoom puis carrousel, au défilement)
-      if (el.dataset.libre && parseInt(el.dataset.holds, 10)) free.push([stops, stops + parseInt(el.dataset.holds, 10)]);
+      // une vue qui entre par la droite (data-entree) : son entrée suit aussi le défilement
+      if (el.dataset.libre && parseInt(el.dataset.holds, 10)) free.push([el.dataset.entree && stops ? stops - 1 : stops, stops + parseInt(el.dataset.holds, 10)]);
       stops += 1 + (parseInt(el.dataset.holds, 10) || 0);
     });
     if (!spacer) { spacer = document.createElement('div'); spacer.className = 'cr-pin-spacer'; spacer.setAttribute('aria-hidden', 'true'); }
@@ -99,10 +100,13 @@
       const k = Math.max(a, Math.min(b, lastDir > 0 ? Math.ceil(y / step - 1e-3) : Math.floor(y / step + 1e-3)));
       const d = k * step - y;
       // carrousel des t-shirts : on va toujours au suivant (dans le sens du geste) ; première animation : seulement tout près de la fin
-      const reach = y > (a + 1) * step ? step : step * 0.3;
+      // on termine toujours l'étape dans le sens du geste, sauf sur une vue data-pause (zoom du t-shirt : arrêt libre)
+      const L = layers.find((el, j) => pos[j] === a), pause = L && L.dataset.pause && y < (a + 1) * step;
+      const reach = pause ? step * 0.3 : step;
       if (Math.abs(d) > 2 && Math.abs(d) < reach) {
-        until = performance.now() + 700;
-        scrollTo({ top: start + k * step, behavior: reduce.matches ? 'instant' : 'smooth' });
+        const dur = Math.max(350, duration(Math.floor(y / step), k) * Math.abs(d) / step);
+        until = performance.now() + dur + 50;
+        glide(start + k * step, dur);
       }
       return;
     }
@@ -111,18 +115,47 @@
     const k = lastDir > 0 ? Math.ceil(y / step - 0.02) : Math.floor(y / step + 0.02);
     const target = start + Math.max(0, Math.min(stops - 1, k)) * step;
     if (Math.abs(target - scrollY) < 2) return;
-    until = performance.now() + 900;
-    scrollTo({ top: target, behavior: reduce.matches ? 'instant' : 'smooth' });
+    until = performance.now() + 800;
+    glide(target, 700);
   }
 
 
   // Blocage franc : un geste de molette / pavé tactile = une vue. Le défilement s'arrête sur chaque vue ;
   // il faut un nouveau geste pour passer à la suivante (l'inertie du pavé tactile est ignorée).
+  // Durée d'une étape (ms) : data-duree sur la vue, une valeur par étape interne (« 700,1600 ») ; 750 par défaut
+  function duration(fromStop, toStop) {
+    const unit = Math.min(fromStop, toStop);                   // étape parcourue : de unit à unit + 1
+    for (let j = layers.length - 1; j >= 0; j--) {
+      if (unit >= pos[j] - 1) {
+        const list = (layers[j].dataset.duree || '').split(',').map(Number);
+        const k = unit - pos[j];                                // -1 = entrée de la vue, 0… = étapes internes
+        const v = list[k + 1];
+        return v > 0 ? v : 750;
+      }
+    }
+    return 750;
+  }
+  // défilement animé maison : durée maîtrisée (le défilement doux du navigateur est trop rapide pour certaines animations)
+  let anim = 0;
+  function glide(top, dur) {
+    cancelAnimationFrame(anim);
+    if (reduce.matches) { scrollTo({ top, behavior: 'instant' }); return; }
+    const from = scrollY, t0 = performance.now();
+    const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const tick = now => {
+      const x = Math.min(1, (now - t0) / dur);
+      scrollTo({ top: from + (top - from) * ease(x), behavior: 'instant' });
+      if (x < 1) anim = requestAnimationFrame(tick);
+    };
+    anim = requestAnimationFrame(tick);
+  }
   function go(dir) {
     const y = (scrollY - start) / step;
     const next = Math.max(0, Math.min(stops - 1, dir > 0 ? Math.floor(y + 1e-3) + 1 : Math.ceil(y - 1e-3) - 1));
-    until = performance.now() + 800;
-    scrollTo({ top: start + next * step, behavior: reduce.matches ? 'instant' : 'smooth' });
+    const dur = duration(Math.round(y), next);
+    until = performance.now() + dur + 50;
+    glide(start + next * step, dur);
+    return dur;
   }
   function inStage(dir) {
     if (!layers.length) return false;
@@ -182,8 +215,8 @@
     acc += e.deltaY;
     if (Math.abs(acc) < 16) return;
     acc = 0;
-    go(dir);
-    lock(now, 650);
+    const dur = go(dir);
+    lock(now, dur - 100);
   }, { passive: false });
   addEventListener('keydown', e => {
     if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
@@ -219,7 +252,7 @@
    1) le carré s'étend progressivement jusqu'à couvrir toute la partie visible ;
    2) puis, dans la foulée, le logo passe en fondu continu d'une déclinaison à l'autre
       (blanc, gris, vert, blanc au point vert), sans palier, et grandit en même temps.
-   Le tout tient sur une seule longueur de défilement, sans arrêt intermédiaire : arrêt seulement à la fin. */
+   Deux étapes : un cran étend le carré ; le suivant joue lentement le changement de couleurs et le zoom du logo. */
 (() => {
   const head = document.querySelector('.cr-head');
   const tile = head?.querySelector('.project-tile--cr');
@@ -239,8 +272,8 @@
   head.append(grow);
   let base = null;
   head.addEventListener('cr:defile', e => {
-    // une seule étape : 0 → 0,4 le carré s'étend, 0,4 → 1 les couleurs défilent et le logo grandit
-    const T0 = Math.max(0, Math.min(1, e.detail)), T = T0 <= 0.4 ? T0 / 0.4 : 1 + (T0 - 0.4) / 0.6;
+    // étape 1 (0 → 1) : le carré s'étend ; étape 2 (1 → 2) : les couleurs défilent et le logo grandit, progressivement
+    const T = Math.max(0, Math.min(2, e.detail));
     if (T <= 0) { grow.style.display = 'none'; tile.style.visibility = ''; base = null; return; }
     if (!base) {
       const h = head.getBoundingClientRect(), r = tile.getBoundingClientRect(), cs = getComputedStyle(tile);
