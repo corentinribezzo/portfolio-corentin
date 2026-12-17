@@ -15,13 +15,13 @@ const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 const ramp = (p, a, b) => smooth((p - a) / (b - a));
 const lerp = (a, b, t) => a + (b - a) * t;
 let entry = part?.dataset.entree === 'raccord' ? 0 : 1, scrub = 0, viewer = null, ready = false;
-let overlay, poster, original, gray, front, back, fallbackTitle;
+let overlay, poster, original, front, back, fallbackTitle;
 
 function setupPoster() {
   overlay = document.createElement('div');
   overlay.setAttribute('aria-hidden', 'true');
   overlay.className = 'cr-card-raccord';
-  overlay.style.cssText = 'position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;visibility:hidden;background:#000';
+  overlay.style.cssText = 'position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;visibility:hidden;background:#000;isolation:isolate';
   poster = document.createElement('div');
   poster.className = 'cr-card-poster';
   poster.style.cssText = 'position:absolute;left:50%;top:50%;transform-origin:center;transform-style:preserve-3d;overflow:visible';
@@ -41,11 +41,9 @@ function setupPoster() {
   back.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:fill;background:#fff;backface-visibility:hidden;transform:rotateY(180deg)';
   poster.append(face, back);
   const logoStyle = 'position:absolute;left:50%;top:50%;height:auto;transform:translate(-50%,-50%);pointer-events:none';
-  gray = document.createElement('img'); gray.src = LOGO; gray.alt = '';
-  gray.style.cssText = logoStyle + `;filter:brightness(0) invert(${INK})`;
   original = document.createElement('img'); original.src = LOGO; original.alt = '';
-  original.style.cssText = logoStyle;
-  overlay.append(poster, gray, original);
+  original.style.cssText = logoStyle + ';mix-blend-mode:plus-lighter';
+  overlay.append(poster, original);
   part.append(overlay);
 }
 
@@ -89,19 +87,17 @@ function apply() {
   const matchW = logoW / MARK.width, matchH = matchW / IDEAL;
   const matchX = lx - MARK.x * matchW + matchW / 2 - W / 2;
   const matchY = ly - MARK.y * matchH + matchH / 2 - H / 2;
-  const reveal = ramp(entry, .37, .98), z = smooth(scrub);
+  // Le dézoom commence au même instant que le raccord, sans étape de fond blanc.
+  const reveal = clamp(entry), z = smooth(scrub);
   const width = entry < 1 ? lerp(matchW, bigW, reveal) : lerp(bigW, finW, z);
   const tx = entry < 1 ? lerp(matchX, 0, reveal) : dx * z;
   const ty = entry < 1 ? lerp(matchY, 0, reveal) : dy * z;
   const turn = 180 * ramp(scrub, 1.25, 1.75);
 
-  // Le logo perd sa couleur sur le fond qui devient blanc. Le papier du
-  // recto apparaît sans rupture d'échelle ; ses bords se révèlent au dézoom.
-  const tone = ramp(entry, 0, .28);
-  const paper = ramp(entry, .27, .39);
-  const edges = ramp(entry, .35, .58);
-  const ink = Math.round(255 * tone * (1 - edges));
-  overlay.style.backgroundColor = `rgb(${ink},${ink},${ink})`;
+  // Un seul mouvement : le papier et son filigrane apparaissent à mesure
+  // que le logo recule. Seule la surface de la carte s'éclaircit, jamais le fond.
+  const paper = ramp(entry, 0, .7);
+  overlay.style.backgroundColor = '#000';
   overlay.style.visibility = entry > 0 ? 'visible' : 'hidden';
   overlay.style.zIndex = entry >= 1 ? '0' : '2';
   overlay.style.opacity = entry >= 1 && ready ? '0' : String(1 - (ready ? ramp(entry, .86, 1) : 0));
@@ -110,13 +106,14 @@ function apply() {
   poster.style.transform = `translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px)) rotateY(${turn}deg)`;
   poster.style.opacity = String(paper);
   fallbackTitle.style.fontSize = width * .037 + 'px';
-  for (const img of [gray, original]) {
-    img.style.width = logoW + 'px';
-    img.style.left = lx + logoW / 2 + 'px';
-    img.style.top = ly + logoH / 2 + 'px';
-  }
-  gray.style.opacity = String(1 - paper);
-  original.style.opacity = String((1 - tone) * (1 - paper));
+  // Le logo de raccord est attaché aux coordonnées du filigrane de la carte
+  // pendant tout le dézoom ; les deux formes ne peuvent pas se séparer.
+  const markW = width * MARK.width, markH = markW * 130 / 234;
+  const planeX = (W - width) / 2 + tx, planeY = (H - width / IDEAL) / 2 + ty;
+  original.style.width = markW + 'px';
+  original.style.left = planeX + MARK.x * width + markW / 2 + 'px';
+  original.style.top = planeY + MARK.y * width / IDEAL + markH / 2 + 'px';
+  original.style.opacity = String(1 - paper);
 
   if (viewer) {
     const ppm = bigW / CARD_W;
