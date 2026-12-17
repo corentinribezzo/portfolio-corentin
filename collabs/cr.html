@@ -295,6 +295,33 @@
     html.cr-pin .cr-cartel span { margin-bottom: .6em }
     html.cr-pin #textile .cr-collar { width: min(100%, calc(var(--crA) - 2 * var(--pad))); justify-self: center }
   }
+
+  /* ===== T-shirt : le visuel et son fond occupent toute la vue (hauteur et largeur) =====
+     Plus de pastilles de couleur : un seul bouton, aux codes du bouton « Charte graphique », passe d'une version à l'autre.
+     Le texte et le bouton prennent la couleur qui ressort sur le fond de la version affichée. */
+  html body.project-page #tshirt.part,
+  html.cr-pin body.project-page [data-panel="cr"] > #tshirt.part { padding: 0 !important; display: block !important }
+  html body.project-page [data-panel="cr"] #tshirt .cr-fit { position: relative; display: block; width: 100%; height: 100%; min-height: 0; padding: 0; gap: 0;
+    --ink: #000; --paper: var(--accent) }
+  html body.project-page [data-panel="cr"] #tshirt .cr-fit:has([value="blancnoir"]:checked) { --ink: #fff; --paper: var(--fond-blancnoir) }
+  html body.project-page [data-panel="cr"] #tshirt .cr-fit:has([value="blancvert"]:checked) { --ink: #fff; --paper: var(--fond-blancvert) }
+  html body.project-page [data-panel="cr"] #tshirt .cr-fit:has([value="grisnoir"]:checked) { --ink: #000; --paper: var(--fond-grisnoir) }
+  html body.project-page [data-panel="cr"] #tshirt .cr-fit .cr-view { position: absolute; inset: 0; width: auto; height: auto; min-height: 0; aspect-ratio: auto; box-shadow: none; align-self: stretch; justify-self: stretch }
+  #tshirt .cr-side { position: absolute; z-index: 3; top: 27vh; right: var(--pad); width: min(30vw, 26em);
+    display: grid; justify-items: start; gap: clamp(28px, 3vw, 48px); color: var(--ink); transition: color .32s ease; pointer-events: none }
+  #tshirt .cr-side .cr-cartel { max-width: none; width: 100%; color: inherit }
+  #tshirt .cr-suite { margin: 0 }
+  /* zoom sur le logo : le t-shirt remplit l'écran, le texte s'efface le temps du zoom (le bouton reste) */
+  #tshirt .cr-side .cr-cartel { transition: opacity .3s ease }
+  #tshirt .cr-fit:has(.cr-zoom input:checked) .cr-side .cr-cartel { opacity: 0 }
+  #tshirt .cr-next { pointer-events: auto; background: var(--ink); color: var(--paper); transition: background-color .32s ease, color .32s ease, opacity .2s }
+  #tshirt .cr-next:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px }
+  #tshirt .cr-next svg { width: .65em; height: 1em }
+  @media (max-width: 820px) {
+    #tshirt .cr-side { top: auto; left: var(--pad); right: var(--pad); bottom: calc(var(--pad) + var(--crGap, 0px)); width: auto; gap: 6vw; justify-items: stretch }
+    #tshirt .cr-fit .cr-zoom { top: 10px; bottom: auto }
+  }
+  @media (prefers-reduced-motion: reduce) { #tshirt .cr-side, #tshirt .cr-next { transition: none } }
 </style>
 
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -382,44 +409,35 @@
               <span class="cr-plus" aria-hidden="true"></span>
             </label>
           </div>
-          <div class="cr-info">
+          <div class="cr-info" hidden>
             <fieldset>
-              <legend>Couleur du T-shirt et du logo</legend>
-              <label>
-                <input type="radio" name="cr-coloris" value="noirblanc" checked aria-label="Noir, logo blanc">
-                <span class="cr-chip" style="--fond:var(--accent)" aria-hidden="true"></span>
-              </label>
-              <label>
-                <input type="radio" name="cr-coloris" value="blancnoir" aria-label="Blanc, logo noir">
-                <span class="cr-chip" style="--fond:var(--fond-blancnoir)" aria-hidden="true"></span>
-              </label>
-              <label>
-                <input type="radio" name="cr-coloris" value="blancvert" aria-label="Blanc, logo vert">
-                <span class="cr-chip" style="--fond:var(--fond-blancvert)" aria-hidden="true"></span>
-              </label>
-              <label>
-                <input type="radio" name="cr-coloris" value="grisnoir" aria-label="Gris, logo noir">
-                <span class="cr-chip" style="--fond:var(--fond-grisnoir)" aria-hidden="true"></span>
-              </label>
+              <legend>Version du T-shirt</legend>
+              <input type="radio" name="cr-coloris" value="noirblanc" checked aria-label="Noir, logo blanc">
+              <input type="radio" name="cr-coloris" value="blancnoir" aria-label="Blanc, logo noir">
+              <input type="radio" name="cr-coloris" value="blancvert" aria-label="Blanc, logo vert">
+              <input type="radio" name="cr-coloris" value="grisnoir" aria-label="Gris, logo noir">
             </fieldset>
           </div>
-          <div class="cr-cartel project-desc" role="status" aria-atomic="true">
-            <p data-cr="noirblanc">
-              <span>01/04</span>
-              À la manière d’un négatif photographique, le blanc dessine les lettres et le noir du coton en creuse les contreformes. Côté cœur, un carré de lumière vient mettre un point final aux initiales.
-            </p>
-            <p data-cr="blancnoir">
-              <span>02/04</span>
-              Sur le coton blanc, le monogramme noir garde la précision d’une signature à l’encre. À chaque mouvement, un pli déplace la ligne d’écriture. Les deux lettres s’inclinent, puis reprennent leur place.
-            </p>
-            <p data-cr="blancvert">
-              <span>03/04</span>
-              D’ordinaire réservé au point, le vert remonte le fil de la signature et gagne les deux lettres. Empruntée aux cartes électroniques, la couleur du circuit imprimé se lit ici au rythme de la maille.
-            </p>
-            <p data-cr="grisnoir">
-              <span>04/04</span>
-              De loin, le noir des initiales se confond avec les ombres du coton gris. De près, le regard sépare la courbe du « c » du pli de l’étoffe. Le petit carré, lui, garde ses angles nets.
-            </p>
+          <div class="cr-side">
+            <div class="cr-cartel project-desc" role="status" aria-atomic="true">
+              <p data-cr="noirblanc">
+                <span>01/04</span>
+                À la manière d’un négatif photographique, le blanc dessine les lettres et le noir du coton en creuse les contreformes. Côté cœur, un carré de lumière vient mettre un point final aux initiales.
+              </p>
+              <p data-cr="blancnoir">
+                <span>02/04</span>
+                Sur le coton blanc, le monogramme noir garde la précision d’une signature à l’encre. À chaque mouvement, un pli déplace la ligne d’écriture. Les deux lettres s’inclinent, puis reprennent leur place.
+              </p>
+              <p data-cr="blancvert">
+                <span>03/04</span>
+                D’ordinaire réservé au point, le vert remonte le fil de la signature et gagne les deux lettres. Empruntée aux cartes électroniques, la couleur du circuit imprimé se lit ici au rythme de la maille.
+              </p>
+              <p data-cr="grisnoir">
+                <span>04/04</span>
+                De loin, le noir des initiales se confond avec les ombres du coton gris. De près, le regard sépare la courbe du « c » du pli de l’étoffe. Le petit carré, lui, garde ses angles nets.
+              </p>
+            </div>
+            <p class="cr-suite"><button type="button" class="cf-submit cr-next" aria-label="Voir la version suivante du T-shirt">Version suivante<svg viewBox="0 0 14 22" aria-hidden="true"><path d="M7 1v19.5M1 14.5l6 6 6-6"/></svg></button></p>
           </div>
         </div>
       </div>
@@ -443,7 +461,7 @@
 
 
 <script src="/js/main.js?v=20261216"></script>
-<script type="module" src="/js/cr-jersey.js?v=20261216c"></script>
+<script type="module" src="/js/cr-jersey.js?v=20261217"></script>
 <script src="/js/cr-aimant.js?v=8" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=10"></script>
 </body>

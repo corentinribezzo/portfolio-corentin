@@ -13,6 +13,7 @@ function fixedViewer() {
   viewer.setAttribute('inert', '');
   viewer.setAttribute('aria-hidden', 'true');
   viewer.setAttribute('min-field-of-view', '4deg');
+  viewer.setAttribute('max-field-of-view', '60deg');
   viewer.setAttribute('loading', 'eager');
   viewer.setAttribute('interaction-prompt', 'none');
   viewer.interpolationDecay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 50;
@@ -49,9 +50,33 @@ function mountShirt() {
     viewer.variantName = selected().value;
   }
 
+  // Le t-shirt occupe toute la vue : on garde le même cadrage qu'avant (ordinateur : même hauteur ;
+  // mobile : même largeur qu'une vue 4:5) et on le décale pour laisser la place au texte
+  // (à droite sur ordinateur, en bas sur mobile).
+  const desk = matchMedia('(min-width: 821px)');
   function frame() {
-    viewer.cameraTarget = zoom.checked ? '0.102m 1.485m 0.074m' : '0m 1.46m 0m';
-    viewer.fieldOfView = zoom.checked ? '9deg' : '15.5deg';
+    const z = zoom.checked, rad = Math.PI / 180;
+    const r = stage.getBoundingClientRect(), W = r.width, H = Math.max(1, r.height), aspect = W / H;
+    let fov, tx, ty;
+    if (desk.matches) {
+      // ordinateur : t-shirt décalé vers la gauche, le texte occupe la droite
+      fov = z ? 9 : 24;
+      const half = 1.6 * Math.tan(fov * rad / 2);
+      tx = (z ? 0.102 : 0) + half * aspect * 0.2;
+      ty = z ? 1.485 : 1.46;
+    } else {
+      // mobile : le t-shirt tient dans l'espace libre au-dessus du texte (sous le bouton +)
+      const side = section.querySelector('.cr-side');
+      const top = 56, bottom = (side ? side.getBoundingClientRect().top - r.top : H) - 20;
+      const off = (top + bottom) / 2 - H / 2;                    // centre de l'espace libre / centre de la vue
+      const ppm = z ? W / 0.18                                   // zoom : environ 18 cm de large à l’écran
+                    : Math.min(Math.max(80, bottom - top) / 0.5, W * 0.9 / 0.42);   // t-shirt ≈ 42 × 50 cm
+      fov = 2 * Math.atan((H / 2) / ppm / 1.6) / rad;
+      tx = z ? 0.102 : 0;
+      ty = (z ? 1.485 : 1.275) + off / ppm;
+    }
+    viewer.cameraTarget = `${tx.toFixed(3)}m ${ty.toFixed(3)}m ${z ? 0.074 : 0}m`;
+    viewer.fieldOfView = fov.toFixed(2) + 'deg';
   }
 
   function restoreImages() {
@@ -82,6 +107,7 @@ function mountShirt() {
     frame();
     viewer.jumpCameraToGoal();
     zoom.addEventListener('change', frame, options);
+    addEventListener('resize', frame, options);
     label.style.zIndex = '2';
     fallback.style.display = 'none';
     viewer.style.opacity = '1';
@@ -123,3 +149,13 @@ if (zoom && fallback && selected()) {
   fallback.style.display = 'none';
   onApproach(stage, mountShirt);
 }
+
+// Bouton « Version suivante » : passe à la version de T-shirt suivante (et revient à la première après la dernière)
+const next = section?.querySelector('.cr-next');
+if (next) next.addEventListener('click', () => {
+  const radios = [...section.querySelectorAll('input[name="cr-coloris"]')];
+  const i = radios.findIndex(r => r.checked);
+  const target = radios[(i + 1) % radios.length];
+  target.checked = true;
+  target.dispatchEvent(new Event('change', { bubbles: true }));
+});
