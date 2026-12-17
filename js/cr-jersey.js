@@ -3,6 +3,7 @@ const section = document.querySelector('#tshirt .cr-fit');
 const stage = section?.querySelector('.cr-view');
 const fallback = stage?.querySelector('.cr-art');
 const zoom = stage?.querySelector('input[type="checkbox"]');
+let zoomAmount = 0, refreshFrame = () => {};
 const selected = () => section.querySelector('input[name="cr-coloris"]:checked');
 
 
@@ -54,36 +55,47 @@ function mountShirt() {
   const desk = matchMedia('(min-width: 821px)');
   // format (largeur / hauteur) en dessous duquel model-viewer élargit lui-même le champ pour ce modèle (mesuré : 0,79)
   const idealAspect = 0.79;
-  function frame() {
-    const z = zoom.checked, rad = Math.PI / 180;
+  // cadrage pour z = 0 (t-shirt présenté) ou z = 1 (gros plan sur le logo)
+  function shot(z) {
+    const rad = Math.PI / 180;
     const r = stage.getBoundingClientRect(), W = r.width, H = Math.max(1, r.height), aspect = W / H;
     let fov, tx, ty;
     if (desk.matches) {
-      // ordinateur : t-shirt décalé vers la gauche, le texte occupe la droite
+      // ordinateur : t-shirt décalé vers la gauche, le texte occupe la droite ; en gros plan, logo centré
       fov = z ? 9 : 24;
       const half = 1.6 * Math.tan(fov * rad / 2);
-      tx = z ? 0.102 : half * aspect * 0.2;               // en gros plan, le logo est centré (les infos sont masquées)
+      tx = z ? 0.102 : half * aspect * 0.2;
       ty = z ? 1.485 : 1.46;
     } else {
       // mobile : t-shirt sur toute la largeur de l'écran, descendu dans la vue ; la zone 3D s'arrête net
       // au-dessus du texte (le bas du t-shirt est coupé par ce bord), avec un espace avant le texte
       const side = section.querySelector('.cr-side');
-      const GAP = 24;                                              // espace entre le bord net et le texte
-      const Hv = Math.max(120, (side ? side.getBoundingClientRect().top - r.top : H) - GAP);   // hauteur de la zone 3D
+      const GAP = 24;
+      const Hv = Math.max(120, (side ? side.getBoundingClientRect().top - r.top : H) - GAP);
       viewer.style.height = Hv + 'px'; viewer.style.bottom = 'auto';
       const SW = 0.6, SH = 0.69, YC = 1.303, VIS = 0.72;          // t-shirt : largeur, hauteur, centre (m) ; part visible
       const ppm = z ? W / 0.28 : W / SW;
-      const top = Hv - VIS * SH * ppm;                             // le haut du t-shirt descend, le bas passe sous le bord
+      const top = Hv - VIS * SH * ppm;
       const off = z ? 8 : top + SH * ppm / 2 - Hv / 2;
       // en portrait, model-viewer élargit lui-même le champ (pour un format plus étroit que idealAspect) : on compense
       fov = 2 * Math.atan((Hv / 2) / ppm / 1.6 * Math.min(1, (W / Hv) / idealAspect)) / rad;
       tx = z ? 0.102 : 0;
       ty = (z ? 1.485 : YC) + off / ppm;
     }
-    if (desk.matches) { viewer.style.height = '100%'; viewer.style.bottom = '0px'; }
-    viewer.cameraTarget = `${tx.toFixed(3)}m ${ty.toFixed(3)}m ${z ? 0.074 : 0}m`;
-    viewer.fieldOfView = fov.toFixed(2) + 'deg';
+    return { fov, tx, ty, tz: z ? 0.074 : 0 };
   }
+  // zoom contrôlé : la caméra suit le défilement (zoomAmount entre 0 et 1), sans saut
+  function frame() {
+    if (desk.matches) { viewer.style.height = '100%'; viewer.style.bottom = '0px'; }
+    const t = Math.max(0, Math.min(1, zoomAmount)), e = t * t * (3 - 2 * t);   // adoucissement aux extrémités
+    const a = shot(0), b = shot(1), rad = Math.PI / 180, lerp = (x, y) => x + (y - x) * e;
+    // champ interpolé en échelle logarithmique : le rapprochement paraît régulier
+    const ta = Math.tan(a.fov * rad / 2), tb = Math.tan(b.fov * rad / 2);
+    const fov = 2 * Math.atan(Math.exp(lerp(Math.log(ta), Math.log(tb)))) / rad;
+    viewer.cameraTarget = `${lerp(a.tx, b.tx).toFixed(4)}m ${lerp(a.ty, b.ty).toFixed(4)}m ${lerp(a.tz, b.tz).toFixed(4)}m`;
+    viewer.fieldOfView = fov.toFixed(3) + 'deg';
+  }
+  refreshFrame = frame;
 
   function restoreImages() {
     events.abort();
@@ -112,7 +124,6 @@ function mountShirt() {
     setColor();
     frame();
     viewer.jumpCameraToGoal();
-    zoom.addEventListener('change', frame, options);
     addEventListener('resize', frame, options);
     label.style.zIndex = '2';
     fallback.style.display = 'none';
@@ -154,14 +165,24 @@ if (zoom && fallback && selected()) {
   onApproach(stage, mountShirt);
 }
 
-// Défilement : la vue du t-shirt a 4 étapes (data-holds sur #tshirt, gérées par cr-aimant.js).
-// 0 = t-shirt présenté avec ses infos ; 1 = rapprochement sur le logo (infos masquées), version 1 ;
-// 2, 3, 4 = versions suivantes, toujours en gros plan. Après la 4e, le défilement passe à la suite.
+// Défilement (étapes gérées par cr-aimant.js via data-holds="4" sur #tshirt) :
+// de 0 à 1, zoom contrôlé sur le logo — la caméra suit le défilement et les infos s'effacent progressivement ;
+// à 2, 3, 4 : versions suivantes, en gros plan. Après la 4e, le défilement passe à la suite.
 const part = document.getElementById('tshirt');
-if (part && section) part.addEventListener('cr:etape', e => {
-  const k = e.detail;
+const side = section?.querySelector('.cr-side');
+if (part && section) part.addEventListener('cr:defile', e => {
+  const t = e.detail;
+  zoomAmount = Math.max(0, Math.min(1, t));
+  if (side) {
+    const o = Math.max(0, 1 - zoomAmount * 2.5);               // les infos disparaissent dès le début du zoom
+    side.style.opacity = o.toFixed(3);
+    side.style.visibility = o > 0 ? '' : 'hidden';
+  }
+  if (zoom) zoom.checked = zoomAmount >= 0.5;                  // pour les images de secours (sans 3D)
+  refreshFrame();
   const radios = [...section.querySelectorAll('input[name="cr-coloris"]')];
-  const target = radios[Math.max(0, Math.min(radios.length - 1, k - 1))];
-  if (target && !target.checked) { target.checked = true; target.dispatchEvent(new Event('change', { bubbles: true })); }
-  if (zoom && zoom.checked !== (k >= 1)) { zoom.checked = k >= 1; zoom.dispatchEvent(new Event('change', { bubbles: true })); }
+  const v = t < 1.5 ? 0 : Math.min(radios.length - 1, Math.round(t - 1));
+  if (radios[v] && !radios[v].checked) { radios[v].checked = true; radios[v].dispatchEvent(new Event('change', { bubbles: true })); }
+  // menu de gauche : en gros plan il passe sur le t-shirt → blanc sur le t-shirt noir, noir sinon (fond vert, t-shirts clairs)
+  document.documentElement.dataset.crMenu = zoomAmount >= 0.45 && radios[v]?.value === 'noirblanc' ? 'blanc' : 'noir';
 });

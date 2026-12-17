@@ -12,8 +12,9 @@
   const panel = document.querySelector('[data-panel="cr"]');
   const head = document.querySelector('.cr-head');
   if (!panel || !head) return;
-  let layers = [], pos = [], stops = 0, spacer = null, start = 0, step = innerHeight, timer = 0, until = 0, touching = false, frame = 0;
-  const shown = new WeakSet(), etape = new WeakMap();
+  let layers = [], pos = [], free = [], stops = 0, spacer = null, start = 0, step = innerHeight, timer = 0, until = 0, touching = false, frame = 0;
+  const shown = new WeakSet(), etape = new WeakMap(), defile = new WeakMap();
+  const inFree = (y, dir) => free.some(f => dir > 0 ? (y >= f * step - 2 && y < (f + 1) * step - 2) : (y > f * step + 2 && y <= (f + 1) * step + 2));
 
   function setup() {
     if (head.parentNode !== panel) panel.prepend(head);                // le carré de marque devient la première vue
@@ -21,8 +22,13 @@
     layers = [head, ...panel.querySelectorAll(':scope > .part')].filter(el => !el.hidden);
     // une vue peut avoir des étapes en plus (data-holds) : elle reste affichée pendant ces défilements
     // (ex. t-shirt : zoom sur le logo puis une version par défilement) avant que la suivante ne se dévoile
-    pos = []; stops = 0;
-    layers.forEach(el => { pos.push(stops); stops += 1 + (parseInt(el.dataset.holds, 10) || 0); });
+    pos = []; stops = 0; free = [];
+    layers.forEach(el => {
+      pos.push(stops);
+      // data-libre : la 1re étape interne se parcourt librement (zoom contrôlé au défilement)
+      if (el.dataset.libre && parseInt(el.dataset.holds, 10)) free.push(stops);
+      stops += 1 + (parseInt(el.dataset.holds, 10) || 0);
+    });
     if (!spacer) { spacer = document.createElement('div'); spacer.className = 'cr-pin-spacer'; spacer.setAttribute('aria-hidden', 'true'); }
     if (spacer.parentNode !== panel || panel.lastElementChild !== spacer) panel.append(spacer);
     // hauteur de défilement d'une vue = hauteur d'une vue (100vh sur ordinateur, écran sous la barre sur mobile)
@@ -32,7 +38,13 @@
     if (spacer.children.length !== stops) {
       spacer.replaceChildren(...Array.from({ length: stops }, () => { const s = document.createElement('div'); s.className = 'cr-snap'; return s; }));
     }
-    [...spacer.children].forEach(s => { s.style.height = step + 'px'; });
+    [...spacer.children].forEach((s, i) => {
+      const libre = free.includes(i), apres = free.includes(i - 1);
+      s.classList.toggle('is-libre', libre);
+      // zone libre : un seul point d'accroche haut de 2 vues ; le suivant est absorbé
+      s.style.height = (libre ? 2 * step : apres ? 0 : step) + 'px';
+      s.style.display = apres ? 'none' : '';
+    });
     spacer.style.height = stops * step + 'px';
     start = panel.getBoundingClientRect().top + scrollY - top;
     paint();
@@ -54,6 +66,8 @@
       if (holds) {
         const k = Math.max(0, Math.min(holds, Math.round((y - pos[j] * step) / step)));
         if (etape.get(el) !== k) { etape.set(el, k); el.dispatchEvent(new CustomEvent('cr:etape', { detail: k })); }
+        const t = Math.max(0, Math.min(holds, (y - pos[j] * step) / step));
+        if (defile.get(el) !== t) { defile.set(el, t); el.dispatchEvent(new CustomEvent('cr:defile', { detail: t })); }
       }
       if (!j) return;
       const p = Math.min(1, Math.max(0, (y - (pos[j] - 1) * step) / step));
@@ -68,6 +82,7 @@
     if (!desk.matches || !layers.length || touching || performance.now() < until || document.body.classList.contains('menu-open')) return;
     const y = scrollY - start;
     if (y < -step * 0.3 || y > (stops - 1) * step + step * 0.3) return;
+    if (free.some(f => y > f * step + 2 && y < (f + 1) * step - 2)) return;   // zoom contrôlé : on reste où l'on s'arrête
     const k = Math.round(y / step), target = start + Math.max(0, Math.min(stops - 1, k)) * step;
     if (Math.abs(target - scrollY) < 2 || Math.abs(target - scrollY) > step * 0.3) return;
     until = performance.now() + 900;
@@ -87,15 +102,34 @@
     if (y < -2 || y > last + 2) return false;                  // au-dessus ou dans le pied de page : défilement normal
     if (dir > 0 && y >= last - 2) return false;                // dernière vue : on laisse descendre vers le pied de page
     if (dir < 0 && y <= 2) return false;
+    if (inFree(y, dir)) return false;                          // zoom contrôlé : défilement libre
     return true;
   }
-  let lastWheel = 0, lastDelta = 0, lastGo = 0, used = false, acc = 0;
+  let lastWheel = 0, lastDelta = 0, lastGo = 0, used = false, acc = 0, freeAt = 0;
   addEventListener('wheel', e => {
     if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
     const dir = Math.sign(e.deltaY);
-    if (!dir || !inStage(dir) || document.body.classList.contains('menu-open')) return;
+    if (!dir || document.body.classList.contains('menu-open')) return;
+    // zoom contrôlé : défilement libre, mais arrêt net au bout du zoom (ou à son début en remontant) ;
+    // le geste est alors consommé : il faut un nouveau geste pour passer à la version suivante
+    if (layers.length) {
+      const y = scrollY - start, now = performance.now();
+      const fz = free.find(f => dir > 0 ? (y >= f * step - 2 && y < (f + 1) * step - 2) : (y > f * step + 2 && y <= (f + 1) * step + 2));
+      if (fz !== undefined) {
+        lastWheel = now; lastDelta = Math.abs(e.deltaY); used = true; lastGo = now; freeAt = now;
+        // position pilotée ici (instantanée, bornée au zoom) ; la caméra 3D lisse elle-même le mouvement
+        e.preventDefault();
+        const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * step : e.deltaY;
+        const top = Math.max(fz * step, Math.min((fz + 1) * step, y + px));
+        scrollTo({ top: start + top, behavior: 'instant' });
+        return;
+      }
+    }
+    if (!inStage(dir)) return;
     e.preventDefault();
     const now = performance.now(), d = Math.abs(e.deltaY);
+    // on sort du zoom contrôlé : tant que la molette continue sans pause, on reste en butée
+    if (now - freeAt < 300) { freeAt = now; return; }
     // nouveau geste : petite pause, accélération nette (le doigt relance) ou délai écoulé
     if (now - lastWheel > 140 || d > lastDelta * 1.4 + 4 || now - lastGo > 1400) { used = false; acc = 0; }
     lastWheel = now; lastDelta = d;
