@@ -142,6 +142,7 @@
   // défilement animé maison : durée maîtrisée (le défilement doux du navigateur est trop rapide pour certaines animations)
   let anim = 0, introRunning = false, introNeedsGesture = false;
   const introEnd = () => (parseInt(head.dataset.holds, 10) || 0);
+  const introTarget = () => pos[1] ?? introEnd();
   const wantsIntro = (y, dir) => desk.matches && !reduce.matches && dir > 0 &&
     introEnd() === 2 && y >= -2 && y < introEnd() * step - 2;
 
@@ -158,7 +159,9 @@
       { to: 1, ms: 700, hold: 200 },
       { to: 4 / 3, ms: 460, hold: 340 },
       { to: 5 / 3, ms: 460, hold: 340 },
-      { to: 2, ms: 460, hold: 0 }
+      { to: 2, ms: 460, hold: 0 },
+      // Pas de palier : la dernière déclinaison glisse directement vers la carte.
+      { to: introTarget(), ms: duration(introEnd(), introTarget()), hold: 0 }
     ];
     let prev = from, total = 0;
     const segments = [];
@@ -175,7 +178,7 @@
       const elapsed = now - t0;
       const seg = segments.find(s => elapsed < s.at + s.ms + s.hold);
       if (!seg) {
-        scrollTo({ top: start + 2 * step, behavior: 'instant' });
+        scrollTo({ top: start + introTarget() * step, behavior: 'instant' });
         introRunning = false;
         until = now + 150;
         return;
@@ -233,9 +236,9 @@
     if (!dir || !layers.length || document.body.classList.contains('menu-open')) return;
     const y = scrollY - start;
     const now = performance.now(), d = Math.abs(e.deltaY);
-    // Pendant l'ouverture et juste après, la traîne du trackpad ne lance
-    // jamais la transition vers la carte. Attendre une nouvelle impulsion.
-    if (introNeedsGesture && !introRunning && Math.abs(y - introEnd() * step) > 2) introNeedsGesture = false;
+    // L'ouverture inclut l'entrée de la carte. L'inertie ne doit pas
+    // déclencher ses étapes internes : attendre une nouvelle impulsion.
+    if (introNeedsGesture && !introRunning && Math.abs(y - introTarget() * step) > 2) introNeedsGesture = false;
     if (introRunning || introNeedsGesture) {
       const newGesture = now - lastT > 180 && (d >= 3 || e.deltaMode !== 0 || dir < 0);
       if (introRunning || now < until || !newGesture) {
@@ -335,7 +338,7 @@
    1) le carré s'étend progressivement jusqu'à couvrir toute la partie visible ;
    2) puis, dans la foulée, le logo passe en fondu continu d'une déclinaison à l'autre
       (blanc, gris, vert, blanc au point vert), sans palier, et grandit en même temps.
-   Sur ordinateur, un seul geste lance les deux étapes, puis il faut un nouveau geste pour la carte. */
+   Sur ordinateur, un seul geste lance les deux étapes puis l'entrée de la carte. */
 (() => {
   const head = document.querySelector('.cr-head');
   const tile = head?.querySelector('.project-tile--cr');
