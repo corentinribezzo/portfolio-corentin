@@ -44,7 +44,7 @@ function mountShirt() {
       // ordinateur : t-shirt décalé vers la gauche, le texte occupe la droite
       fov = z ? 9 : 24;
       const half = 1.6 * Math.tan(fov * rad / 2);
-      tx = (z ? 0.102 : 0) + half * aspect * 0.2;
+      tx = z ? 0.102 : half * aspect * 0.2;               // en gros plan, le logo est centré (les infos sont masquées)
       ty = z ? 1.485 : 1.46;
     } else {
       // mobile : t-shirt sur toute la largeur de l'écran, descendu dans la vue ; la zone 3D s'arrête net
@@ -136,12 +136,14 @@ if (zoom && fallback && selected()) {
   onApproach(stage, mountShirt);
 }
 
-// Bouton « Version suivante » : passe à la version de T-shirt suivante (et revient à la première après la dernière)
-const next = section?.querySelector('.cr-next');
-if (next) next.addEventListener('click', () => {
+// Défilement : la vue du t-shirt a 4 étapes (data-holds sur #tshirt, gérées par cr-aimant.js).
+// 0 = t-shirt présenté avec ses infos ; 1 = rapprochement sur le logo (infos masquées), version 1 ;
+// 2, 3, 4 = versions suivantes, toujours en gros plan. Après la 4e, le défilement passe à la suite.
+const part = document.getElementById('tshirt');
+if (part && section) part.addEventListener('cr:etape', e => {
+  const k = e.detail;
   const radios = [...section.querySelectorAll('input[name="cr-coloris"]')];
-  const i = radios.findIndex(r => r.checked);
-  const target = radios[(i + 1) % radios.length];
-  target.checked = true;
-  target.dispatchEvent(new Event('change', { bubbles: true }));
+  const target = radios[Math.max(0, Math.min(radios.length - 1, k - 1))];
+  if (target && !target.checked) { target.checked = true; target.dispatchEvent(new Event('change', { bubbles: true })); }
+  if (zoom && zoom.checked !== (k >= 1)) { zoom.checked = k >= 1; zoom.dispatchEvent(new Event('change', { bubbles: true })); }
 });

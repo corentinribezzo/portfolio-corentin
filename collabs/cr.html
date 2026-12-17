@@ -115,9 +115,10 @@
   #tshirt { container-type: inline-size }
   #tshirt .cr-fit {
     --accent: #00e476;
-    --fond-blancnoir: #111;
-    --fond-blancvert: #000;
-    --fond-grisnoir: #fff;
+    /* fond vert pour toutes les versions du t-shirt */
+    --fond-blancnoir: var(--accent);
+    --fond-blancvert: var(--accent);
+    --fond-grisnoir: var(--accent);
     width: 100%;
     color: var(--fg);
   }
@@ -284,17 +285,16 @@
   html.cr-pin body.project-page [data-panel="cr"] > #tshirt.part { padding: 0 !important; display: block !important }
   html body.project-page [data-panel="cr"] #tshirt .cr-fit { position: relative; display: block; width: 100%; height: 100%; min-height: 0; padding: 0; gap: 0;
     --ink: #000; --paper: var(--accent) }
-  html body.project-page [data-panel="cr"] #tshirt .cr-fit:has([value="blancnoir"]:checked) { --ink: #fff; --paper: var(--fond-blancnoir) }
-  html body.project-page [data-panel="cr"] #tshirt .cr-fit:has([value="blancvert"]:checked) { --ink: #fff; --paper: var(--fond-blancvert) }
-  html body.project-page [data-panel="cr"] #tshirt .cr-fit:has([value="grisnoir"]:checked) { --ink: #000; --paper: var(--fond-grisnoir) }
   html body.project-page [data-panel="cr"] #tshirt .cr-fit .cr-view { position: absolute; inset: 0; width: auto; height: auto; min-height: 0; aspect-ratio: auto; box-shadow: none; align-self: stretch; justify-self: stretch }
   #tshirt .cr-side { position: absolute; z-index: 3; top: 27vh; right: var(--pad); width: min(30vw, 26em);
     display: grid; justify-items: start; gap: clamp(28px, 3vw, 48px); color: var(--ink); transition: color .32s ease; pointer-events: none }
   #tshirt .cr-side .cr-cartel { max-width: none; width: 100%; color: inherit }
   #tshirt .cr-suite { margin: 0 }
   /* zoom sur le logo : le t-shirt remplit l'écran, le texte s'efface le temps du zoom (le bouton reste) */
-  #tshirt .cr-side .cr-cartel { transition: opacity .3s ease }
-  #tshirt .cr-fit:has(.cr-zoom input:checked) .cr-side .cr-cartel { opacity: 0 }
+  #tshirt .cr-side { transition: opacity .35s ease, visibility .35s }
+  #tshirt .cr-fit:has(.cr-zoom input:checked) .cr-side { opacity: 0; visibility: hidden }
+  /* le zoom et les versions se pilotent au défilement : plus de bouton + ni de bouton Version suivante */
+  #tshirt .cr-fit .cr-zoom { display: none !important }
   #tshirt .cr-next { pointer-events: auto; background: var(--ink); color: var(--paper); transition: background-color .32s ease, color .32s ease, opacity .2s }
   #tshirt .cr-next:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px }
   #tshirt .cr-next svg { width: .65em; height: 1em }
@@ -374,7 +374,7 @@
         </picture>
       </div>
 
-      <div class="cr-tshirt part" id="tshirt">
+      <div class="cr-tshirt part" id="tshirt" data-holds="4">
         <div class="cr-fit card-pair">
           <div class="cr-view">
             <div class="cr-art">
@@ -424,7 +424,6 @@
                 De loin, le noir des initiales se confond avec les ombres du coton gris. De près, le regard sépare la courbe du « c » du pli de l’étoffe. Le petit carré, lui, garde ses angles nets.
               </p>
             </div>
-            <p class="cr-suite"><button type="button" class="cf-submit cr-next" aria-label="Voir la version suivante du T-shirt">Version suivante<svg viewBox="0 0 14 22" aria-hidden="true"><path d="M7 1v19.5M1 14.5l6 6 6-6"/></svg></button></p>
           </div>
         </div>
       </div>
@@ -448,8 +447,8 @@
 
 
 <script src="/js/main.js?v=20261216"></script>
-<script type="module" src="/js/cr-jersey.js?v=20261217g"></script>
-<script src="/js/cr-aimant.js?v=8" defer></script>
+<script type="module" src="/js/cr-jersey.js?v=20261217j"></script>
+<script src="/js/cr-aimant.js?v=9" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=10"></script>
 </body>
 </html>
