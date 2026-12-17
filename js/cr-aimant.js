@@ -75,6 +75,15 @@
       }
       if (!j) return;
       const p = Math.min(1, Math.max(0, (y - (pos[j] - 1) * step) / step));
+      if (el.dataset.entree === 'raccord') {
+        // Le recto prend le relais du grand logo sans déplacement latéral.
+        el.style.clipPath = 'none';
+        el.style.visibility = p > 0 ? '' : 'hidden';
+        el.style.setProperty('--entree', '0px');
+        layers[j - 1].style.setProperty('--sortie', '0px');
+        el.dispatchEvent(new CustomEvent('cr:entree', { detail: p }));
+        return;
+      }
       if (el.dataset.entree === 'droite') {
         // entrée par la droite, sur un fond continu : seuls les contenus glissent (le contenu précédent part à gauche,
         // celui-ci arrive de la droite) ; pas de panneaux qui se suivent, donc pas de trait de séparation
@@ -160,7 +169,7 @@
       { to: 4 / 3, ms: 460, hold: 340 },
       { to: 5 / 3, ms: 460, hold: 340 },
       { to: 2, ms: 460, hold: 0 },
-      // Pas de palier : la dernière déclinaison glisse directement vers la carte.
+      // Pas de palier : la dernière déclinaison se transforme en recto de la carte.
       { to: introTarget(), ms: duration(introEnd(), introTarget()), hold: 0 }
     ];
     let prev = from, total = 0;
