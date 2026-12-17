@@ -203,8 +203,8 @@
 
 /* cr. — carré de marque, au défilement :
    1) le carré s'étend progressivement jusqu'à couvrir toute la partie visible ;
-   2) puis, sur place, le logo passe d'une déclinaison de couleur à l'autre (blanc, gris, vert, blanc au point vert)
-      en fondu, et grandit au fil du défilement. Suit le scroll ; aimant et mini-verrouillage sur chaque déclinaison. */
+   2) puis, sur une seule longueur de défilement, le logo passe en fondu continu d'une déclinaison à l'autre
+      (blanc, gris, vert, blanc au point vert), sans palier, et grandit en même temps. Arrêt seulement à la fin. */
 (() => {
   const head = document.querySelector('.cr-head');
   const tile = head?.querySelector('.project-tile--cr');
@@ -224,7 +224,7 @@
   head.append(grow);
   let base = null;
   head.addEventListener('cr:defile', e => {
-    const T = Math.max(0, Math.min(imgs.length, e.detail));
+    const T = Math.max(0, Math.min(2, e.detail));
     if (T <= 0) { grow.style.display = 'none'; tile.style.visibility = ''; base = null; return; }
     if (!base) {
       const h = head.getBoundingClientRect(), r = tile.getBoundingClientRect(), cs = getComputedStyle(tile);
@@ -246,10 +246,10 @@
     grow.style.top = lerp(base.y, 0) + 'px';
     grow.style.width = lerp(base.w, base.W) + 'px';
     grow.style.height = lerp(base.h, base.H) + 'px';
-    // 2) déclinaisons : fondu sur place (sur les 60 % centraux de chaque défilement) et logo qui grandit en continu
-    const v = Math.max(0, T - 1), n = imgs.length - 1;
-    const i = Math.min(n - 1, Math.floor(v)), u = Math.max(0, Math.min(1, (v - i - 0.2) / 0.6)), m = u * u * (3 - 2 * u);
-    const size = base.lw + (base.tw - base.lw) * Math.min(1, v / n);
+    // 2) déclinaisons : fondu continu de l'une à l'autre, sans palier, et logo qui grandit en même temps
+    const n = imgs.length - 1, q = Math.max(0, Math.min(1, T - 1)), v = q * n;
+    const i = Math.min(n - 1, Math.floor(v)), m = v - i;
+    const size = base.lw + (base.tw - base.lw) * (q * q * (3 - 2 * q));
     imgs.forEach((img, k) => {
       img.style.width = size + 'px';
       img.style.opacity = T <= 1 ? (k ? 0 : 1) : k === i ? 1 - m : k === i + 1 ? m : 0;
