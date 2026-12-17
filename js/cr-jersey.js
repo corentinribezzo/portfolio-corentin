@@ -67,15 +67,16 @@ function mountShirt() {
       tx = (z ? 0.102 : 0) + half * aspect * 0.2;
       ty = z ? 1.485 : 1.46;
     } else {
-      // mobile : plan rapproché sur le haut du t-shirt (col, poitrine, logo) — le bas n'apporte rien.
-      // La zone 3D s'arrête au-dessus du texte et le bas du t-shirt s'y efface en fondu (masque en CSS).
+      // mobile : t-shirt sur toute la largeur de l'écran, descendu dans la vue ; la zone 3D s'arrête net
+      // au-dessus du texte (le bas du t-shirt est coupé par ce bord), avec un espace avant le texte
       const side = section.querySelector('.cr-side');
-      const Hv = Math.max(120, (side ? side.getBoundingClientRect().top - r.top : H) - 8);   // hauteur de la zone 3D
+      const GAP = 24;                                              // espace entre le bord net et le texte
+      const Hv = Math.max(120, (side ? side.getBoundingClientRect().top - r.top : H) - GAP);   // hauteur de la zone 3D
       viewer.style.height = Hv + 'px'; viewer.style.bottom = 'auto';
-      const top = 16, VIS = 0.7;                                   // on montre les 70 % supérieurs du t-shirt
-      const SH = 0.69, YC = 1.303;                                 // t-shirt : hauteur et centre (m)
-      const ppm = z ? W / 0.28 : (Hv - top) / (SH * VIS);
-      const off = z ? (top + Hv) / 2 - Hv / 2 : top + SH * ppm / 2 - Hv / 2;
+      const SW = 0.6, SH = 0.69, YC = 1.303, VIS = 0.72;          // t-shirt : largeur, hauteur, centre (m) ; part visible
+      const ppm = z ? W / 0.28 : W / SW;
+      const top = Hv - VIS * SH * ppm;                             // le haut du t-shirt descend, le bas passe sous le bord
+      const off = z ? 8 : top + SH * ppm / 2 - Hv / 2;
       // en portrait, model-viewer élargit lui-même le champ (pour un format plus étroit que idealAspect) : on compense
       fov = 2 * Math.atan((Hv / 2) / ppm / 1.6 * Math.min(1, (W / Hv) / idealAspect)) / rad;
       tx = z ? 0.102 : 0;
