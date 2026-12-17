@@ -74,3 +74,24 @@ if (stage) {
     near.observe(stage);
   }
 }
+
+// Desktop : la description de la carte démarre à la même hauteur que les mots clés de la page Collabs (27vh).
+(() => {
+  const part = document.getElementById('supports'), cartel = part && part.querySelector('.cr-cartel');
+  if (!cartel) return;
+  const desk = matchMedia('(min-width: 821px)');
+  function place() {
+    cartel.style.marginTop = '';
+    if (!desk.matches) return;
+    const p = cartel.querySelector('p'), fs = parseFloat(getComputedStyle(p).fontSize) || 16;
+    const lh = parseFloat(getComputedStyle(p).lineHeight) || fs * 1.3;
+    const now = cartel.getBoundingClientRect().top - part.getBoundingClientRect().top;
+    // texte aligné sur celui des mots clés (interligne 1.1 sur Collabs)
+    const target = innerHeight * 0.27 - (lh - fs * 1.1) / 2;
+    cartel.style.marginTop = Math.max(0, target - now) + 'px';
+  }
+  place();
+  addEventListener('resize', place);
+  addEventListener('load', place);
+  desk.addEventListener('change', place);
+})();
