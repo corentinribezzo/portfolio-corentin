@@ -60,10 +60,9 @@
 
   // Blocage franc : un geste de molette / pavé tactile = une vue. Le défilement s'arrête sur chaque vue ;
   // il faut un nouveau geste pour passer à la suivante (l'inertie du pavé tactile est ignorée).
-  let lastWheel = 0, used = false, acc = 0;
   function go(dir) {
     const k = Math.round((scrollY - start) / vh), next = Math.max(0, Math.min(layers.length - 1, k + dir));
-    until = performance.now() + 950;
+    until = performance.now() + 800;
     scrollTo({ top: start + next * vh, behavior: reduce.matches ? 'instant' : 'smooth' });
   }
   function inStage(dir) {
@@ -74,18 +73,20 @@
     if (dir < 0 && y <= 2) return false;
     return true;
   }
+  let lastWheel = 0, lastDelta = 0, lastGo = 0, used = false, acc = 0;
   addEventListener('wheel', e => {
     if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
     const dir = Math.sign(e.deltaY);
     if (!dir || !inStage(dir) || document.body.classList.contains('menu-open')) return;
     e.preventDefault();
-    const now = performance.now();
-    if (now - lastWheel > 260) { used = false; acc = 0; }     // pause entre deux gestes : nouveau geste
-    lastWheel = now;
-    if (used || now < until) return;
+    const now = performance.now(), d = Math.abs(e.deltaY);
+    // nouveau geste : petite pause, accélération nette (le doigt relance) ou délai écoulé
+    if (now - lastWheel > 140 || d > lastDelta * 1.4 + 4 || now - lastGo > 1400) { used = false; acc = 0; }
+    lastWheel = now; lastDelta = d;
+    if (used || now < until - 250) return;
     acc += e.deltaY;
-    if (Math.abs(acc) < 24) return;
-    used = true; go(dir);
+    if (Math.abs(acc) < 16) return;
+    used = true; lastGo = now; go(dir);
   }, { passive: false });
   addEventListener('keydown', e => {
     if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
