@@ -19,11 +19,16 @@
     align-content: center;
   }
   /* Ouverture : le carré de marque seul à l'écran, à la même taille que sur la page Collabs */
-  /* Empilement (ordinateur) : chaque partie colle en haut de la fenêtre et la suivante glisse par-dessus */
-  .cr-pile .cr-head, .cr-pile [data-panel="cr"] > .part { position: sticky; top: 0; background: var(--bg) }
-  .cr-pile [data-panel="cr"] > .part { box-shadow: 0 -8px 24px -12px rgb(0 0 0 / .06) }
-  html.cr-pile:not([data-theme=light]) [data-panel="cr"] > .part { box-shadow: 0 -8px 24px -12px rgb(0 0 0 / .5), 0 -1px 0 rgb(255 255 255 / .025) }
-  .cr-pile [data-panel="cr"] > .part { min-height: 100vh !important }
+  /* Ordinateur : mécanique de « rideau » (comme vincentdelhaye.fr) — les vues restent immobiles, empilées au même endroit,
+     et chaque nouvelle vue se dévoile du bas vers le haut au rythme du défilement */
+  html.cr-pin .projects { padding-top: 0 !important; padding-bottom: 0 !important; margin: 0 !important }
+  html.cr-pin [data-panel="cr"] { position: relative }
+  html.cr-pin [data-panel="cr"] > .cr-head, html.cr-pin [data-panel="cr"] > .part {
+    position: sticky !important; top: 0 !important; box-sizing: border-box; height: 100vh !important; min-height: 0 !important;
+    margin: 0 0 -100vh !important; background: var(--bg); overflow: hidden;
+  }
+  html.cr-pin [data-panel="cr"] > .part { clip-path: inset(100% 0 0 0) }
+  html.cr-pin .cr-pin-spacer { pointer-events: none }
   /* Ordinateur : 1re partie = le carré seul ; 2e partie = le texte, placé comme les mots-clés de l'accueil */
   @media (min-width: 821px) {
     .project-page #presentation.part { display: block !important; min-height: 100vh !important; padding-top: calc(27vh + 1.4 * clamp(15px, 1.45vw, 22px)) !important; padding-bottom: 0 !important }
@@ -415,7 +420,7 @@
 
 <script src="/js/main.js?v=20261216"></script>
 <script type="module" src="/js/cr-jersey.js?v=20261216c"></script>
-<script src="/js/cr-aimant.js?v=4" defer></script>
-<script type="module" src="/js/cr-cartes.js?v=4"></script>
+<script src="/js/cr-aimant.js?v=5" defer></script>
+<script type="module" src="/js/cr-cartes.js?v=5"></script>
 </body>
 </html>

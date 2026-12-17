@@ -10,6 +10,9 @@ if (logos && 'IntersectionObserver' in window) {
       for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); each.unobserve(e.target); }
     }, { threshold: 0.3 });
     logos.querySelectorAll('img').forEach(img => each.observe(img));
+  } else if (document.documentElement.classList.contains('cr-pin')) {
+    // ordinateur : les vues sont empilées ; on attend que celle des déclinaisons soit dévoilée
+    logos.addEventListener('cr:vue', () => logos.classList.add('is-in'), { once: true });
   } else {
     const seen = new IntersectionObserver(entries => {
       if (entries.some(e => e.isIntersecting)) { logos.classList.add('is-in'); seen.disconnect(); }

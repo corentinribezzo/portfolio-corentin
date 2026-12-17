@@ -1,57 +1,74 @@
-/* cr. — sur ordinateur, chaque partie est une « page » de la taille de la fenêtre :
-   - empilement : la partie suivante glisse par-dessus la précédente, comme une feuille, avec une légère ombre sur son bord supérieur ;
-   - léger verrouillage : quand le défilement s'arrête près du début d'une partie, la page s'y pose en douceur.
-   Sur mobile : défilement libre, sans empilement ni verrouillage. */
+/* cr. — sur ordinateur, mécanique de « rideau » inspirée de vincentdelhaye.fr :
+   toutes les vues (le carré de marque puis chaque partie) sont épinglées au même endroit de l'écran ;
+   au fil du défilement, la vue suivante se dévoile du bas vers le haut (clip-path) par-dessus la précédente,
+   sans que son contenu ne bouge. Quand le défilement s'arrête près d'une vue, la page s'y pose en douceur.
+   Sur mobile : défilement libre, rien de tout cela. */
 (() => {
   const root = document.documentElement;
   const desk = matchMedia('(min-width: 821px)');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const parts = () => [document.querySelector('.cr-head'), ...document.querySelectorAll('[data-panel="cr"] > .part')]
-    .filter(el => el && !el.hidden && el.offsetHeight > 0);
-  let list = [], natural = new Map(), timer = 0, until = 0, touching = false;
+  const panel = document.querySelector('[data-panel="cr"]');
+  const head = document.querySelector('.cr-head');
+  if (!panel || !head) return;
+  const home = { parent: head.parentNode, next: head.nextSibling };
+  let layers = [], spacer = null, start = 0, vh = innerHeight, timer = 0, until = 0, touching = false, frame = 0;
+  const shown = new WeakSet();
 
-  // position de chaque partie dans le flux normal (sans l'effet collant)
-  function measure() {
-    root.classList.remove('cr-pile');
-    list = parts();
-    for (const el of list) el.style.top = '';
-    natural = new Map(list.map(el => [el, el.getBoundingClientRect().top + scrollY]));
-    if (!desk.matches) return;
-    root.classList.add('cr-pile');
-    // une partie plus haute que la fenêtre reste collée par le bas, pour qu'on voie tout son contenu
-    for (const el of list) el.style.top = Math.min(0, innerHeight - el.offsetHeight) + 'px';
+  function setup() {
+    vh = innerHeight;
+    if (desk.matches) {
+      if (head.parentNode !== panel) panel.prepend(head);              // le carré de marque devient la première vue
+      root.classList.add('cr-pin');
+      layers = [head, ...panel.querySelectorAll(':scope > .part')].filter(el => !el.hidden);
+      if (!spacer) { spacer = document.createElement('div'); spacer.className = 'cr-pin-spacer'; spacer.setAttribute('aria-hidden', 'true'); }
+      panel.append(spacer);
+      spacer.style.height = layers.length * vh + 'px';                  // une hauteur d'écran de défilement par vue
+      start = panel.getBoundingClientRect().top + scrollY;
+    } else {
+      root.classList.remove('cr-pin');
+      if (head.parentNode === panel) home.parent.insertBefore(head, home.next);
+      spacer?.remove();
+      layers.forEach(el => { el.style.clipPath = ''; el.style.visibility = ''; });
+      layers = [];
+    }
+    paint();
+  }
+
+  // vue j (j ≥ 1) : se dévoile entre start + (j-1)·vh et start + j·vh
+  function paint() {
+    frame = 0;
+    if (!layers.length) return;
+    const y = scrollY - start;
+    layers.forEach((el, j) => {
+      if (!j) return;
+      const p = Math.min(1, Math.max(0, (y - (j - 1) * vh) / vh));
+      el.style.clipPath = `inset(${((1 - p) * 100).toFixed(3)}% 0 0 0)`;
+      el.style.visibility = p > 0 ? '' : 'hidden';                     // une vue pas encore dévoilée ne capte rien
+      if (p >= 0.6 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
+    });
   }
 
   function settle() {
-    if (!desk.matches || touching || performance.now() < until || document.body.classList.contains('menu-open')) return;
-    const y = scrollY, zone = innerHeight * 0.3;
-    let target = null, gap = Infinity;
-    for (const el of list) {
-      const d = natural.get(el) - y;
-      if (Math.abs(d) < Math.abs(gap)) { gap = d; target = y + d; }
-    }
-    if (target === null || Math.abs(gap) < 2 || Math.abs(gap) > zone) return;
-    target = Math.max(0, Math.min(root.scrollHeight - innerHeight, target));
-    if (Math.abs(target - y) < 2) return;
+    if (!layers.length || touching || performance.now() < until || document.body.classList.contains('menu-open')) return;
+    const y = scrollY - start;
+    if (y < -vh * 0.3 || y > (layers.length - 1) * vh + vh * 0.3) return;
+    const k = Math.round(y / vh), target = start + Math.max(0, Math.min(layers.length - 1, k)) * vh;
+    if (Math.abs(target - scrollY) < 2 || Math.abs(target - scrollY) > vh * 0.3) return;
     until = performance.now() + 900;
     scrollTo({ top: target, behavior: reduce.matches ? 'instant' : 'smooth' });
   }
 
   const later = () => { clearTimeout(timer); timer = setTimeout(settle, 170); };
-  addEventListener('scroll', () => { if (performance.now() >= until) later(); }, { passive: true });
+  addEventListener('scroll', () => {
+    if (!frame) frame = requestAnimationFrame(paint);
+    if (performance.now() >= until) later();
+  }, { passive: true });
   addEventListener('touchstart', () => { touching = true; clearTimeout(timer); }, { passive: true });
   addEventListener('touchend', () => { touching = false; later(); }, { passive: true });
   addEventListener('touchcancel', () => { touching = false; later(); }, { passive: true });
   let rs = 0;
-  addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(measure, 150); });
-  desk.addEventListener('change', measure);
-  addEventListener('load', measure);
-  if (document.fonts) document.fonts.ready.then(measure);
-  measure();
-  // les modèles 3D et images peuvent changer la hauteur des parties après chargement
-  if ('ResizeObserver' in window) {
-    let ro = 0;
-    const obs = new ResizeObserver(() => { clearTimeout(ro); ro = setTimeout(measure, 200); });
-    parts().forEach(el => obs.observe(el));
-  }
+  addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(setup, 150); });
+  desk.addEventListener('change', setup);
+  addEventListener('load', setup);
+  setup();
 })();
