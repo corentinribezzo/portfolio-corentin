@@ -58,6 +58,44 @@
     scrollTo({ top: target, behavior: reduce.matches ? 'instant' : 'smooth' });
   }
 
+  // Blocage franc : un geste de molette / pavé tactile = une vue. Le défilement s'arrête sur chaque vue ;
+  // il faut un nouveau geste pour passer à la suivante (l'inertie du pavé tactile est ignorée).
+  let lastWheel = 0, used = false, acc = 0;
+  function go(dir) {
+    const k = Math.round((scrollY - start) / vh), next = Math.max(0, Math.min(layers.length - 1, k + dir));
+    until = performance.now() + 950;
+    scrollTo({ top: start + next * vh, behavior: reduce.matches ? 'instant' : 'smooth' });
+  }
+  function inStage(dir) {
+    if (!layers.length) return false;
+    const y = scrollY - start, last = (layers.length - 1) * vh;
+    if (y < -2 || y > last + 2) return false;                  // au-dessus ou dans le pied de page : défilement normal
+    if (dir > 0 && y >= last - 2) return false;                // dernière vue : on laisse descendre vers le pied de page
+    if (dir < 0 && y <= 2) return false;
+    return true;
+  }
+  addEventListener('wheel', e => {
+    if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    const dir = Math.sign(e.deltaY);
+    if (!dir || !inStage(dir) || document.body.classList.contains('menu-open')) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (now - lastWheel > 260) { used = false; acc = 0; }     // pause entre deux gestes : nouveau geste
+    lastWheel = now;
+    if (used || now < until) return;
+    acc += e.deltaY;
+    if (Math.abs(acc) < 24) return;
+    used = true; go(dir);
+  }, { passive: false });
+  addEventListener('keydown', e => {
+    if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    const map = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 };
+    const dir = map[e.key];
+    if (!dir || !inStage(dir)) return;
+    e.preventDefault();
+    if (performance.now() >= until) go(dir);
+  });
+
   const later = () => { clearTimeout(timer); timer = setTimeout(settle, 170); };
   addEventListener('scroll', () => {
     if (!frame) frame = requestAnimationFrame(paint);
