@@ -16,6 +16,8 @@ function fixedViewer() {
   viewer.setAttribute('min-field-of-view', '0.05deg');
   viewer.style.transformOrigin = '50% 0';
   viewer.setAttribute('max-field-of-view', '60deg');
+  viewer.setAttribute('min-camera-orbit', 'auto auto 0.5m');   // la caméra peut reculer (présentation des 4 maillots)
+  viewer.setAttribute('max-camera-orbit', 'auto auto 10m');
   viewer.setAttribute('loading', 'eager');
   viewer.setAttribute('interaction-prompt', 'none');
   viewer.interpolationDecay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 50;
@@ -33,6 +35,11 @@ function mountShirt() {
   // pendant que le suivant arrive par la droite, au rythme du défilement.
   const twin = fixedViewer();
   twin.cameraOrbit = viewer.cameraOrbit;
+  // présentation des 4 maillots : une vue 3D par version
+  const extra = [fixedViewer(), fixedViewer()];
+  extra.forEach(v => { v.cameraOrbit = viewer.cameraOrbit; });
+  const views = [viewer, twin, ...extra];
+  const loaded = new Set();
   const pair = [viewer, twin];
   const names = [...section.querySelectorAll('input[name="cr-coloris"]')].map(r => r.value);
   let twinReady = false;
@@ -95,7 +102,7 @@ function mountShirt() {
         const dotX = 0.1223, dotY = 1.4757;
         const w = stage.clientWidth, h = stage.clientHeight, vh = Math.max(1, v.clientHeight);
         const tan = Math.tan(fov * rad / 2);
-        const ppm = vh * Math.min(1, w / vh / idealAspect) / (2 * 1.6 * tan);
+        const ppm = vh * Math.min(1, w / vh / idealAspect) / (2 * RG * tan);
         // Les 7 mm au centre du carré remplissent la vue. Sur mobile, le cadre
         // recouvre aussi la zone qui contenait le texte sous le modèle.
         const scale = Math.pow(Math.max(w, h) / (0.007 * ppm), z);
@@ -113,27 +120,67 @@ function mountShirt() {
       if (swapped || z > 0) v.jumpCameraToGoal();
       v.style.opacity = visible ? '1' : '0';
     };
-    if (T <= 1 || !twinReady) {
+    if (T <= 1 || loaded.size < views.length) {
       // montée : le t-shirt tourne légèrement vers la droite (riseTurn) ; zoom : il revient vers la gauche, logo de face
-      place(viewer, names[Math.max(0, Math.min(names.length - 1, Math.round(T - 1)))] || names[0], 0, true, riseTurn * (1 - e));
-      if (twinReady) twin.style.opacity = '0';
+      place(viewer, names[0], 0, true, riseTurn * (1 - e));
+      views.slice(1).forEach(v => { v.style.opacity = '0'; });
       return;
     }
-    // carrousel : entre la version i et la version i+1, s va de 0 à 1
-    const i = Math.min(names.length - 2, Math.floor(T - 1));
-    // glissement sur les 80 % centraux du défilement (plus doux), avec une très courte pause avant et après
-    const u = Math.max(0, Math.min(1, (T - 1 - i - 0.1) / 0.8));
-    const s2 = u * u * (3 - 2 * u);
-    // distance pour sortir entièrement du champ : demi-largeur visible + demi-largeur du t-shirt (≈ 0,3 m, logo à 0,1 m du centre)
-    const vw = viewer.clientWidth, vh = Math.max(1, viewer.clientHeight);
-    const halfW = 1.6 * Math.tan(fov * rad / 2) * Math.min(vw / vh, desk.matches ? 9 : vw / vh);
-    const D = Math.max(halfW + 0.42, 0.66);
-    const cur = pair[i % 2], nxt = pair[(i + 1) % 2];
-    // chaque changement de version : légère rotation, alternativement vers la droite puis vers la gauche ;
-    // le suivant se pose de face, logo bien lisible
-    const sg = i % 2 === 0 ? 1 : -1;
-    place(cur, names[i], s2 * D, s2 < 1, -sg * TURN * s2);     // caméra vers la droite : le t-shirt courant part à gauche
-    place(nxt, names[i + 1], -(1 - s2) * D, s2 > 0, sg * TURN * (1 - s2));   // le suivant arrive par la droite
+    // Présentation des maillots (étape suivante) : on dézoome du logo, et les trois autres versions arrivent par la
+    // droite l'une après l'autre, comme entraînées ; à la fin, les 4 forment un bloc centré, légèrement tournés vers la gauche.
+    const sP = Math.max(0, Math.min(1, T - 1));
+    const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+    const ez = sm(sP / .7);
+    const cols = desk.matches ? 4 : 2, rows = desk.matches ? 1 : 2;
+    const S = .64, SHG = .76, YC = 1.303;
+    const vw = Math.max(1, viewer.clientWidth), vh = Math.max(1, viewer.clientHeight);
+    const ppmG = Math.min(.88 * vw / (cols * S), .8 * vh / (rows * SHG));
+    // caméra reculée pendant le dézoom (perspective presque nulle : les 4 maillots se voient de la même façon)
+    const RG = 1.6 + 6.4 * ez;
+    const gFov = 2 * Math.atan((vh / 2) / ppmG / RG * Math.min(1, (vw / vh) / idealAspect)) / rad;
+    // taille apparente interpolée en échelle logarithmique (pixels par mètre)
+    const ppmB = (vh / 2) * Math.min(1, (vw / vh) / idealAspect) / (1.6 * Math.tan(b.fov * rad / 2));
+    const ppmNow = Math.exp(Math.log(ppmB) + (Math.log(ppmG) - Math.log(ppmB)) * ez);
+    const fovG = 2 * Math.atan((vh / 2) / ppmNow / RG * Math.min(1, (vw / vh) / idealAspect)) / rad;
+    const halfVis = (vw / 2) / ppmG;
+    const yaw = -14 * ez;                                       // légère rotation vers la gauche
+    views.forEach((v, k) => {
+      const name = names[k];
+      if (role.get(v) !== name) { role.set(v, name); v.variantName = name; }
+      const col = k % cols, row = Math.floor(k / cols);
+      const sx = (col - (cols - 1) / 2) * S, sy = ((rows - 1) / 2 - row) * SHG;
+      let x, y, tzz = 0, ang = fovG;
+      if (k === 0) {
+        x = b.tx + (-sx - b.tx) * ez; y = b.ty + (YC - sy - b.ty) * ez; tzz = b.tz * (1 - ez);
+      } else {
+        const a = sm((sP - .1 - .12 * k) / .5);               // départs décalés : le premier, puis le deuxième, le troisième
+        const far = halfVis + .45 + .3 * k;
+        x = -(far + (sx - far) * a); y = YC - sy;
+      }
+      let cover = 1;
+      const z = name === 'noirblanc' ? whiteZoom : 0;
+      if (z > 0) {
+        // zoom sur le point blanc du maillot noir, depuis sa place dans le bloc
+        const dotX = 0.1223, dotY = 1.4757, w = stage.clientWidth, h = stage.clientHeight;
+        const tan = Math.tan(fovG * rad / 2);
+        const ppm = vh * Math.min(1, w / vh / idealAspect) / (2 * 1.6 * tan);
+        const scale = Math.pow(Math.max(w, h) / (0.007 * ppm), z);
+        cover = Math.pow(Math.max(1, h / vh), z);
+        ang = 2 * Math.atan(tan * cover / scale) / rad;
+        x = dotX + (x - dotX) * (1 - z) / scale;
+        y = dotY + (y - dotY) * (1 - z) / scale;
+      }
+      v.style.transform = cover > 1 ? `scale(${cover})` : '';
+      v.fieldOfView = ang.toFixed(5) + 'deg';
+      // rotation : la caméra tourne autour de la cible, déplacée pour que chaque maillot garde sa place
+      // et sa taille à l'écran (il pivote sur lui-même)
+      const th = (z > 0 ? yaw * (1 - z) : yaw) * rad, off = -x;
+      v.cameraOrbit = `${(th / rad).toFixed(3)}deg 90deg ${RG.toFixed(3)}m`;
+      v.cameraTarget = `${(-off * Math.cos(th)).toFixed(6)}m ${y.toFixed(6)}m ${(tzz + off * Math.sin(th)).toFixed(5)}m`;
+      v.jumpCameraToGoal();
+      v.style.height = viewer.style.height; v.style.bottom = viewer.style.bottom;
+      v.style.opacity = name === 'noirblanc' || !whiteZoom ? '1' : String(Math.max(0, 1 - whiteZoom * 3));
+    });
   }
   refreshFrame = frame;
 
@@ -141,6 +188,7 @@ function mountShirt() {
     events.abort();
     viewer.remove();
     twin.remove();
+    extra.forEach(v => v.remove());
     fallback.style.removeProperty('display');
     refreshFrame = zoomBackup;
     zoomBackup();
@@ -172,6 +220,10 @@ function mountShirt() {
     twin.addEventListener('error', () => twin.remove(), options);
     viewer.after(twin);
     twin.src = modelUrl;
+    loaded.add(viewer);
+    views.slice(1).forEach(v => v.addEventListener('load', () => { loaded.add(v); frame(); }, { ...options, once: true }));
+    twin.after(...extra);
+    extra.forEach(v => { v.addEventListener('error', () => v.remove(), options); v.src = modelUrl; });
   }, { ...options, once: true });
 
   stage.insertBefore(viewer, label);
@@ -252,7 +304,7 @@ if (part && section) part.addEventListener('cr:defile', e => {
   if (radios[v] && !radios[v].checked) radios[v].checked = true;
   refreshFrame();
   // menu de gauche : en gros plan il passe sur le t-shirt → blanc sur le t-shirt noir, noir sinon
-  document.documentElement.dataset.crMenu = zoomAmount >= 0.45 && radios[v]?.value === 'noirblanc' ? 'blanc' : 'noir';
+  document.documentElement.dataset.crMenu = 'noir';
 });
 
 // Entrée du t-shirt : il monte depuis le bas de l'écran avec une légère rotation, puis se pose à sa place
