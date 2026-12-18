@@ -132,9 +132,13 @@ function mountShirt() {
     const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
     const ez = sm(sP / .7);
     const cols = desk.matches ? 4 : 2, rows = desk.matches ? 1 : 2;
-    const S = .64, SHG = .76, YC = 1.303;
+    const S = .36, SHG = .5, YC = 1.303;                       // pas entre maillots (m) : tournés, ils se chevauchent un peu
     const vw = Math.max(1, viewer.clientWidth), vh = Math.max(1, viewer.clientHeight);
-    const ppmG = Math.min(.88 * vw / (cols * S), .8 * vh / (rows * SHG));
+    // grands maillots : la partie visible (épaules → ventre, ≈ 0,37 m) occupe environ 40 % de la hauteur ;
+    // les manches des maillots des bords peuvent être coupées par les côtés
+    const ppmG = Math.min(.42 * vh / .37, vw / ((cols - 1) * S + .45));
+    // les maillots sont coupés par le bas de la vue au niveau du ventre (y ≈ 1,28 m sur le modèle)
+    const CUT = 1.28, baseSy = -(vh / 2) / ppmG + (YC - CUT);
     // caméra reculée pendant le dézoom (perspective presque nulle : les 4 maillots se voient de la même façon)
     const RG = 1.6 + 6.4 * ez;
     const gFov = 2 * Math.atan((vh / 2) / ppmG / RG * Math.min(1, (vw / vh) / idealAspect)) / rad;
@@ -143,19 +147,27 @@ function mountShirt() {
     const ppmNow = Math.exp(Math.log(ppmB) + (Math.log(ppmG) - Math.log(ppmB)) * ez);
     const fovG = 2 * Math.atan((vh / 2) / ppmNow / RG * Math.min(1, (vw / vh) / idealAspect)) / rad;
     const halfVis = (vw / 2) / ppmG;
-    const yaw = -14 * ez;                                       // légère rotation vers la gauche
+    const yaw = 28 * ez;                                        // tournés vers la gauche, comme des maillots exposés
+    // dézoom centré sur le logo du premier maillot : le logo reste au centre de l'écran pendant le recul,
+    // puis glisse vers sa place dans le bloc (déplacement en pixels lié au recul, surtout en fin de mouvement)
+    const LX = 0.102, LY = 1.485;
+    const rowSy = row => baseSy + (rows - 1 - row) * SHG;
+    const sx0 = (0 - (cols - 1) / 2) * S, sy0 = rowSy(0);
+    const g = ez * ez;
+    const Px = (LX + sx0) * ppmG * g, Pu = (LY - YC + sy0) * ppmG * g;   // position du logo (px, vers le haut)
+    const s0x = Px / ppmNow - LX, s0y = Pu / ppmNow - (LY - YC);         // centre du 1er maillot (m, à l'échelle courante)
     views.forEach((v, k) => {
       const name = names[k];
       if (role.get(v) !== name) { role.set(v, name); v.variantName = name; }
       const col = k % cols, row = Math.floor(k / cols);
-      const sx = (col - (cols - 1) / 2) * S, sy = ((rows - 1) / 2 - row) * SHG;
+      const sx = (col - (cols - 1) / 2) * S, sy = rowSy(row);
       let x, y, tzz = 0, ang = fovG;
       if (k === 0) {
-        x = b.tx + (-sx - b.tx) * ez; y = b.ty + (YC - sy - b.ty) * ez; tzz = b.tz * (1 - ez);
+        x = -s0x; y = YC - s0y; tzz = b.tz * (1 - ez);
       } else {
-        const a = sm((sP - .1 - .12 * k) / .5);               // départs décalés : le premier, puis le deuxième, le troisième
-        const far = halfVis + .45 + .3 * k;
-        x = -(far + (sx - far) * a); y = YC - sy;
+        // déjà à sa place, juste à côté du premier maillot (hors champ pendant le gros plan) : le dézoom le révèle
+        const px = s0x + (sx - sx0), py = s0y + (sy - sy0);
+        x = -px; y = YC - py;
       }
       let cover = 1;
       const z = name === 'noirblanc' ? whiteZoom : 0;
@@ -218,11 +230,12 @@ function mountShirt() {
     // seconde vue pour le carrousel (même modèle, déjà en cache)
     twin.addEventListener('load', () => { twinReady = true; frame(); twin.jumpCameraToGoal(); }, { ...options, once: true });
     twin.addEventListener('error', () => twin.remove(), options);
-    viewer.after(twin);
+    // ordre d'empilement : le premier maillot devant, puis les suivants derrière (ils se chevauchent sans cacher les logos)
+    viewer.before(twin);
     twin.src = modelUrl;
     loaded.add(viewer);
     views.slice(1).forEach(v => v.addEventListener('load', () => { loaded.add(v); frame(); }, { ...options, once: true }));
-    twin.after(...extra);
+    twin.before(extra[1], extra[0]);
     extra.forEach(v => { v.addEventListener('error', () => v.remove(), options); v.src = modelUrl; });
   }, { ...options, once: true });
 
