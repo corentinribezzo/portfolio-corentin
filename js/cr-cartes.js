@@ -16,7 +16,7 @@ const ramp = (p, a, b) => smooth((p - a) / (b - a));
 const lerp = (a, b, t) => a + (b - a) * t;
 const montee = part?.dataset.entree === 'montee';
 let entry = part?.dataset.entree === 'raccord' || montee ? 0 : 1, scrub = 0, viewer = null, ready = false;
-let overlay, poster, original, front, back, fallbackTitle;
+let bigLogo = null, overlay, poster, original, front, back, fallbackTitle;
 
 function setupPoster() {
   overlay = document.createElement('div');
@@ -94,7 +94,7 @@ function apply() {
   let tx = entry < 1 ? lerp(matchX, 0, reveal) : dx * z;
   let ty = entry < 1 ? lerp(matchY, 0, reveal) : dy * z;
   let turn = 180 * ramp(scrub, 1.25, 1.75);
-  let cartelAt = null;
+  let cartelAt = null, montage = null;
   if (montee) {
     // la carte (version noire) se pose sous « Bref, une signature sobre. » une fois la phrase remontée,
     // avec le même écart qu'entre la phrase et le bouton (qui, lui, s'efface) ; elle monte en même temps que la phrase,
@@ -116,8 +116,22 @@ function apply() {
     const top = curBottom + gap + (1 - k) * (H - finalTop + 20);
     tx = (desk ? left + width / 2 : W / 2) - W / 2;
     ty = top + width / IDEAL / 2 - H / 2;
-    turn = 180 + 180 * ramp(scrub, .2, .8);                   // arrive côté verso, puis se retourne
-    if (desk) cartelAt = { x: left + width + W * .03, y: finalTop };
+    // Étape suivante : la carte se retourne (recto, grand cr. en filigrane) en grandissant, jusqu'à ce que le filigrane
+    // prenne la taille du grand logo de l'ouverture, centré ; la carte s'efface alors et il ne reste que le logo cr.
+    const z = smooth(scrub);
+    const logoW = Math.min(W * .9, H * .85 * 234 / 130);
+    const endW = logoW / MARK.width, endH = endW / IDEAL;
+    const markOff = w => ({ x: MARK.x * w + w * MARK.width / 2 - w / 2, y: MARK.y * w / IDEAL + w * MARK.width * 130 / 234 / 2 - w / IDEAL / 2 });
+    const cx0 = desk ? left + width / 2 : W / 2, cy0 = top + width / IDEAL / 2;
+    const off = markOff(endW);
+    const cx1 = W / 2 - off.x, cy1 = H / 2 - off.y;
+    const w0 = width;
+    width = Math.exp(lerp(Math.log(w0), Math.log(endW), z));
+    const g = (width - w0) / Math.max(1, endW - w0);           // position liée à la taille : le filigrane glisse vers le centre
+    tx = lerp(cx0, cx1, g) - W / 2;
+    ty = lerp(cy0, cy1, g) - H / 2;
+    turn = 180 + 180 * ramp(scrub, 0, .55);                     // arrive côté verso, puis se retourne en grandissant
+    montage = { z, width, cx: tx + W / 2, cy: ty + H / 2, endH };
   }
 
   // Un seul mouvement : le papier et son filigrane apparaissent à mesure
@@ -142,7 +156,16 @@ function apply() {
   original.style.top = planeY + MARK.y * width / IDEAL + markH / 2 + 'px';
   original.style.opacity = String(1 - paper);
 
-  if (viewer) {
+  if (viewer && montee) {
+    // champ de vision calculé pour la taille voulue (pas d'agrandissement CSS : la carte reste nette en gros plan)
+    const ppm = width / CARD_W;
+    const fov = 2 * Math.atan((H / 2) / ppm / R * Math.min(1, aspect / MV_IDEAL)) / rad;
+    viewer.fieldOfView = fov.toFixed(4) + 'deg';
+    viewer.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0)`;
+    viewer.cameraOrbit = `${turn.toFixed(2)}deg 90deg ${R}m`;
+    const fadeCard = montage ? 1 - ramp(montage.z, .62, .95) : 1;
+    viewer.style.opacity = ready && entry > 0 ? fadeCard.toFixed(3) : '0';
+  } else if (viewer) {
     const ppm = bigW / CARD_W;
     const fov = 2 * Math.atan((H / 2) / ppm / R * Math.min(1, aspect / MV_IDEAL)) / rad;
     viewer.fieldOfView = fov.toFixed(3) + 'deg';
@@ -150,8 +173,32 @@ function apply() {
     viewer.cameraOrbit = `${turn.toFixed(2)}deg 90deg ${R}m`;
     viewer.style.opacity = ready && entry > 0 ? '1' : '0';
   }
+  if (montee) {
+    // grand logo cr. posé exactement sur le filigrane : il apparaît pendant que la carte s'efface
+    if (!bigLogo) {
+      bigLogo = document.createElement('img');
+      bigLogo.src = '/img/cr-declinaison-1-clair.svg?v=1'; bigLogo.alt = ''; bigLogo.setAttribute('aria-hidden', 'true');
+      bigLogo.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:1;transform-origin:0 0;opacity:0';
+      part.append(bigLogo);
+    }
+    const m = montage, lw = (m ? m.width : width) * MARK.width;
+    const cx = m ? m.cx : W / 2 + tx, cy = m ? m.cy : H / 2 + ty, w = m ? m.width : width;
+    bigLogo.style.width = lw + 'px';
+    bigLogo.style.transform = `translate(${(cx - w / 2 + MARK.x * w).toFixed(2)}px, ${(cy - w / IDEAL / 2 + MARK.y * w / IDEAL).toFixed(2)}px)`;
+    bigLogo.style.opacity = m ? ramp(m.z, .55, .9).toFixed(3) : '0';
+    // « Bref, une signature sobre. » remonte et sort de l'écran pendant le zoom
+    const info = document.querySelector('#presentation .project-info');
+    if (info) {
+      const zz = m ? m.z : 0, sh = parseFloat(info.dataset.shift) || 0;
+      if (zz > 0 || info.dataset.sortie) {
+        info.style.translate = `0 ${(sh - zz * H * .55).toFixed(2)}px`;
+        info.style.opacity = zz > 0 ? (1 - ramp(zz, 0, .45)).toFixed(3) : '';
+        info.dataset.sortie = zz > 0 ? '1' : '';
+      }
+    }
+  }
   if (cartel) {
-    const o = montee ? clamp((scrub - .55) / .35) : clamp((scrub - 1 - .45) / .4);
+    const o = montee ? 0 : clamp((scrub - 1 - .45) / .4);
     cartel.style.opacity = o.toFixed(3);
     cartel.style.visibility = o > 0 ? '' : 'hidden';
     // ordinateur, version « montée » : le texte se place à droite de la carte, aligné sur son haut
