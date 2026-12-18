@@ -72,20 +72,19 @@
       return t * t * (3 - 2 * t);
     };
     const reduced = reduce.matches;
-    const bg = reduced ? p : fade(.42, .52);
-    const text = reduced ? p : fade(.79, 1);
+    const bg = reduced ? p : fade(.69, .75);
     el.style.clipPath = 'none';
     el.style.visibility = bg > 0 ? '' : 'hidden';
     el.style.opacity = bg === 1 ? '' : String(bg);
     // le texte monte depuis le bas, comme le t-shirt, au rythme du défilement
     const info = el.querySelector('.project-info');
     if (info) {
-      const r = reduced ? 1 : Math.max(0, Math.min(1, (p - .44) / .56)), k = 1 - Math.pow(1 - r, 3);
+      const r = reduced ? 1 : Math.max(0, Math.min(1, (p - .72) / .28)), k = 1 - Math.pow(1 - r, 3);
       info.style.opacity = r >= 1 ? '' : String(Math.min(1, r * 2.5));
       info.style.transformOrigin = '0 100%';
       info.style.transform = k >= 1 ? '' : `translate3d(0, ${((1 - k) * 45).toFixed(2)}vh, 0)`;
     }
-    el.dispatchEvent(new CustomEvent('cr:entree', { detail: reduced ? 0 : Math.min(1, p / .5) }));
+    el.dispatchEvent(new CustomEvent('cr:entree', { detail: reduced ? 0 : Math.min(1, p / .70) }));
   }
 
   function setup() {
@@ -157,7 +156,7 @@
       }
       if (isWhiteZoom(el) && layers[j - 1] === shirt) {
         revealCharte(el, p);
-        if (p >= .52 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
+        if (p >= .75 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
         return;
       }
       if (el.dataset.entree === 'montee') {
@@ -236,6 +235,8 @@
       if (unit >= pos[j] - 1) {
         const list = (layers[j].dataset.duree || '').split(',').map(Number);
         const k = unit - pos[j];                                // -1 = entrée de la vue, 0… = étapes internes
+        // Réserver au moins 3,64 s aux maillots, puis 1,56 s à la charte.
+        if (k === -1 && isWhiteZoom(layers[j])) return Math.max(5200, list[0] || 0);
         const v = list[k + 1];
         return v > 0 ? v : 750;
       }
@@ -296,7 +297,8 @@
     cancelAnimationFrame(anim);
     if (reduce.matches) { scrollTo({ top, behavior: 'instant' }); return; }
     const from = scrollY, t0 = performance.now();
-    const ease = zoom ? x => x * x * (3 - 2 * x) : x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    // Le glissement et le zoom ont déjà chacun leur accélération dans cr-jersey.js.
+    const ease = zoom ? x => x : x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     const tick = now => {
       const x = Math.min(1, (now - t0) / dur);
       scrollTo({ top: from + (top - from) * ease(x), behavior: 'instant' });
