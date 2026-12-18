@@ -59,6 +59,25 @@
     fit.style.opacity = String(show * show * (3 - 2 * show));
   }
 
+  // Le dernier t-shirt s'agrandit jusqu'au point blanc. Le texte arrive
+  // seulement lorsque le blanc recouvre le cadre, sans rideau vertical.
+  const isWhiteZoom = el => el?.dataset.transition === 'logo-blanc';
+  function revealCharte(el, p) {
+    const fade = (start, end) => {
+      const t = Math.max(0, Math.min(1, (p - start) / (end - start)));
+      return t * t * (3 - 2 * t);
+    };
+    const reduced = reduce.matches;
+    const bg = reduced ? p : fade(.65, .79);
+    const text = reduced ? p : fade(.79, 1);
+    el.style.clipPath = 'none';
+    el.style.visibility = bg > 0 ? '' : 'hidden';
+    el.style.opacity = bg === 1 ? '' : String(bg);
+    const info = el.querySelector('.project-info');
+    if (info) info.style.opacity = text === 1 ? '' : String(text);
+    el.dispatchEvent(new CustomEvent('cr:entree', { detail: reduced ? 0 : Math.min(1, p / .76) }));
+  }
+
   function setup() {
     if (head.parentNode !== panel) panel.prepend(head);                // le carré de marque devient la première vue
     root.classList.add('cr-pin');
@@ -104,7 +123,7 @@
     let vue = layers[0];
     layers.forEach((el, j) => {
       // La navigation reste claire jusqu'à ce que le vert atteigne le bord gauche.
-      const seuil = el === shirt && j === 1 && !reduce.matches ? .8 : .5;
+      const seuil = reduce.matches ? .5 : isWhiteZoom(el) ? .71 : el === shirt && j === 1 ? .8 : .5;
       if (j && y - (pos[j] - 1) * step >= step * seuil) vue = el;
     });
     const past = y > (stops - 1) * step + step / 2;              // on est passé au pied de page
@@ -124,6 +143,11 @@
       const p = Math.min(1, Math.max(0, (y - (pos[j] - 1) * step) / step));
       if (j === 1 && el === shirt && fit) {
         revealShirt(p);
+        return;
+      }
+      if (isWhiteZoom(el) && layers[j - 1] === shirt) {
+        revealCharte(el, p);
+        if (p >= .79 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
         return;
       }
       if (el.dataset.entree === 'raccord') {
@@ -250,11 +274,11 @@
     };
     anim = requestAnimationFrame(tick);
   }
-  function glide(top, dur) {
+  function glide(top, dur, zoom = false) {
     cancelAnimationFrame(anim);
     if (reduce.matches) { scrollTo({ top, behavior: 'instant' }); return; }
     const from = scrollY, t0 = performance.now();
-    const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const ease = zoom ? x => x * x * (3 - 2 * x) : x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     const tick = now => {
       const x = Math.min(1, (now - t0) / dur);
       scrollTo({ top: from + (top - from) * ease(x), behavior: 'instant' });
@@ -267,7 +291,8 @@
     const next = Math.max(0, Math.min(stops - 1, dir > 0 ? Math.floor(y + 1e-3) + 1 : Math.ceil(y - 1e-3) - 1));
     const dur = duration(Math.round(y), next);
     until = performance.now() + dur + 50;
-    glide(start + next * step, dur);
+    const entering = layers[pos.indexOf(dir > 0 ? next : next + 1)];
+    glide(start + next * step, dur, isWhiteZoom(entering));
     return dur;
   }
   function inStage(dir) {
