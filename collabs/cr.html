@@ -322,6 +322,9 @@
     html[data-cr-vue="tshirt"] .side-nav, html[data-cr-vue="tshirt"] .back-link { mix-blend-mode: normal }
     html[data-cr-vue="tshirt"] .side-nav a, html[data-cr-vue="tshirt"] .theme-toggle { color: rgba(0, 0, 0, .55) !important }
     html[data-cr-vue="tshirt"] .side-nav a.active, html[data-cr-vue="tshirt"] .back-link { color: #000 !important }
+    /* Sur le gros plan noir, les lettres blanches passent sous le menu pendant le zoom. */
+    html[data-cr-vue="tshirt"][data-cr-menu="blanc"] .side-nav,
+    html[data-cr-vue="tshirt"][data-cr-menu="blanc"] .back-link { mix-blend-mode: difference }
     html[data-cr-vue="tshirt"][data-cr-menu="blanc"] .side-nav a, html[data-cr-vue="tshirt"][data-cr-menu="blanc"] .theme-toggle { color: rgba(255, 255, 255, .55) !important }
     html[data-cr-vue="tshirt"][data-cr-menu="blanc"] .side-nav a.active, html[data-cr-vue="tshirt"][data-cr-menu="blanc"] .back-link { color: #fff !important }
     html[data-cr-vue="tshirt"] .side-nav a, html[data-cr-vue="tshirt"] .theme-toggle, html[data-cr-vue="tshirt"] .back-link { transition: color .3s ease }
