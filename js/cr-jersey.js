@@ -13,7 +13,7 @@ function fixedViewer() {
   viewer.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;--progress-bar-height:0px';
   viewer.setAttribute('inert', '');
   viewer.setAttribute('aria-hidden', 'true');
-  viewer.setAttribute('min-field-of-view', '0.05deg');
+  viewer.setAttribute('min-field-of-view', '0.005deg');
   viewer.style.transformOrigin = '50% 0';
   viewer.setAttribute('max-field-of-view', '60deg');
   viewer.setAttribute('min-camera-orbit', 'auto auto 0.5m');   // la caméra peut reculer (présentation des maillots)
@@ -182,6 +182,17 @@ function mountShirt() {
         const px = s0x + (sx - sx0) + col * extraGap, py = s0y + (sy - sy0);
         x = -px; y = YC - py;
       }
+      // Départs décalés, puis arrêt du noir au centre avant le zoom.
+      const black = name === 'noirblanc';
+      const slide = black ? sm((whiteZoom - .22) / .24)
+                          : sm((whiteZoom - k * .11) / .32);
+      if (black) {
+        x *= 1 - slide;
+        if (!desk.matches) y += (YC - y) * slide;
+      } else {
+        const outside = vw / (2 * ppmNow) + .36;
+        x += (outside - x) * slide;
+      }
       // Seulement quand une autre manche se trouve derrière, sur la même rangée.
       const shadow = shadows[k];
       if (shadow) {
@@ -195,12 +206,12 @@ function mountShirt() {
         }
       }
       let cover = 1;
-      const z = name === 'noirblanc' ? whiteZoom : 0;
+      const z = black ? sm((whiteZoom - .46) / .54) : 0;
       if (z > 0) {
-        // zoom sur le point blanc du maillot noir, depuis sa place dans le bloc
+        // zoom sur le point blanc du maillot noir, après recentrage
         const dotX = 0.1223, dotY = 1.4757, w = stage.clientWidth, h = stage.clientHeight;
         const tan = Math.tan(fovG * rad / 2);
-        const ppm = vh * Math.min(1, w / vh / idealAspect) / (2 * 1.6 * tan);
+        const ppm = vh * Math.min(1, w / vh / idealAspect) / (2 * RG * tan);
         const scale = Math.pow(Math.max(w, h) / (0.007 * ppm), z);
         cover = Math.pow(Math.max(1, h / vh), z);
         ang = 2 * Math.atan(tan * cover / scale) / rad;
@@ -211,12 +222,12 @@ function mountShirt() {
       v.fieldOfView = ang.toFixed(5) + 'deg';
       // rotation : la caméra tourne autour de la cible, déplacée pour que chaque maillot garde sa place
       // et sa taille à l'écran (il pivote sur lui-même)
-      const th = (z > 0 ? yaw * (1 - z) : yaw) * rad, off = -x;
+      const th = (black ? yaw * (1 - slide) : yaw) * rad, off = -x;
       v.cameraOrbit = `${(th / rad).toFixed(3)}deg 90deg ${RG.toFixed(3)}m`;
       v.cameraTarget = `${(-off * Math.cos(th)).toFixed(6)}m ${y.toFixed(6)}m ${(tzz + off * Math.sin(th)).toFixed(5)}m`;
       v.jumpCameraToGoal();
       v.style.height = viewer.style.height; v.style.bottom = viewer.style.bottom;
-      v.style.opacity = name === 'noirblanc' || !whiteZoom ? '1' : String(Math.max(0, 1 - whiteZoom * 3));
+      v.style.opacity = black || slide < 1 ? '1' : '0';
     });
   }
   refreshFrame = frame;
