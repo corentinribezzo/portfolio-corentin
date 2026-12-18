@@ -16,7 +16,7 @@ function fixedViewer() {
   viewer.setAttribute('min-field-of-view', '0.05deg');
   viewer.style.transformOrigin = '50% 0';
   viewer.setAttribute('max-field-of-view', '60deg');
-  viewer.setAttribute('min-camera-orbit', 'auto auto 0.5m');   // la caméra peut reculer (présentation des 4 maillots)
+  viewer.setAttribute('min-camera-orbit', 'auto auto 0.5m');   // la caméra peut reculer (présentation des maillots)
   viewer.setAttribute('max-camera-orbit', 'auto auto 10m');
   viewer.setAttribute('loading', 'eager');
   viewer.setAttribute('interaction-prompt', 'none');
@@ -31,14 +31,11 @@ function mountShirt() {
   const options = { signal: events.signal };
   viewer.cameraOrbit = '0deg 90deg 1.6m';
 
-  // Deux vues 3D superposées pour le carrousel des versions : le t-shirt courant part à gauche
-  // pendant que le suivant arrive par la droite, au rythme du défilement.
-  const twin = fixedViewer();
-  twin.cameraOrbit = viewer.cameraOrbit;
-  // présentation des 4 maillots : une vue 3D par version
-  const extra = [fixedViewer(), fixedViewer()];
-  extra.forEach(v => { v.cameraOrbit = viewer.cameraOrbit; });
-  const views = [viewer, twin, ...extra];
+  // Une vue par coloris présent dans la page.
+  const names = [...section.querySelectorAll('input[name="cr-coloris"]')].map(r => r.value);
+  const views = names.map((_, i) => i ? fixedViewer() : viewer);
+  const others = views.slice(1);
+  others.forEach(v => { v.cameraOrbit = viewer.cameraOrbit; });
   // Ombres de contact entre les couches 3D. Le contour suit la manche droite
   // du modèle à 10° (coordonnées en mm par rapport au centre du maillot).
   const shadows = views.slice(0, -1).map(() => {
@@ -49,9 +46,6 @@ function mountShirt() {
     return shadow;
   });
   const loaded = new Set();
-  const pair = [viewer, twin];
-  const names = [...section.querySelectorAll('input[name="cr-coloris"]')].map(r => r.value);
-  let twinReady = false;
   const role = new Map();                                    // vue → version affichée la dernière fois
 
   // Le t-shirt occupe toute la vue : on garde le même cadrage qu'avant (ordinateur : même hauteur ;
@@ -100,7 +94,7 @@ function mountShirt() {
     const ta = Math.tan(a.fov * rad / 2), tb = Math.tan(b.fov * rad / 2);
     const fov = 2 * Math.atan(Math.exp(lerp(Math.log(ta), Math.log(tb)))) / rad;
     const tx = lerp(a.tx, b.tx), ty = lerp(a.ty, b.ty), tz = lerp(a.tz, b.tz);
-    twin.style.height = viewer.style.height; twin.style.bottom = viewer.style.bottom;
+    others.forEach(v => { v.style.height = viewer.style.height; v.style.bottom = viewer.style.bottom; });
     const place = (v, name, dx, visible, turn = 0) => {
       const swapped = role.get(v) !== name;
       if (swapped) { role.set(v, name); v.variantName = name; }
@@ -136,16 +130,15 @@ function mountShirt() {
       shadows.forEach(s => { s.style.opacity = '0'; });
       return;
     }
-    // Présentation des maillots (étape suivante) : on dézoome du logo, et les trois autres versions arrivent par la
-    // droite l'une après l'autre, comme entraînées ; à la fin, les 4 forment un bloc centré, légèrement tournés vers la gauche.
+    // Le dézoom révèle les autres coloris autour du premier logo.
     const sP = Math.max(0, Math.min(1, T - 1));
     const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
     const ez = sm(sP / .7);
-    const cols = desk.matches ? 4 : 2, rows = desk.matches ? 1 : 2;
+    const cols = desk.matches ? views.length : Math.min(2, views.length);
+    const rows = Math.ceil(views.length / cols);
     const S = .5, SHG = .7, YC = 1.303;                        // pas de référence du cadrage (m)
     const vw = Math.max(1, viewer.clientWidth), vh = Math.max(1, viewer.clientHeight);
-    // Une colonne par quart d'écran : les manches extérieures débordent,
-    // les quatre logos restent dans le cadre. En portrait, garder les deux rangées visibles.
+    // Une colonne par coloris sur ordinateur, deux par rangée sur mobile.
     const scaleG = 1.08;
     const frameStep = S * .78 / scaleG;
     const Sd = frameStep * .92, SHd = SHG; // resserrer les colonnes sans changer la taille
@@ -154,7 +147,7 @@ function mountShirt() {
     // Sur écran très large, recadrer le bas du torse pour préserver les cols.
     const CUT = desk.matches ? Math.max(1.05, 1.65 - .90 * vh / ppmG) : 1.28;
     const baseSy = -(vh / 2) / ppmG + (YC - CUT);
-    // caméra reculée pendant le dézoom (perspective presque nulle : les 4 maillots se voient de la même façon)
+    // caméra reculée pendant le dézoom (perspective presque nulle : les maillots se voient de la même façon)
     const RG = 1.6 + 6.4 * ez;
     const gFov = 2 * Math.atan((vh / 2) / ppmG / RG * Math.min(1, (vw / vh) / idealAspect)) / rad;
     // taille apparente interpolée en échelle logarithmique (pixels par mètre)
@@ -179,7 +172,8 @@ function mountShirt() {
       const name = names[k];
       if (role.get(v) !== name) { role.set(v, name); v.variantName = name; }
       const col = k % cols, row = Math.floor(k / cols);
-      const sx = (col - (cols - 1) / 2) * Sd, sy = rowSy(row);
+      const rowSize = Math.min(cols, views.length - row * cols);
+      const sx = (col - (rowSize - 1) / 2) * Sd, sy = rowSy(row);
       let x, y, tzz = 0, ang = fovG;
       if (k === 0) {
         x = -s0x; y = YC - s0y; tzz = b.tz * (1 - ez);
@@ -191,7 +185,7 @@ function mountShirt() {
       // Seulement quand une autre manche se trouve derrière, sur la même rangée.
       const shadow = shadows[k];
       if (shadow) {
-        const contact = col < cols - 1 ? sm((.065 - extraGap) / .065) * sm((ez - .8) / .2) : 0;
+        const contact = col < rowSize - 1 ? sm((.065 - extraGap) / .065) * sm((ez - .8) / .2) : 0;
         const alpha = .07 * contact * (1 - sm(whiteZoom * 5));
         shadow.style.opacity = alpha.toFixed(3);
         if (alpha > 0) {
@@ -230,8 +224,7 @@ function mountShirt() {
   function restoreImages() {
     events.abort();
     viewer.remove();
-    twin.remove();
-    extra.forEach(v => v.remove());
+    others.forEach(v => v.remove());
     shadows.forEach(s => s.remove());
     fallback.style.removeProperty('display');
     refreshFrame = zoomBackup;
@@ -259,17 +252,14 @@ function mountShirt() {
     label.style.zIndex = '2';
     fallback.style.display = 'none';
     viewer.style.opacity = '1';
-    // seconde vue pour le carrousel (même modèle, déjà en cache)
-    twin.addEventListener('load', () => { twinReady = true; frame(); twin.jumpCameraToGoal(); }, { ...options, once: true });
-    twin.addEventListener('error', () => twin.remove(), options);
-    // ordre d'empilement : le premier maillot devant, puis les suivants derrière (ils se chevauchent sans cacher les logos)
-    viewer.before(twin);
-    twin.src = modelUrl;
     loaded.add(viewer);
-    views.slice(1).forEach(v => v.addEventListener('load', () => { loaded.add(v); frame(); }, { ...options, once: true }));
-    twin.before(extra[1], extra[0]);
+    others.forEach((v, i) => {
+      v.addEventListener('load', () => { loaded.add(v); frame(); }, { ...options, once: true });
+      v.addEventListener('error', restoreImages, options);
+      views[i].before(v);
+      v.src = modelUrl;
+    });
     shadows.forEach((s, i) => views[i].before(s));
-    extra.forEach(v => { v.addEventListener('error', () => v.remove(), options); v.src = modelUrl; });
   }, { ...options, once: true });
 
   stage.insertBefore(viewer, label);
@@ -329,9 +319,9 @@ document.getElementById('presentation')?.addEventListener('cr:entree', e => {
   refreshFrame();
 });
 
-// Défilement (étapes gérées par cr-aimant.js via data-holds="4" sur #tshirt) :
+// Défilement (étapes gérées par cr-aimant.js via data-holds="2" sur #tshirt) :
 // de 0 à 1, zoom contrôlé sur le logo — la caméra suit le défilement et les infos s'effacent progressivement ;
-// à 2, 3, 4 : versions suivantes, en gros plan. La 4e se prolonge par le zoom sur le point blanc.
+// à 2, les coloris sont groupés avant le zoom sur le point blanc.
 const part = document.getElementById('tshirt');
 const side = section?.querySelector('.cr-side');
 if (part && section) part.addEventListener('cr:defile', e => {
