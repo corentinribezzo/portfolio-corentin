@@ -469,7 +469,7 @@
     const size = base.lw + (base.tw - base.lw) * (q * q * (3 - 2 * q));
     imgs.forEach((img, k) => {
       img.style.width = size + 'px';
-      img.style.opacity = T <= 1 ? (k ? 0 : 1) : k === i ? 1 : k === i + 1 ? m : 0;   // la suivante se pose par-dessus : pas de creux pendant le fondu
+      img.style.opacity = T <= 1 ? (k ? 0 : 1) : k === i ? (m >= 0.999 ? 0 : 1) : k === i + 1 ? m : 0;   // la suivante se pose par-dessus (pas de creux), puis la précédente est masquée
     });
     tile.style.visibility = 'hidden';
   });
