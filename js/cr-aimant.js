@@ -160,6 +160,15 @@
         if (p >= .52 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
         return;
       }
+      if (el.dataset.entree === 'montee') {
+        // la carte monte depuis le bas, pendant que « Bref, une signature sobre. » remonte à la place du texte effacé
+        el.style.clipPath = 'none';
+        el.style.visibility = p > 0 ? '' : 'hidden';
+        layers[j - 1].dispatchEvent(new CustomEvent('cr:remonte', { detail: p }));   // la phrase d'abord : la carte se cale dessous
+        el.dispatchEvent(new CustomEvent('cr:entree', { detail: p }));
+        if (p >= .6 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
+        return;
+      }
       if (el.dataset.entree === 'raccord') {
         // Le recto prend le relais du grand logo sans déplacement latéral.
         el.style.clipPath = 'none';
@@ -495,7 +504,7 @@
   const letters = [];
   lines.forEach((line, n) => { if (n) vis.append(document.createElement('br')); line.txt.split(' ').forEach((word, k) => {
     if (k) vis.append(' ');
-    const w = document.createElement('span'); w.style.whiteSpace = 'nowrap'; w.style.display = 'inline-block';
+    const w = document.createElement('span'); w.style.whiteSpace = 'nowrap'; w.style.display = 'inline-block'; if (line.keep) w.dataset.garde = '';
     for (const ch of word) { const l = document.createElement('span'); l.textContent = ch; w.append(l); if (!line.keep) letters.push(l); }
     vis.append(w);
   }); });
@@ -511,6 +520,25 @@
       l.style.opacity = p <= 0 ? '' : (1 - p).toFixed(3);
     });
   };
+  // entrée de la carte : « Bref, une signature sobre. » et le bouton remontent à la place de la première ligne
+  const info = part.querySelector('.project-info');
+  let lift = null, lastR = -1;
+  part.addEventListener('cr:remonte', e => {
+    const r = Math.max(0, Math.min(1, e.detail));
+    if (!info || r === lastR) return; lastR = r;
+    if (lift === null || r === 0) {
+      const prev = info.style.translate; info.style.translate = '';
+      const first = vis.querySelector('span'), keep = vis.querySelector('[data-garde]');
+      lift = first && keep ? keep.getBoundingClientRect().top - first.getBoundingClientRect().top : 0;
+      info.style.translate = prev;
+    }
+    const k = r * r * (3 - 2 * r), shift = -lift * k;
+    info.style.translate = k > 0 ? `0 ${shift.toFixed(2)}px` : '';
+    info.dataset.lift = lift.toFixed(2); info.dataset.shift = shift.toFixed(2);
+    const btn = info.querySelector('.cr-dl');                    // le bouton s'efface pendant la remontée
+    if (btn) { btn.style.opacity = k > 0 ? (1 - k).toFixed(3) : ''; btn.style.visibility = k >= 1 ? 'hidden' : ''; }
+  });
+  addEventListener('resize', () => { lift = null; lastR = -1; });
   part.addEventListener('cr:defile', e => {
     const t = Math.max(0, Math.min(1, e.detail));
     if (t === last) return; last = t; paint(t);

@@ -14,7 +14,8 @@ const clamp = x => Math.max(0, Math.min(1, x));
 const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 const ramp = (p, a, b) => smooth((p - a) / (b - a));
 const lerp = (a, b, t) => a + (b - a) * t;
-let entry = part?.dataset.entree === 'raccord' ? 0 : 1, scrub = 0, viewer = null, ready = false;
+const montee = part?.dataset.entree === 'montee';
+let entry = part?.dataset.entree === 'raccord' || montee ? 0 : 1, scrub = 0, viewer = null, ready = false;
 let overlay, poster, original, front, back, fallbackTitle;
 
 function setupPoster() {
@@ -89,16 +90,42 @@ function apply() {
   const matchY = ly - MARK.y * matchH + matchH / 2 - H / 2;
   // Le dézoom commence au même instant que le raccord, sans étape de fond blanc.
   const reveal = clamp(entry), z = smooth(scrub);
-  const width = entry < 1 ? lerp(matchW, bigW, reveal) : lerp(bigW, finW, z);
-  const tx = entry < 1 ? lerp(matchX, 0, reveal) : dx * z;
-  const ty = entry < 1 ? lerp(matchY, 0, reveal) : dy * z;
-  const turn = 180 * ramp(scrub, 1.25, 1.75);
+  let width = entry < 1 ? lerp(matchW, bigW, reveal) : lerp(bigW, finW, z);
+  let tx = entry < 1 ? lerp(matchX, 0, reveal) : dx * z;
+  let ty = entry < 1 ? lerp(matchY, 0, reveal) : dy * z;
+  let turn = 180 * ramp(scrub, 1.25, 1.75);
+  let cartelAt = null;
+  if (montee) {
+    // la carte (version noire) se pose sous « Bref, une signature sobre. » une fois la phrase remontée,
+    // avec le même écart qu'entre la phrase et le bouton (qui, lui, s'efface) ; elle monte en même temps que la phrase,
+    // toujours en dessous d'elle, puis se retourne au défilement suivant
+    const desk = innerWidth > 820;
+    const info = document.querySelector('#presentation .project-info');
+    const btn = info?.querySelector('.cr-dl');
+    const keep = [...document.querySelectorAll('#presentation [data-garde]')];
+    const shift = parseFloat(info?.dataset.shift) || 0, lift = parseFloat(info?.dataset.lift) || 0;
+    const ir = info?.getBoundingClientRect();
+    const curBottom = keep.length ? Math.max(...keep.map(k => k.getBoundingClientRect().bottom)) - pr.top : H * .45;
+    const restBottom = curBottom - shift, finalBottom = restBottom - lift;
+    const gap = btn ? Math.max(8, btn.getBoundingClientRect().top - pr.top - shift - restBottom) : H * .04;
+    const left = ir ? ir.left - pr.left : W * .1;
+    const finalTop = finalBottom + gap;
+    const areaH = Math.max(60, H * (desk ? .9 : .7) - finalTop);
+    width = Math.min(areaH * IDEAL, desk ? W * .42 : W - 2 * Math.max(16, left));
+    const k = smooth(entry);                                    // même rythme que la phrase
+    const top = curBottom + gap + (1 - k) * (H - finalTop + 20);
+    tx = (desk ? left + width / 2 : W / 2) - W / 2;
+    ty = top + width / IDEAL / 2 - H / 2;
+    turn = 180 * ramp(scrub, .2, .8);
+    if (desk) cartelAt = { x: left + width + W * .03, y: finalTop };
+  }
 
   // Un seul mouvement : le papier et son filigrane apparaissent à mesure
   // que le logo recule. Seule la surface de la carte s'éclaircit, jamais le fond.
   const paper = ramp(entry, 0, .7);
   overlay.style.backgroundColor = '#000';
   overlay.style.visibility = entry > 0 ? 'visible' : 'hidden';
+  overlay.style.display = montee ? 'none' : '';
   overlay.style.zIndex = entry >= 1 ? '0' : '2';
   overlay.style.opacity = entry >= 1 && ready ? '0' : String(1 - (ready ? ramp(entry, .86, 1) : 0));
   overlay.style.transition = entry >= 1 ? 'opacity .25s ease' : 'none';
@@ -124,9 +151,15 @@ function apply() {
     viewer.style.opacity = ready && entry > 0 ? '1' : '0';
   }
   if (cartel) {
-    const o = clamp((scrub - 1 - .45) / .4);
+    const o = montee ? clamp((scrub - .55) / .35) : clamp((scrub - 1 - .45) / .4);
     cartel.style.opacity = o.toFixed(3);
     cartel.style.visibility = o > 0 ? '' : 'hidden';
+    // ordinateur, version « montée » : le texte se place à droite de la carte, aligné sur son haut
+    cartel.style.translate = '';
+    if (cartelAt) {
+      const c = cartel.getBoundingClientRect();
+      cartel.style.translate = `${(cartelAt.x - (c.left - pr.left)).toFixed(1)}px ${(cartelAt.y - (c.top - pr.top)).toFixed(1)}px`;
+    }
   }
 }
 
@@ -151,7 +184,7 @@ async function mountCards() {
   // Le recto texturé est sur la face +Z du GLB ; le verso vient ensuite.
   viewer.cameraOrbit = `0deg 90deg ${R}m`;
   viewer.addEventListener('load', () => {
-    viewer.variantName = 'blanche';
+    viewer.variantName = montee ? 'noire' : 'blanche';
     ready = true;
     apply();
     viewer.jumpCameraToGoal();
