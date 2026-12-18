@@ -117,7 +117,7 @@ function mountShirt() {
       // rotation (degrés, négatif = t-shirt tourné vers la droite) ; la caméra pivote autour du logo, qui reste au centre
       v.cameraOrbit = `${turn.toFixed(2)}deg 90deg 1.6m`;
       v.cameraTarget = `${x.toFixed(6)}m ${y.toFixed(6)}m ${tz.toFixed(4)}m`;
-      if (swapped || z > 0) v.jumpCameraToGoal();
+      v.jumpCameraToGoal();                                   // suit exactement le défilement (pas de retard ni de saut)
       v.style.opacity = visible ? '1' : '0';
     };
     if (T <= 1 || loaded.size < views.length) {
@@ -132,13 +132,16 @@ function mountShirt() {
     const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
     const ez = sm(sP / .7);
     const cols = desk.matches ? 4 : 2, rows = desk.matches ? 1 : 2;
-    const S = .36, SHG = .5, YC = 1.303;                       // pas entre maillots (m) : tournés, ils se chevauchent un peu
+    const S = .5, SHG = .7, YC = 1.303;                        // pas (m) : de face, chaque manche passe derrière le maillot précédent
     const vw = Math.max(1, viewer.clientWidth), vh = Math.max(1, viewer.clientHeight);
     // grands maillots : la partie visible (épaules → ventre, ≈ 0,37 m) occupe environ 40 % de la hauteur ;
     // les manches des maillots des bords peuvent être coupées par les côtés
-    const ppmG = Math.min(.42 * vh / .37, vw / ((cols - 1) * S + .45));
+    // ordinateur : grands maillots, montés haut (ils occupent ~56 % de la hauteur), coupés vers le bas du ventre ;
+    // ceux des bords dépassent un peu des côtés
+    const ppmG = desk.matches ? Math.min(.56 * vh / .61, vw / ((cols - 1) * S + .45))
+                              : Math.min(.42 * vh / .37, vw / ((cols - 1) * S + .55));
     // les maillots sont coupés par le bas de la vue au niveau du ventre (y ≈ 1,28 m sur le modèle)
-    const CUT = 1.28, baseSy = -(vh / 2) / ppmG + (YC - CUT);
+    const CUT = desk.matches ? 1.05 : 1.28, baseSy = -(vh / 2) / ppmG + (YC - CUT);
     // caméra reculée pendant le dézoom (perspective presque nulle : les 4 maillots se voient de la même façon)
     const RG = 1.6 + 6.4 * ez;
     const gFov = 2 * Math.atan((vh / 2) / ppmG / RG * Math.min(1, (vw / vh) / idealAspect)) / rad;
@@ -147,12 +150,15 @@ function mountShirt() {
     const ppmNow = Math.exp(Math.log(ppmB) + (Math.log(ppmG) - Math.log(ppmB)) * ez);
     const fovG = 2 * Math.atan((vh / 2) / ppmNow / RG * Math.min(1, (vw / vh) / idealAspect)) / rad;
     const halfVis = (vw / 2) / ppmG;
-    const yaw = 28 * ez;                                        // tournés vers la gauche, comme des maillots exposés
+    const yaw = 0;                                              // de face
     // dézoom centré sur le logo du premier maillot : le logo reste au centre de l'écran pendant le recul,
     // puis glisse vers sa place dans le bloc (déplacement en pixels lié au recul, surtout en fin de mouvement)
     const LX = 0.102, LY = 1.485;
-    const rowSy = row => baseSy + (rows - 1 - row) * SHG;
-    const sx0 = (0 - (cols - 1) / 2) * S, sy0 = rowSy(0);
+    // pendant le dézoom, les maillots sont d'abord bien séparés (de face, ils ne se touchent pas), puis se rapprochent
+    // en tournant : le chevauchement n'apparaît qu'une fois qu'ils sont de biais
+    const Sd = S, SHd = SHG;
+    const rowSy = row => baseSy + (rows - 1 - row) * SHd;
+    const sx0 = (0 - (cols - 1) / 2) * Sd, sy0 = rowSy(0);
     const g = ez * ez;
     const Px = (LX + sx0) * ppmG * g, Pu = (LY - YC + sy0) * ppmG * g;   // position du logo (px, vers le haut)
     const s0x = Px / ppmNow - LX, s0y = Pu / ppmNow - (LY - YC);         // centre du 1er maillot (m, à l'échelle courante)
@@ -160,7 +166,7 @@ function mountShirt() {
       const name = names[k];
       if (role.get(v) !== name) { role.set(v, name); v.variantName = name; }
       const col = k % cols, row = Math.floor(k / cols);
-      const sx = (col - (cols - 1) / 2) * S, sy = rowSy(row);
+      const sx = (col - (cols - 1) / 2) * Sd, sy = rowSy(row);
       let x, y, tzz = 0, ang = fovG;
       if (k === 0) {
         x = -s0x; y = YC - s0y; tzz = b.tz * (1 - ez);
