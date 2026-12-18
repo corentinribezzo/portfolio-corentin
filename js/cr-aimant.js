@@ -17,6 +17,48 @@
   const inZone = ([a, b], y, dir) => dir > 0 ? (y >= a * step - 2 && y < b * step - 2) : (y > a * step + 2 && y <= b * step + 2);
   const inFree = (y, dir) => free.some(f => inZone(f, y, dir));
 
+  // Le carré de la 4e déclinaison devient le fond du t-shirt. Le zoom
+  // s'applique au SVG entier pour que les lettres sortent du cadre avec lui.
+  const shirt = panel.querySelector('#tshirt');
+  const fit = shirt?.querySelector('.cr-fit');
+  let lastZoom = -1;
+  function revealShirt(p) {
+    if (p === lastZoom && (p === 0 || p === 1)) return;
+    lastZoom = p;
+    const logo = head.querySelector('.cr-grow img:last-child');
+    shirt.style.visibility = p > 0 ? '' : 'hidden';
+    // Sans découpe au repos, le modèle peut précharger dès la première vue.
+    shirt.style.clipPath = 'none';
+    shirt.style.opacity = p === 0 ? '0' : '';
+    if (logo) logo.style.transform = 'translate(-50%, -50%)';
+    if (!logo || !p || p === 1 || reduce.matches) {
+      fit.style.opacity = '';
+      if (reduce.matches && p > 0 && p < 1) shirt.style.opacity = String(p);
+      return;
+    }
+
+    // viewBox 253 149 234 130. Le point occupe x = 438.791…487,
+    // y = 226.248…274.458. Toutes les mesures sont en pixels de la vue.
+    const W = shirt.clientWidth, H = shirt.clientHeight;
+    const unit = parseFloat(logo.style.width) / 234;
+    if (!(unit > 0)) return;
+    const dx = (462.8955 - 370) * unit, dy = (250.353 - 214) * unit;
+    const side = 48.209 * unit;
+    const z = Math.min(1, p / .8);
+    const scale = Math.pow((Math.max(W, H) + 4) / side, z);
+    const cx = W / 2 + dx * (1 - z), cy = H / 2 + dy * (1 - z);
+    const half = side * scale / 2;
+    if (z < 1) {
+      const shift = 1 - z - scale;
+      logo.style.transform = `translate(-50%, -50%) translate(${dx * shift}px, ${dy * shift}px) scale(${scale})`;
+      // Le masque suit les quatre bords du carré, à l'aller comme au retour.
+      const inset = [cy - half, W - cx - half, H - cy - half, cx - half];
+      shirt.style.clipPath = 'inset(' + inset.map(v => Math.max(0, v) + 'px').join(' ') + ')';
+    }
+    const show = Math.max(0, (p - .62) / .38);
+    fit.style.opacity = String(show * show * (3 - 2 * show));
+  }
+
   function setup() {
     if (head.parentNode !== panel) panel.prepend(head);                // le carré de marque devient la première vue
     root.classList.add('cr-pin');
@@ -49,6 +91,7 @@
     });
     spacer.style.height = stops * step + 'px';
     start = panel.getBoundingClientRect().top + scrollY - top;
+    defile.delete(head); // Recaler le logo et son point après un changement de format.
     paint();
   }
 
@@ -59,7 +102,11 @@
     const y = scrollY - start;
     // vue affichée (pour adapter le menu à son fond) : la dernière dévoilée à plus de moitié
     let vue = layers[0];
-    layers.forEach((el, j) => { if (j && y - (pos[j] - 1) * step >= step / 2) vue = el; });
+    layers.forEach((el, j) => {
+      // La navigation reste claire jusqu'à ce que le vert atteigne le bord gauche.
+      const seuil = el === shirt && j === 1 && !reduce.matches ? .8 : .5;
+      if (j && y - (pos[j] - 1) * step >= step * seuil) vue = el;
+    });
     const past = y > (stops - 1) * step + step / 2;              // on est passé au pied de page
     root.dataset.crVue = past ? '' : (vue.id || 'marque');
     layers.forEach((el, j) => {
@@ -75,6 +122,10 @@
       }
       if (!j) return;
       const p = Math.min(1, Math.max(0, (y - (pos[j] - 1) * step) / step));
+      if (j === 1 && el === shirt && fit) {
+        revealShirt(p);
+        return;
+      }
       if (el.dataset.entree === 'raccord') {
         // Le recto prend le relais du grand logo sans déplacement latéral.
         el.style.clipPath = 'none';
@@ -169,7 +220,7 @@
       { to: 4 / 3, ms: 460, hold: 340 },
       { to: 5 / 3, ms: 460, hold: 340 },
       { to: 2, ms: 460, hold: 0 },
-      // Pas de palier : la dernière déclinaison se transforme en recto de la carte.
+      // Pas de palier : le point vert ouvre directement la vue suivante.
       { to: introTarget(), ms: duration(introEnd(), introTarget()), hold: 0 }
     ];
     let prev = from, total = 0;
@@ -246,7 +297,7 @@
     const y = scrollY - start;
     const now = performance.now(), d = Math.abs(e.deltaY);
     // On bloque uniquement pendant l'ouverture automatique. Dès que la
-    // carte est en place, tout geste est accepté, même un départ très léger.
+    // première vue est en place, tout geste est accepté, même un départ très léger.
     // Ne pas exiger une pause ET un delta minimal sur le même événement :
     // un trackpad commence souvent à moins de 3 px, puis accélère.
     if (introRunning) {
@@ -349,7 +400,7 @@
    1) le carré s'étend progressivement jusqu'à couvrir toute la partie visible ;
    2) puis, dans la foulée, le logo passe en fondu continu d'une déclinaison à l'autre
       (blanc, gris, vert, blanc au point vert), sans palier, et grandit en même temps.
-   Sur ordinateur, un seul geste lance les deux étapes puis l'entrée de la carte. */
+   Sur ordinateur, un seul geste lance les deux étapes puis le zoom sur le point vert. */
 (() => {
   const head = document.querySelector('.cr-head');
   const tile = head?.querySelector('.project-tile--cr');
