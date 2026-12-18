@@ -129,6 +129,10 @@ function mountShirt() {
       v.jumpCameraToGoal();                                   // suit exactement le défilement (pas de retard ni de saut)
       v.style.opacity = visible ? '1' : '0';
     };
+    // La lumière suit le recul et s'efface avant de plonger dans le point blanc.
+    const dim = Math.max(0, Math.min(1, (T - 1) / .70));
+    const studio = loaded.size === views.length ? dim * dim * (3 - 2 * dim) * (1 - Math.min(1, whiteZoom * 2)) : 0;
+    section.style.setProperty('--cr-studio', studio.toFixed(3));
     if (T <= 1 || loaded.size < views.length) {
       // montée : le t-shirt tourne légèrement vers la droite (riseTurn) ; zoom : il revient vers la gauche, logo de face
       place(viewer, names[0], 0, true, riseTurn * (1 - e));
@@ -148,12 +152,15 @@ function mountShirt() {
     // les quatre logos restent dans le cadre. En portrait, garder les deux rangées visibles.
     const scaleG = 1.08;
     const frameStep = S * .78 / scaleG;
-    const Sd = frameStep * .92, SHd = SHG; // resserrer les colonnes sans changer la taille
+    const Sd = frameStep * .85, SHd = SHG; // resserrer les colonnes sans changer la taille
     const ppmG = desk.matches ? vw / (cols * frameStep)
                               : Math.min(scaleG * vw / (S * .78 + .50), .97 * vh / (SHd + .37));
     // Sur écran très large, recadrer le bas du torse pour préserver les cols.
     const CUT = desk.matches ? Math.max(1.05, 1.65 - .90 * vh / ppmG) : 1.28;
     const baseSy = -(vh / 2) / ppmG + (YC - CUT);
+    // Aligner la zone éclairée sur les épaules, même si les cols remontent en écran large.
+    const collar = vh - (1.65 - CUT + (rows - 1) * SHd) * ppmG;
+    section.style.setProperty('--cr-collar', Math.max(0, collar).toFixed(1) + 'px');
     // caméra reculée pendant le dézoom (perspective presque nulle : les 4 maillots se voient de la même façon)
     const RG = 1.6 + 6.4 * ez;
     const gFov = 2 * Math.atan((vh / 2) / ppmG / RG * Math.min(1, (vw / vh) / idealAspect)) / rad;
@@ -350,7 +357,7 @@ if (part && section) part.addEventListener('cr:defile', e => {
   if (radios[v] && !radios[v].checked) radios[v].checked = true;
   refreshFrame();
   // menu de gauche : en gros plan il passe sur le t-shirt → blanc sur le t-shirt noir, noir sinon
-  document.documentElement.dataset.crMenu = 'noir';
+  document.documentElement.dataset.crMenu = t > 1.38 ? 'blanc' : 'noir';
 });
 
 // Entrée du t-shirt : il monte depuis le bas de l'écran avec une légère rotation, puis se pose à sa place
