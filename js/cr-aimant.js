@@ -249,13 +249,10 @@
     introNeedsGesture = true;
     until = Infinity;
     const from = Math.max(0, Math.min(2, (scrollY - start) / step));
+    // Un seul mouvement continu, sans palier : le carré s'étend, puis le logo grandit en changeant
+    // de couleur en fondu, jusqu'à la dernière déclinaison, où l'ouverture s'arrête.
     const keyframes = [
-      { to: 1, ms: 700, hold: 200 },
-      { to: 4 / 3, ms: 460, hold: 340 },
-      { to: 5 / 3, ms: 460, hold: 340 },
-      { to: 2, ms: 460, hold: 0 },
-      // Pas de palier : le point vert ouvre directement la vue suivante.
-      { to: introTarget(), ms: duration(introEnd(), introTarget()), hold: 0 }
+      { to: introEnd(), ms: 2600, hold: 0 }
     ];
     let prev = from, total = 0;
     const segments = [];
@@ -272,7 +269,7 @@
       const elapsed = now - t0;
       const seg = segments.find(s => elapsed < s.at + s.ms + s.hold);
       if (!seg) {
-        scrollTo({ top: start + introTarget() * step, behavior: 'instant' });
+        scrollTo({ top: start + introEnd() * step, behavior: 'instant' });
         introRunning = false;
         until = now + 150;
         return;
@@ -472,7 +469,7 @@
     const size = base.lw + (base.tw - base.lw) * (q * q * (3 - 2 * q));
     imgs.forEach((img, k) => {
       img.style.width = size + 'px';
-      img.style.opacity = T <= 1 ? (k ? 0 : 1) : k === i ? 1 - m : k === i + 1 ? m : 0;
+      img.style.opacity = T <= 1 ? (k ? 0 : 1) : k === i ? 1 : k === i + 1 ? m : 0;   // la suivante se pose par-dessus : pas de creux pendant le fondu
     });
     tile.style.visibility = 'hidden';
   });
