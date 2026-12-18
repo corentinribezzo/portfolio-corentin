@@ -132,7 +132,7 @@ function mountShirt() {
     const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
     const ez = sm(sP / .7);
     const cols = desk.matches ? 4 : 2, rows = desk.matches ? 1 : 2;
-    const S = .5, SHG = .7, YC = 1.303;                        // pas (m) : de face, chaque manche passe derrière le maillot précédent
+    const S = .5, SHG = .7, YC = 1.303;                        // pas de référence du cadrage (m)
     const vw = Math.max(1, viewer.clientWidth), vh = Math.max(1, viewer.clientHeight);
     // grands maillots : la partie visible (épaules → ventre, ≈ 0,37 m) occupe environ 40 % de la hauteur ;
     // les manches des maillots des bords peuvent être coupées par les côtés
@@ -154,9 +154,8 @@ function mountShirt() {
     // dézoom centré sur le logo du premier maillot : le logo reste au centre de l'écran pendant le recul,
     // puis glisse vers sa place dans le bloc (déplacement en pixels lié au recul, surtout en fin de mouvement)
     const LX = 0.102, LY = 1.485;
-    // pendant le dézoom, les maillots sont d'abord bien séparés (de face, ils ne se touchent pas), puis se rapprochent
-    // en tournant : le chevauchement n'apparaît qu'une fois qu'ils sont de biais
-    const Sd = S, SHd = SHG;
+    // Rapprocher les centres sans modifier le cadrage, la taille ni la hauteur des maillots.
+    const Sd = S * .78, SHd = SHG;
     const rowSy = row => baseSy + (rows - 1 - row) * SHd;
     const sx0 = (0 - (cols - 1) / 2) * Sd, sy0 = rowSy(0);
     const g = ez * ez;
