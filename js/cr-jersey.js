@@ -150,7 +150,7 @@ function mountShirt() {
     const vw = Math.max(1, viewer.clientWidth), vh = Math.max(1, viewer.clientHeight);
     // Une colonne par quart d'écran : les manches extérieures débordent,
     // les quatre logos restent dans le cadre. En portrait, garder les deux rangées visibles.
-    const scaleG = 1.08;
+    const scaleG = 1.145;
     const frameStep = S * .78 / scaleG;
     const Sd = frameStep * .85, SHd = SHG; // resserrer les colonnes sans changer la taille
     const ppmG = desk.matches ? vw / (cols * frameStep)
