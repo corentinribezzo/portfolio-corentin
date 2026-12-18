@@ -149,7 +149,7 @@ function mountShirt() {
     const ppmB = (vh / 2) * Math.min(1, (vw / vh) / idealAspect) / (1.6 * Math.tan(b.fov * rad / 2));
     const ppmNow = Math.exp(Math.log(ppmB) + (Math.log(ppmG) - Math.log(ppmB)) * ez);
     const fovG = 2 * Math.atan((vh / 2) / ppmNow / RG * Math.min(1, (vw / vh) / idealAspect)) / rad;
-    const yaw = 0;                                              // de face
+    const yaw = 3 * ez; // légère rotation vers la gauche pendant le dézoom
     // dézoom centré sur le logo du premier maillot : le logo reste au centre de l'écran pendant le recul,
     // puis glisse vers sa place dans le bloc (déplacement en pixels lié au recul, surtout en fin de mouvement)
     const LX = 0.102, LY = 1.485;
