@@ -121,8 +121,8 @@ function mountShirt() {
     }
     // carrousel : entre la version i et la version i+1, s va de 0 à 1
     const i = Math.min(names.length - 2, Math.floor(T - 1));
-    // glissement plus rapide : il se fait sur les 60 % centraux du défilement, avec une courte pause centrée avant et après
-    const u = Math.max(0, Math.min(1, (T - 1 - i - 0.2) / 0.6));
+    // glissement sur les 80 % centraux du défilement (plus doux), avec une très courte pause avant et après
+    const u = Math.max(0, Math.min(1, (T - 1 - i - 0.1) / 0.8));
     const s2 = u * u * (3 - 2 * u);
     // distance pour sortir entièrement du champ : demi-largeur visible + demi-largeur du t-shirt (≈ 0,3 m, logo à 0,1 m du centre)
     const vw = viewer.clientWidth, vh = Math.max(1, viewer.clientHeight);
