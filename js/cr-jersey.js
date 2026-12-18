@@ -3,7 +3,7 @@ const section = document.querySelector('#tshirt .cr-fit');
 const stage = section?.querySelector('.cr-view');
 const fallback = stage?.querySelector('.cr-art');
 const zoom = stage?.querySelector('input[type="checkbox"]');
-let zoomAmount = 0, scrubT = 0, whiteZoom = 0, refreshFrame = () => {};
+let riseTurn = 0, zoomAmount = 0, scrubT = 0, whiteZoom = 0, refreshFrame = () => {};
 const selected = () => section.querySelector('input[name="cr-coloris"]:checked');
 
 
@@ -64,7 +64,8 @@ function mountShirt() {
       const SW = 0.6, SH = 0.69, YC = 1.303, VIS = 0.72;          // t-shirt : largeur, hauteur, centre (m) ; part visible
       const ppm = z ? W / 0.28 : W / SW;
       const top = Hv - VIS * SH * ppm;
-      const off = z ? 8 : top + SH * ppm / 2 - Hv / 2;
+      // en gros plan, le logo est centré sur l'écran (et non sur la zone 3D, plus courte que l'écran)
+      const off = z ? Math.max(0, innerHeight / 2 - r.top - Hv / 2) : top + SH * ppm / 2 - Hv / 2;
       // en portrait, model-viewer élargit lui-même le champ (pour un format plus étroit que idealAspect) : on compense
       fov = 2 * Math.atan((Hv / 2) / ppm / 1.6 * Math.min(1, (W / Hv) / idealAspect)) / rad;
       tx = z ? 0.102 : 0;
@@ -76,6 +77,7 @@ function mountShirt() {
   function frame() {
     if (desk.matches) { viewer.style.height = '100%'; viewer.style.bottom = '0px'; }
     const t = Math.max(0, Math.min(1, zoomAmount)), e = t * t * (3 - 2 * t);   // adoucissement aux extrémités
+    const T = Math.max(0, Math.min(names.length, scrubT));
     const a = shot(0), b = shot(1), rad = Math.PI / 180, lerp = (x, y) => x + (y - x) * e;
     // champ interpolé en échelle logarithmique : le rapprochement paraît régulier
     const ta = Math.tan(a.fov * rad / 2), tb = Math.tan(b.fov * rad / 2);
@@ -104,11 +106,14 @@ function mountShirt() {
       }
       v.style.transform = cover > 1 ? `scale(${cover})` : '';
       v.fieldOfView = angle.toFixed(5) + 'deg';
+      // rotation : celle de la montée (riseTurn), puis pendant le zoom sur le logo un léger pivot en sens inverse,
+      // qui revient de face en fin de zoom — la caméra tourne autour du logo, qui reste au centre
+      const turn = riseTurn + (T <= 1 ? 22 * Math.sin(Math.PI * e) * (1 - e * 0.35) : 0);
+      v.cameraOrbit = `${turn.toFixed(2)}deg 90deg 1.6m`;
       v.cameraTarget = `${x.toFixed(6)}m ${y.toFixed(6)}m ${tz.toFixed(4)}m`;
       if (swapped || z > 0) v.jumpCameraToGoal();
       v.style.opacity = visible ? '1' : '0';
     };
-    const T = Math.max(0, Math.min(names.length, scrubT));
     if (T <= 1 || !twinReady) {
       place(viewer, names[Math.max(0, Math.min(names.length - 1, Math.round(T - 1)))] || names[0], 0, true);
       if (twinReady) twin.style.opacity = '0';
@@ -254,7 +259,7 @@ document.getElementById('tshirt')?.addEventListener('cr:montee', e => {
   const k = 1 - Math.pow(1 - r, 3);                              // arrivée qui ralentit en se posant
   document.querySelectorAll('#tshirt model-viewer').forEach(v => {
     v.style.translate = k >= 1 ? '' : `0 ${((1 - k) * 75).toFixed(2)}%`;
-    const orbit = (v.getAttribute('camera-orbit') || v.cameraOrbit || '0deg 90deg 1.6m').toString().split(' ');
-    v.cameraOrbit = `${(-(1 - k) * 22).toFixed(2)}deg ${orbit[1] || '90deg'} ${orbit[2] || '1.6m'}`;
   });
+  riseTurn = -(1 - k) * 22;
+  refreshFrame();
 });
