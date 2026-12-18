@@ -516,8 +516,16 @@
   let base = null, last = -1;
   const paint = t => {
     if (!base) base = (getComputedStyle(text).color.match(/\d+(\.\d+)?/g) || [0, 0, 0]).slice(0, 3).map(Number);
+    // les lettres s'effacent sur les 80 premiers % ; juste après, le bouton s'efface à son tour
+    const btn = part.querySelector('.cr-dl');
+    if (btn) {
+      const b = Math.max(0, Math.min(1, (t - .78) / .22)), e = b * b * (3 - 2 * b);
+      btn.style.opacity = e > 0 ? (1 - e).toFixed(3) : '';
+      btn.style.visibility = e >= 1 ? 'hidden' : '';
+    }
+    const tl = Math.min(1, t / .8);
     letters.forEach((l, i) => {
-      const p = Math.max(0, Math.min(1, (t * (1 + W) - (i / N)) / W));
+      const p = Math.max(0, Math.min(1, (tl * (1 + W) - (i / N)) / W));
       // les lettres s'effacent (transparentes) au lieu de passer au gris
       l.style.opacity = p <= 0 ? '' : (1 - p).toFixed(3);
     });
@@ -537,8 +545,6 @@
     const k = r * r * (3 - 2 * r), shift = -lift * k;
     info.style.translate = k > 0 ? `0 ${shift.toFixed(2)}px` : '';
     info.dataset.lift = lift.toFixed(2); info.dataset.shift = shift.toFixed(2);
-    const btn = info.querySelector('.cr-dl');                    // le bouton s'efface pendant la remontée
-    if (btn) { btn.style.opacity = k > 0 ? (1 - k).toFixed(3) : ''; btn.style.visibility = k >= 1 ? 'hidden' : ''; }
   });
   addEventListener('resize', () => { lift = null; lastR = -1; });
   part.addEventListener('cr:defile', e => {
