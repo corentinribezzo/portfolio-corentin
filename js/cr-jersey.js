@@ -134,14 +134,14 @@ function mountShirt() {
     const cols = desk.matches ? 4 : 2, rows = desk.matches ? 1 : 2;
     const S = .5, SHG = .7, YC = 1.303;                        // pas de référence du cadrage (m)
     const vw = Math.max(1, viewer.clientWidth), vh = Math.max(1, viewer.clientHeight);
-    // grands maillots : la partie visible (épaules → ventre, ≈ 0,37 m) occupe environ 40 % de la hauteur ;
-    // les manches des maillots des bords peuvent être coupées par les côtés
-    // ordinateur : grands maillots, montés haut (ils occupent ~56 % de la hauteur), coupés vers le bas du ventre ;
-    // ceux des bords dépassent un peu des côtés
-    const ppmG = desk.matches ? Math.min(.56 * vh / .61, vw / ((cols - 1) * S + .45))
-                              : Math.min(.42 * vh / .37, vw / ((cols - 1) * S + .55));
-    // les maillots sont coupés par le bas de la vue au niveau du ventre (y ≈ 1,28 m sur le modèle)
-    const CUT = desk.matches ? 1.05 : 1.28, baseSy = -(vh / 2) / ppmG + (YC - CUT);
+    // Une colonne par quart d'écran : les manches extérieures débordent,
+    // les quatre logos restent dans le cadre. En portrait, garder les deux rangées visibles.
+    const Sd = S * .78, SHd = SHG;
+    const ppmG = desk.matches ? vw / (cols * Sd)
+                              : Math.min(vw / (Sd + .50), .97 * vh / (SHd + .37));
+    // Sur écran très large, recadrer le bas du torse pour préserver les cols.
+    const CUT = desk.matches ? Math.max(1.05, 1.65 - .90 * vh / ppmG) : 1.28;
+    const baseSy = -(vh / 2) / ppmG + (YC - CUT);
     // caméra reculée pendant le dézoom (perspective presque nulle : les 4 maillots se voient de la même façon)
     const RG = 1.6 + 6.4 * ez;
     const gFov = 2 * Math.atan((vh / 2) / ppmG / RG * Math.min(1, (vw / vh) / idealAspect)) / rad;
@@ -155,7 +155,6 @@ function mountShirt() {
     const LX = 0.102, LY = 1.485;
     // Le premier maillot suit sa trajectoire vers le groupe final. Au départ,
     // la manche du suivant reste hors cadre, même sur un écran très large.
-    const Sd = S * .78, SHd = SHG;
     const halfView = vw / (2 * ppmB);
     const startGap = Math.max(S, LX + .32 + 1.15 * halfView); // demi-maillot et marge de perspective
     const extraGap = (startGap - Sd) * (1 - sm((ez - .08) / .92));
