@@ -3,7 +3,7 @@ const section = document.querySelector('#tshirt .cr-fit');
 const stage = section?.querySelector('.cr-view');
 const fallback = stage?.querySelector('.cr-art');
 const zoom = stage?.querySelector('input[type="checkbox"]');
-let zoomAmount = 0, scrubT = 0, refreshFrame = () => {};
+let zoomAmount = 0, scrubT = 0, whiteZoom = 0, refreshFrame = () => {};
 const selected = () => section.querySelector('input[name="cr-coloris"]:checked');
 
 
@@ -12,7 +12,8 @@ function fixedViewer() {
   viewer.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;--progress-bar-height:0px';
   viewer.setAttribute('inert', '');
   viewer.setAttribute('aria-hidden', 'true');
-  viewer.setAttribute('min-field-of-view', '4deg');
+  viewer.setAttribute('min-field-of-view', '0.05deg');
+  viewer.style.transformOrigin = '50% 0';
   viewer.setAttribute('max-field-of-view', '60deg');
   viewer.setAttribute('loading', 'eager');
   viewer.setAttribute('interaction-prompt', 'none');
@@ -84,9 +85,27 @@ function mountShirt() {
     const place = (v, name, dx, visible) => {
       const swapped = role.get(v) !== name;
       if (swapped) { role.set(v, name); v.variantName = name; }
-      v.fieldOfView = fov.toFixed(3) + 'deg';
-      v.cameraTarget = `${(tx + dx).toFixed(4)}m ${ty.toFixed(4)}m ${tz.toFixed(4)}m`;
-      if (swapped) v.jumpCameraToGoal();                       // changement de rôle hors champ : pas de traversée de l'écran
+      let angle = fov, x = tx + dx, y = ty, cover = 1;
+      const z = visible && name === 'noirblanc' && scrubT >= names.length ? whiteZoom : 0;
+      if (z > 0) {
+        // Centre du carré blanc imprimé sur le GLB, en mètres, dans l'axe du gros plan.
+        const dotX = 0.1223, dotY = 1.4757;
+        const w = stage.clientWidth, h = stage.clientHeight, vh = Math.max(1, v.clientHeight);
+        const tan = Math.tan(fov * rad / 2);
+        const ppm = vh * Math.min(1, w / vh / idealAspect) / (2 * 1.6 * tan);
+        // Les 7 mm au centre du carré remplissent la vue. Sur mobile, le cadre
+        // recouvre aussi la zone qui contenait le texte sous le modèle.
+        const scale = Math.pow(Math.max(w, h) / (0.007 * ppm), z);
+        cover = Math.pow(Math.max(1, h / vh), z);
+        angle = 2 * Math.atan(tan * cover / scale) / rad;
+        // Réduire l'écart à la cible à mesure que le champ se resserre.
+        x = dotX + (tx - dotX) * (1 - z) / scale;
+        y = dotY + (ty - dotY) * (1 - z) / scale;
+      }
+      v.style.transform = cover > 1 ? `scale(${cover})` : '';
+      v.fieldOfView = angle.toFixed(5) + 'deg';
+      v.cameraTarget = `${x.toFixed(6)}m ${y.toFixed(6)}m ${tz.toFixed(4)}m`;
+      if (swapped || z > 0) v.jumpCameraToGoal();
       v.style.opacity = visible ? '1' : '0';
     };
     const T = Math.max(0, Math.min(names.length, scrubT));
@@ -115,6 +134,8 @@ function mountShirt() {
     viewer.remove();
     twin.remove();
     fallback.style.removeProperty('display');
+    refreshFrame = zoomBackup;
+    zoomBackup();
     label.style.removeProperty('z-index');
   }
 
@@ -161,6 +182,9 @@ function onApproach(element, mount) {
       }
       mount();
     } catch (error) {
+      fallback.style.removeProperty('display');
+      refreshFrame = zoomBackup;
+      zoomBackup();
       console.warn('cr. — modèle 3D indisponible', error);
     }
   }
@@ -180,9 +204,28 @@ if (zoom && fallback && selected()) {
   onApproach(stage, mountShirt);
 }
 
+// Si le GLB est indisponible, viser le même carré dans le WebP de secours.
+function zoomBackup() {
+  const shot = fallback.querySelector('[data-cr="noirblanc"]');
+  const img = shot?.querySelector('img');
+  if (!img) return;
+  if (!whiteZoom) { shot.style.transform = ''; return; }
+  // Centre du point (1165, 234) dans le rendu 1920 × 1080 après le décalage CSS.
+  const dx = (1165 / 1920 - .5 - .0915) * img.offsetWidth;
+  const dy = (234 / 1080 - .5 + .296) * img.offsetHeight;
+  const scale = Math.pow(Math.max(stage.clientWidth, stage.clientHeight) / Math.max(1, img.offsetHeight * 3.2 * .009), whiteZoom);
+  shot.style.transform = `scale(${scale}) translate(${-dx * whiteZoom}px, ${-dy * whiteZoom}px)`;
+}
+
+document.getElementById('presentation')?.addEventListener('cr:entree', e => {
+  if (whiteZoom === e.detail) return;
+  whiteZoom = e.detail;
+  refreshFrame();
+});
+
 // Défilement (étapes gérées par cr-aimant.js via data-holds="4" sur #tshirt) :
 // de 0 à 1, zoom contrôlé sur le logo — la caméra suit le défilement et les infos s'effacent progressivement ;
-// à 2, 3, 4 : versions suivantes, en gros plan. Après la 4e, le défilement passe à la suite.
+// à 2, 3, 4 : versions suivantes, en gros plan. La 4e se prolonge par le zoom sur le point blanc.
 const part = document.getElementById('tshirt');
 const side = section?.querySelector('.cr-side');
 if (part && section) part.addEventListener('cr:defile', e => {
