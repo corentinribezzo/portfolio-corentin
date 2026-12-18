@@ -125,7 +125,9 @@ function apply() {
     const h0 = width / IDEAL, mk = width * MARK.width;
     const ax = (desk ? left + width / 2 : W / 2) - width / 2 + MARK.x * width;
     const ay = top + MARK.y * h0 + mk * 130 / 234;
-    const logoW = Math.max(mk, Math.min(W * .9, W - ax - W * .05, (ay - H * .06) * 234 / 130));
+    // à l'arrivée : même taille et même place que le grand logo de l'ouverture (centré)
+    const logoW = Math.min(W * .9, H * .85 * 234 / 130);
+    const bx = (W - logoW) / 2, by = (H + logoW * 130 / 234) / 2;
     const endW = logoW / MARK.width;
     const markOff = w => ({ x: MARK.x * w + w * MARK.width / 2 - w / 2, y: MARK.y * w / IDEAL + w * MARK.width * 130 / 234 / 2 - w / IDEAL / 2 });
     const cx0 = desk ? left + width / 2 : W / 2, cy0 = top + width / IDEAL / 2;
@@ -133,12 +135,13 @@ function apply() {
     const off = markOff(endW);
     const cx1 = W / 2 - off.x, cy1 = H / 2 - off.y;
     const w0 = width;
-    const wz = Math.exp(lerp(Math.log(w0), Math.log(endW), z));
-    const sc = wz / w0;
+    // agrandissement (et non zoom) : le cr. grandit régulièrement, son coin bas gauche glisse vers celui du grand logo
+    const wz = lerp(w0, endW, z), sc = wz / w0;
+    const px = lerp(ax, bx, z), py = lerp(ay, by, z);
     montage = {
       z, sl,
       verso: { w: w0, cx: cx0 - sl * D, cy: cy0, on: sl < 1 },
-      recto: { w: wz, cx: z > 0 ? ax + (cx0 - ax) * sc : cx0 + (1 - sl) * D, cy: z > 0 ? ay + (cy0 - ay) * sc : cy0, on: sl > 0 }
+      recto: { w: wz, cx: z > 0 ? px + (cx0 - ax) * sc : cx0 + (1 - sl) * D, cy: z > 0 ? py + (cy0 - ay) * sc : cy0, on: sl > 0 }
     };
     montage.width = montage.recto.w; montage.cx = montage.recto.cx; montage.cy = montage.recto.cy;
     turn = 180;
