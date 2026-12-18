@@ -507,7 +507,8 @@
     if (!base) base = (getComputedStyle(text).color.match(/\d+(\.\d+)?/g) || [0, 0, 0]).slice(0, 3).map(Number);
     letters.forEach((l, i) => {
       const p = Math.max(0, Math.min(1, (t * (1 + W) - (i / N)) / W));
-      l.style.color = p <= 0 ? '' : `rgb(${base.map((c, j) => Math.round(c + (GRIS[j] - c) * p)).join(',')})`;
+      // les lettres s'effacent (transparentes) au lieu de passer au gris
+      l.style.opacity = p <= 0 ? '' : (1 - p).toFixed(3);
     });
   };
   part.addEventListener('cr:defile', e => {
