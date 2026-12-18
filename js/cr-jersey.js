@@ -192,7 +192,7 @@ function mountShirt() {
       const shadow = shadows[k];
       if (shadow) {
         const contact = col < cols - 1 ? sm((.065 - extraGap) / .065) * sm((ez - .8) / .2) : 0;
-        const alpha = .24 * contact * (1 - sm(whiteZoom * 5));
+        const alpha = .07 * contact * (1 - sm(whiteZoom * 5));
         shadow.style.opacity = alpha.toFixed(3);
         if (alpha > 0) {
           const left = vw / 2 + (.165 - x) * ppmNow;
