@@ -39,6 +39,15 @@ function mountShirt() {
   const extra = [fixedViewer(), fixedViewer()];
   extra.forEach(v => { v.cameraOrbit = viewer.cameraOrbit; });
   const views = [viewer, twin, ...extra];
+  // Ombres de contact entre les couches 3D. Le contour suit la manche droite
+  // du modèle à 6° (coordonnées en mm par rapport au centre du maillot).
+  const shadows = views.slice(0, -1).map(() => {
+    const shadow = document.createElement('div');
+    shadow.setAttribute('aria-hidden', 'true');
+    shadow.style.cssText = 'position:absolute;pointer-events:none;opacity:0;transform-origin:0 0;width:150px;height:300px;filter:blur(10px)';
+    shadow.innerHTML = '<svg width="150" height="300" viewBox="165 -305 150 300"><path fill="#000" d="M183 -282 C230 -268 249 -232 263 -186 L296 -68 Q301 -42 213 -28 Z"/></svg>';
+    return shadow;
+  });
   const loaded = new Set();
   const pair = [viewer, twin];
   const names = [...section.querySelectorAll('input[name="cr-coloris"]')].map(r => r.value);
@@ -124,6 +133,7 @@ function mountShirt() {
       // montée : le t-shirt tourne légèrement vers la droite (riseTurn) ; zoom : il revient vers la gauche, logo de face
       place(viewer, names[0], 0, true, riseTurn * (1 - e));
       views.slice(1).forEach(v => { v.style.opacity = '0'; });
+      shadows.forEach(s => { s.style.opacity = '0'; });
       return;
     }
     // Présentation des maillots (étape suivante) : on dézoome du logo, et les trois autres versions arrivent par la
@@ -177,6 +187,18 @@ function mountShirt() {
         const px = s0x + (sx - sx0) + col * extraGap, py = s0y + (sy - sy0);
         x = -px; y = YC - py;
       }
+      // Seulement quand une autre manche se trouve derrière, sur la même rangée.
+      const shadow = shadows[k];
+      if (shadow) {
+        const contact = col < cols - 1 ? sm((.065 - extraGap) / .065) * sm((ez - .8) / .2) : 0;
+        const alpha = .24 * contact * (1 - sm(whiteZoom * 5));
+        shadow.style.opacity = alpha.toFixed(3);
+        if (alpha > 0) {
+          const left = vw / 2 + (.165 - x) * ppmNow;
+          const top = vh / 2 + (y - YC - .305) * ppmNow;
+          shadow.style.transform = `translate(${left}px,${top}px) scale(${ppmNow / 1000})`;
+        }
+      }
       let cover = 1;
       const z = name === 'noirblanc' ? whiteZoom : 0;
       if (z > 0) {
@@ -209,6 +231,7 @@ function mountShirt() {
     viewer.remove();
     twin.remove();
     extra.forEach(v => v.remove());
+    shadows.forEach(s => s.remove());
     fallback.style.removeProperty('display');
     refreshFrame = zoomBackup;
     zoomBackup();
@@ -244,6 +267,7 @@ function mountShirt() {
     loaded.add(viewer);
     views.slice(1).forEach(v => v.addEventListener('load', () => { loaded.add(v); frame(); }, { ...options, once: true }));
     twin.before(extra[1], extra[0]);
+    shadows.forEach((s, i) => views[i].before(s));
     extra.forEach(v => { v.addEventListener('error', () => v.remove(), options); v.src = modelUrl; });
   }, { ...options, once: true });
 
