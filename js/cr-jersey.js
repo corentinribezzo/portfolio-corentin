@@ -136,9 +136,10 @@ function mountShirt() {
     const vw = Math.max(1, viewer.clientWidth), vh = Math.max(1, viewer.clientHeight);
     // Une colonne par quart d'écran : les manches extérieures débordent,
     // les quatre logos restent dans le cadre. En portrait, garder les deux rangées visibles.
-    const Sd = S * .78, SHd = SHG;
+    const scaleG = 1.08;
+    const Sd = S * .78 / scaleG, SHd = SHG;
     const ppmG = desk.matches ? vw / (cols * Sd)
-                              : Math.min(vw / (Sd + .50), .97 * vh / (SHd + .37));
+                              : Math.min(scaleG * vw / (S * .78 + .50), .97 * vh / (SHd + .37));
     // Sur écran très large, recadrer le bas du torse pour préserver les cols.
     const CUT = desk.matches ? Math.max(1.05, 1.65 - .90 * vh / ppmG) : 1.28;
     const baseSy = -(vh / 2) / ppmG + (YC - CUT);
@@ -149,7 +150,7 @@ function mountShirt() {
     const ppmB = (vh / 2) * Math.min(1, (vw / vh) / idealAspect) / (1.6 * Math.tan(b.fov * rad / 2));
     const ppmNow = Math.exp(Math.log(ppmB) + (Math.log(ppmG) - Math.log(ppmB)) * ez);
     const fovG = 2 * Math.atan((vh / 2) / ppmNow / RG * Math.min(1, (vw / vh) / idealAspect)) / rad;
-    const yaw = 3 * ez; // légère rotation vers la gauche pendant le dézoom
+    const yaw = 6 * ez; // légère rotation vers la gauche pendant le dézoom
     // dézoom centré sur le logo du premier maillot : le logo reste au centre de l'écran pendant le recul,
     // puis glisse vers sa place dans le bloc (déplacement en pixels lié au recul, surtout en fin de mouvement)
     const LX = 0.102, LY = 1.485;
