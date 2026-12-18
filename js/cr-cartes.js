@@ -16,7 +16,7 @@ const ramp = (p, a, b) => smooth((p - a) / (b - a));
 const lerp = (a, b, t) => a + (b - a) * t;
 const montee = part?.dataset.entree === 'montee';
 let entry = part?.dataset.entree === 'raccord' || montee ? 0 : 1, scrub = 0, viewer = null, ready = false;
-let bigLogo = null, overlay, poster, original, front, back, fallbackTitle;
+let twin = null, twinReady = false, bigLogo = null, overlay, poster, original, front, back, fallbackTitle;
 
 function setupPoster() {
   overlay = document.createElement('div');
@@ -116,22 +116,28 @@ function apply() {
     const top = curBottom + gap + (1 - k) * (H - finalTop + 20);
     tx = (desk ? left + width / 2 : W / 2) - W / 2;
     ty = top + width / IDEAL / 2 - H / 2;
-    // Étape suivante : la carte se retourne (recto, grand cr. en filigrane) en grandissant, jusqu'à ce que le filigrane
-    // prenne la taille du grand logo de l'ouverture, centré ; la carte s'efface alors et il ne reste que le logo cr.
-    const z = smooth(scrub);
+    // Étape 2 : défilement — le verso part à gauche, le recto (grand cr. en filigrane) arrive de la droite à sa place.
+    // Étape 3 : zoom sur le cr. du recto, jusqu'à la taille du grand logo de l'ouverture, centré ; la carte s'efface
+    // et il ne reste que le logo cr.
+    const u = clamp((scrub - .1) / .8), sl = u * u * (3 - 2 * u);
+    const z = smooth(scrub - 1);
     const logoW = Math.min(W * .9, H * .85 * 234 / 130);
-    const endW = logoW / MARK.width, endH = endW / IDEAL;
+    const endW = logoW / MARK.width;
     const markOff = w => ({ x: MARK.x * w + w * MARK.width / 2 - w / 2, y: MARK.y * w / IDEAL + w * MARK.width * 130 / 234 / 2 - w / IDEAL / 2 });
     const cx0 = desk ? left + width / 2 : W / 2, cy0 = top + width / IDEAL / 2;
+    const D = Math.max(cx0, W - cx0) + width / 2 + 24;          // distance pour sortir entièrement de l'écran
     const off = markOff(endW);
     const cx1 = W / 2 - off.x, cy1 = H / 2 - off.y;
     const w0 = width;
-    width = Math.exp(lerp(Math.log(w0), Math.log(endW), z));
-    const g = (width - w0) / Math.max(1, endW - w0);           // position liée à la taille : le filigrane glisse vers le centre
-    tx = lerp(cx0, cx1, g) - W / 2;
-    ty = lerp(cy0, cy1, g) - H / 2;
-    turn = 180 + 180 * ramp(scrub, 0, .55);                     // arrive côté verso, puis se retourne en grandissant
-    montage = { z, width, cx: tx + W / 2, cy: ty + H / 2, endH };
+    const wz = Math.exp(lerp(Math.log(w0), Math.log(endW), z));
+    const g = (wz - w0) / Math.max(1, endW - w0);              // position liée à la taille : le filigrane glisse vers le centre
+    montage = {
+      z, sl,
+      verso: { w: w0, cx: cx0 - sl * D, cy: cy0, on: sl < 1 },
+      recto: { w: wz, cx: z > 0 ? lerp(cx0, cx1, g) : cx0 + (1 - sl) * D, cy: z > 0 ? lerp(cy0, cy1, g) : cy0, on: sl > 0 }
+    };
+    montage.width = montage.recto.w; montage.cx = montage.recto.cx; montage.cy = montage.recto.cy;
+    turn = 180;
   }
 
   // Un seul mouvement : le papier et son filigrane apparaissent à mesure
@@ -158,13 +164,20 @@ function apply() {
 
   if (viewer && montee) {
     // champ de vision calculé pour la taille voulue (pas d'agrandissement CSS : la carte reste nette en gros plan)
-    const ppm = width / CARD_W;
-    const fov = 2 * Math.atan((H / 2) / ppm / R * Math.min(1, aspect / MV_IDEAL)) / rad;
-    viewer.fieldOfView = fov.toFixed(4) + 'deg';
-    viewer.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0)`;
-    viewer.cameraOrbit = `${turn.toFixed(2)}deg 90deg ${R}m`;
-    const fadeCard = montage ? 1 - ramp(montage.z, .62, .95) : 1;
-    viewer.style.opacity = ready && entry > 0 ? fadeCard.toFixed(3) : '0';
+    const placeV = (v, w, cx, cy, theta, op) => {
+      const ppm = w / CARD_W;
+      const fov = 2 * Math.atan((H / 2) / ppm / R * Math.min(1, aspect / MV_IDEAL)) / rad;
+      v.fieldOfView = fov.toFixed(4) + 'deg';
+      v.style.transform = `translate3d(${(cx - W / 2).toFixed(2)}px,${(cy - H / 2).toFixed(2)}px,0)`;
+      v.cameraOrbit = `${theta}deg 90deg ${R}m`;
+      v.style.opacity = op.toFixed(3);
+      v.jumpCameraToGoal?.();
+    };
+    const m = montage;
+    if (m) {
+      placeV(viewer, m.verso.w, m.verso.cx, m.verso.cy, 180, ready && entry > 0 && m.verso.on ? 1 : 0);
+      if (twin) placeV(twin, m.recto.w, m.recto.cx, m.recto.cy, 0, twinReady && m.recto.on ? 1 - ramp(m.z, .62, .95) : 0);
+    }
   } else if (viewer) {
     const ppm = bigW / CARD_W;
     const fov = 2 * Math.atan((H / 2) / ppm / R * Math.min(1, aspect / MV_IDEAL)) / rad;
@@ -185,7 +198,18 @@ function apply() {
     const cx = m ? m.cx : W / 2 + tx, cy = m ? m.cy : H / 2 + ty, w = m ? m.width : width;
     bigLogo.style.width = lw + 'px';
     bigLogo.style.transform = `translate(${(cx - w / 2 + MARK.x * w).toFixed(2)}px, ${(cy - w / IDEAL / 2 + MARK.y * w / IDEAL).toFixed(2)}px)`;
-    bigLogo.style.opacity = m ? ramp(m.z, .55, .9).toFixed(3) : '0';
+    // il se pose d'abord dans la teinte du filigrane (#191919 sur la carte noire), invisible tant que la carte est là,
+    // puis passe au noir pendant que la carte s'efface
+    bigLogo.style.opacity = m ? ramp(m.z, .48, .58).toFixed(3) : '0';
+    bigLogo.style.filter = m ? `invert(${(25 / 255 * (1 - ramp(m.z, .62, .95))).toFixed(4)})` : '';
+    // tant que la carte est là, le logo est coupé à ses bords (le filigrane déborde de la carte), puis libéré en s'effaçant
+    if (m) {
+      const lx = cx - w / 2 + MARK.x * w, ly = cy - w / IDEAL / 2 + MARK.y * w / IDEAL, lh = lw * 130 / 234;
+      const f = 1 - ramp(m.z, .62, .95);
+      const cl = Math.max(0, (cx - w / 2) - lx), cr = Math.max(0, (lx + lw) - (cx + w / 2));
+      const ct = Math.max(0, (cy - w / IDEAL / 2) - ly), cb = Math.max(0, (ly + lh) - (cy + w / IDEAL / 2));
+      bigLogo.style.clipPath = f > 0 ? `inset(${(ct * f).toFixed(1)}px ${(cr * f).toFixed(1)}px ${(cb * f).toFixed(1)}px ${(cl * f).toFixed(1)}px)` : '';
+    }
     // « Bref, une signature sobre. » remonte et sort de l'écran pendant le zoom
     const info = document.querySelector('#presentation .project-info');
     if (info) {
@@ -237,6 +261,16 @@ async function mountCards() {
     viewer.jumpCameraToGoal();
   }, { once: true });
   part.prepend(viewer);
+  if (montee) {
+    // seconde carte (recto) pour le défilement verso → recto
+    twin = viewer.cloneNode(false);
+    twin.interpolationDecay = 40; twin.cameraTarget = '0m 0m 0m';
+    twin.cameraOrbit = `0deg 90deg ${R}m`;
+    twin.style.opacity = '0';
+    twin.addEventListener('load', () => { twin.variantName = 'noire'; twinReady = true; apply(); twin.jumpCameraToGoal(); }, { once: true });
+    viewer.after(twin);
+    twin.src = MODEL;
+  }
   apply();
   viewer.src = MODEL;
 }
