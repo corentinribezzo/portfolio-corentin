@@ -77,13 +77,13 @@
     el.style.clipPath = 'none';
     el.style.visibility = bg > 0 ? '' : 'hidden';
     el.style.opacity = bg === 1 ? '' : String(bg);
-    // le texte monte depuis le bas avec une légère rotation, comme le t-shirt, au rythme du défilement
+    // le texte monte depuis le bas, comme le t-shirt, au rythme du défilement
     const info = el.querySelector('.project-info');
     if (info) {
       const r = reduced ? 1 : Math.max(0, Math.min(1, (p - .74) / .26)), k = 1 - Math.pow(1 - r, 3);
       info.style.opacity = r >= 1 ? '' : String(Math.min(1, r * 2.5));
       info.style.transformOrigin = '0 100%';
-      info.style.transform = k >= 1 ? '' : `translate3d(0, ${((1 - k) * 45).toFixed(2)}vh, 0) rotate(${((1 - k) * 4).toFixed(2)}deg)`;
+      info.style.transform = k >= 1 ? '' : `translate3d(0, ${((1 - k) * 45).toFixed(2)}vh, 0)`;
     }
     el.dispatchEvent(new CustomEvent('cr:entree', { detail: reduced ? 0 : Math.min(1, p / .76) }));
   }
@@ -323,7 +323,7 @@
   //    (pause, ou geste qui repart) fait avancer — la partie suivante n'est jamais entamée par l'élan de la précédente.
   // Distinguer l'inertie d'un défilement volontaire : l'inertie faiblit (deltas qui baissent jusqu'à 1-2) ;
   // une molette qu'on continue de tourner, ou un doigt qui continue de glisser, garde des deltas stables ou croissants.
-  let lastT = 0, lastD = 0, lockMin = 0, lockAt = 0, locked = false, acc = 0, notch = false;
+  let steadyRun = 0, lastT = 0, lastD = 0, lockMin = 0, lockAt = 0, locked = false, acc = 0, notch = false;
   const lock = (from, extra = 0) => { lockMin = from + extra + 350; lockAt = from + extra; locked = true; };
   addEventListener('wheel', e => {
     if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
@@ -365,27 +365,15 @@
     if (fresh) notch = e.deltaMode !== 0 || d >= 50;
     if (now < lockMin) return;                                 // mini-verrouillage
     if (locked && !fresh) {
-      // défilement volontaire qui continue (deltas qui ne faiblissent pas) : on repart après 0,6 s ;
-      // au-delà de 1,5 s, seule la toute fin d'inertie (deltas ≤ 2) reste ignorée
-      const steady = d >= 4 && d >= prevD * 0.95;
-      if (!(steady && now - lockAt > 600) && !(d > 2 && now - lockAt > 1500)) return;
+      // défilement volontaire qui continue (deltas qui ne faiblissent pas, plusieurs fois de suite) : on repart après 0,6 s ;
+      // l'inertie d'un geste appuyé (deltas qui faiblissent) reste ignorée jusqu'au bout, même longue
+      steadyRun = d >= 4 && d >= prevD * 0.95 ? steadyRun + 1 : 0;
+      if (!(steadyRun >= 3 && now - lockAt > 600)) return;
     }
-    locked = false;
-    if (zone && !notch) {
-      // le défilement suit le geste jusqu'au prochain point d'arrivée, où il s'arrête net
-      const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * step : e.deltaY;
-      const next = dir > 0 ? Math.floor(y / step + 1e-3) + 1 : Math.ceil(y / step - 1e-3) - 1;
-      const stop = Math.max(zone[0], Math.min(zone[1], next)) * step;
-      let top = y + px;
-      if (dir > 0 ? top >= stop : top <= stop) { top = stop; lock(now); }
-      scrollTo({ top: start + top, behavior: 'instant' });
-      return;
-    }
-    // un cran de molette (ou un geste, hors zone libre) = l'étape suivante, animation jouée jusqu'au bout ; verrou après l'arrivée
-    if (fresh) acc = 0;
-    acc += e.deltaY;
-    if (Math.abs(acc) < 16) return;
-    acc = 0;
+    locked = false; steadyRun = 0;
+    // Quelle que soit l'intensité (petit glissement au pavé tactile, cran de molette ou geste appuyé) :
+    // un geste = l'étape suivante, animation jouée jusqu'au bout ; le reste du geste et son inertie sont ignorés.
+    if (Math.abs(e.deltaY) < 1) return;
     const dur = go(dir);
     lock(now, dur - 100);
   }, { passive: false });
