@@ -40,12 +40,12 @@ function mountShirt() {
   extra.forEach(v => { v.cameraOrbit = viewer.cameraOrbit; });
   const views = [viewer, twin, ...extra];
   // Ombres de contact entre les couches 3D. Le contour suit la manche droite
-  // du modèle à 6° (coordonnées en mm par rapport au centre du maillot).
+  // du modèle à 10° (coordonnées en mm par rapport au centre du maillot).
   const shadows = views.slice(0, -1).map(() => {
     const shadow = document.createElement('div');
     shadow.setAttribute('aria-hidden', 'true');
     shadow.style.cssText = 'position:absolute;pointer-events:none;opacity:0;transform-origin:0 0;width:150px;height:300px;filter:blur(10px)';
-    shadow.innerHTML = '<svg width="150" height="300" viewBox="165 -305 150 300"><path fill="#000" d="M183 -282 C230 -268 249 -232 263 -186 L296 -68 Q301 -42 213 -28 Z"/></svg>';
+    shadow.innerHTML = '<svg width="150" height="300" viewBox="165 -305 150 300"><path fill="#000" d="M169 -287 C222 -275 245 -233 259 -186 L292 -68 Q297 -42 209 -28 Z"/></svg>';
     return shadow;
   });
   const loaded = new Set();
@@ -147,8 +147,9 @@ function mountShirt() {
     // Une colonne par quart d'écran : les manches extérieures débordent,
     // les quatre logos restent dans le cadre. En portrait, garder les deux rangées visibles.
     const scaleG = 1.08;
-    const Sd = S * .78 / scaleG, SHd = SHG;
-    const ppmG = desk.matches ? vw / (cols * Sd)
+    const frameStep = S * .78 / scaleG;
+    const Sd = frameStep * .92, SHd = SHG; // resserrer les colonnes sans changer la taille
+    const ppmG = desk.matches ? vw / (cols * frameStep)
                               : Math.min(scaleG * vw / (S * .78 + .50), .97 * vh / (SHd + .37));
     // Sur écran très large, recadrer le bas du torse pour préserver les cols.
     const CUT = desk.matches ? Math.max(1.05, 1.65 - .90 * vh / ppmG) : 1.28;
@@ -160,7 +161,7 @@ function mountShirt() {
     const ppmB = (vh / 2) * Math.min(1, (vw / vh) / idealAspect) / (1.6 * Math.tan(b.fov * rad / 2));
     const ppmNow = Math.exp(Math.log(ppmB) + (Math.log(ppmG) - Math.log(ppmB)) * ez);
     const fovG = 2 * Math.atan((vh / 2) / ppmNow / RG * Math.min(1, (vw / vh) / idealAspect)) / rad;
-    const yaw = 6 * ez; // légère rotation vers la gauche pendant le dézoom
+    const yaw = 10 * ez; // légère rotation vers la gauche pendant le dézoom
     // dézoom centré sur le logo du premier maillot : le logo reste au centre de l'écran pendant le recul,
     // puis glisse vers sa place dans le bloc (déplacement en pixels lié au recul, surtout en fin de mouvement)
     const LX = 0.102, LY = 1.485;
