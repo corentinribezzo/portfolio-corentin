@@ -25,6 +25,9 @@
   function revealShirt(p) {
     if (p === lastZoom && (p === 0 || p === 1)) return;
     lastZoom = p;
+    // Une fois le vert plein écran, le t-shirt monte depuis le bas avec une légère rotation et se pose (cr-jersey.js)
+    const rise = reduce.matches || p >= 1 ? (p > 0 ? 1 : 0) : Math.max(0, Math.min(1, (p - .5) / .5));
+    shirt.dispatchEvent(new CustomEvent('cr:montee', { detail: rise }));
     const logo = head.querySelector('.cr-grow img:last-child');
     shirt.style.visibility = p > 0 ? '' : 'hidden';
     // Sans découpe au repos, le modèle peut précharger dès la première vue.
@@ -44,7 +47,7 @@
     if (!(unit > 0)) return;
     const dx = (462.8955 - 370) * unit, dy = (250.353 - 214) * unit;
     const side = 48.209 * unit;
-    const z = Math.min(1, p / .8);
+    const z = Math.min(1, p / .5);                            // le zoom dans le carré vert occupe la première moitié
     const scale = Math.pow((Math.max(W, H) + 4) / side, z);
     const cx = W / 2 + dx * (1 - z), cy = H / 2 + dy * (1 - z);
     const half = side * scale / 2;
@@ -55,7 +58,8 @@
       const inset = [cy - half, W - cx - half, H - cy - half, cx - half];
       shirt.style.clipPath = 'inset(' + inset.map(v => Math.max(0, v) + 'px').join(' ') + ')';
     }
-    const show = Math.max(0, (p - .62) / .38);
+    // le cadre vert du t-shirt prend le relais dès que le carré couvre l'écran ; le t-shirt, lui, monte ensuite
+    const show = Math.max(0, Math.min(1, (p - .44) / .1));
     fit.style.opacity = String(show * show * (3 - 2 * show));
   }
 
@@ -73,8 +77,14 @@
     el.style.clipPath = 'none';
     el.style.visibility = bg > 0 ? '' : 'hidden';
     el.style.opacity = bg === 1 ? '' : String(bg);
+    // le texte monte depuis le bas avec une légère rotation, comme le t-shirt, au rythme du défilement
     const info = el.querySelector('.project-info');
-    if (info) info.style.opacity = text === 1 ? '' : String(text);
+    if (info) {
+      const r = reduced ? 1 : Math.max(0, Math.min(1, (p - .74) / .26)), k = 1 - Math.pow(1 - r, 3);
+      info.style.opacity = r >= 1 ? '' : String(Math.min(1, r * 2.5));
+      info.style.transformOrigin = '0 100%';
+      info.style.transform = k >= 1 ? '' : `translate3d(0, ${((1 - k) * 45).toFixed(2)}vh, 0) rotate(${((1 - k) * 4).toFixed(2)}deg)`;
+    }
     el.dispatchEvent(new CustomEvent('cr:entree', { detail: reduced ? 0 : Math.min(1, p / .76) }));
   }
 

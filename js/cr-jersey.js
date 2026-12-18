@@ -246,3 +246,15 @@ if (part && section) part.addEventListener('cr:defile', e => {
   // menu de gauche : en gros plan il passe sur le t-shirt → blanc sur le t-shirt noir, noir sinon
   document.documentElement.dataset.crMenu = zoomAmount >= 0.45 && radios[v]?.value === 'noirblanc' ? 'blanc' : 'noir';
 });
+
+// Entrée du t-shirt : il monte depuis le bas de l'écran avec une légère rotation, puis se pose à sa place
+// (progression envoyée par cr-aimant.js pendant le zoom dans le carré vert).
+document.getElementById('tshirt')?.addEventListener('cr:montee', e => {
+  const r = Math.max(0, Math.min(1, e.detail));
+  const k = 1 - Math.pow(1 - r, 3);                              // arrivée qui ralentit en se posant
+  document.querySelectorAll('#tshirt model-viewer').forEach(v => {
+    v.style.translate = k >= 1 ? '' : `0 ${((1 - k) * 75).toFixed(2)}%`;
+    const orbit = (v.getAttribute('camera-orbit') || v.cameraOrbit || '0deg 90deg 1.6m').toString().split(' ');
+    v.cameraOrbit = `${(-(1 - k) * 22).toFixed(2)}deg ${orbit[1] || '90deg'} ${orbit[2] || '1.6m'}`;
+  });
+});
