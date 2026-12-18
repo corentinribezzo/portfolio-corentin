@@ -72,7 +72,7 @@
       return t * t * (3 - 2 * t);
     };
     const reduced = reduce.matches;
-    const bg = reduced ? p : fade(.65, .79);
+    const bg = reduced ? p : fade(.42, .52);
     const text = reduced ? p : fade(.79, 1);
     el.style.clipPath = 'none';
     el.style.visibility = bg > 0 ? '' : 'hidden';
@@ -80,12 +80,12 @@
     // le texte monte depuis le bas, comme le t-shirt, au rythme du défilement
     const info = el.querySelector('.project-info');
     if (info) {
-      const r = reduced ? 1 : Math.max(0, Math.min(1, (p - .74) / .26)), k = 1 - Math.pow(1 - r, 3);
+      const r = reduced ? 1 : Math.max(0, Math.min(1, (p - .44) / .56)), k = 1 - Math.pow(1 - r, 3);
       info.style.opacity = r >= 1 ? '' : String(Math.min(1, r * 2.5));
       info.style.transformOrigin = '0 100%';
       info.style.transform = k >= 1 ? '' : `translate3d(0, ${((1 - k) * 45).toFixed(2)}vh, 0)`;
     }
-    el.dispatchEvent(new CustomEvent('cr:entree', { detail: reduced ? 0 : Math.min(1, p / .76) }));
+    el.dispatchEvent(new CustomEvent('cr:entree', { detail: reduced ? 0 : Math.min(1, p / .5) }));
   }
 
   function setup() {
@@ -157,7 +157,7 @@
       }
       if (isWhiteZoom(el) && layers[j - 1] === shirt) {
         revealCharte(el, p);
-        if (p >= .79 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
+        if (p >= .52 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
         return;
       }
       if (el.dataset.entree === 'raccord') {
