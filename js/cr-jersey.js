@@ -149,13 +149,16 @@ function mountShirt() {
     const ppmB = (vh / 2) * Math.min(1, (vw / vh) / idealAspect) / (1.6 * Math.tan(b.fov * rad / 2));
     const ppmNow = Math.exp(Math.log(ppmB) + (Math.log(ppmG) - Math.log(ppmB)) * ez);
     const fovG = 2 * Math.atan((vh / 2) / ppmNow / RG * Math.min(1, (vw / vh) / idealAspect)) / rad;
-    const halfVis = (vw / 2) / ppmG;
     const yaw = 0;                                              // de face
     // dézoom centré sur le logo du premier maillot : le logo reste au centre de l'écran pendant le recul,
     // puis glisse vers sa place dans le bloc (déplacement en pixels lié au recul, surtout en fin de mouvement)
     const LX = 0.102, LY = 1.485;
-    // Rapprocher les centres sans modifier le cadrage, la taille ni la hauteur des maillots.
+    // Le premier maillot suit sa trajectoire vers le groupe final. Au départ,
+    // la manche du suivant reste hors cadre, même sur un écran très large.
     const Sd = S * .78, SHd = SHG;
+    const halfView = vw / (2 * ppmB);
+    const startGap = Math.max(S, LX + .32 + 1.15 * halfView); // demi-maillot et marge de perspective
+    const extraGap = (startGap - Sd) * (1 - sm((ez - .08) / .92));
     const rowSy = row => baseSy + (rows - 1 - row) * SHd;
     const sx0 = (0 - (cols - 1) / 2) * Sd, sy0 = rowSy(0);
     const g = ez * ez;
@@ -170,8 +173,8 @@ function mountShirt() {
       if (k === 0) {
         x = -s0x; y = YC - s0y; tzz = b.tz * (1 - ez);
       } else {
-        // déjà à sa place, juste à côté du premier maillot (hors champ pendant le gros plan) : le dézoom le révèle
-        const px = s0x + (sx - sx0), py = s0y + (sy - sy0);
+        // Les colonnes se resserrent au rythme du dézoom, sans déplacer le premier maillot.
+        const px = s0x + (sx - sx0) + col * extraGap, py = s0y + (sy - sy0);
         x = -px; y = YC - py;
       }
       let cover = 1;
