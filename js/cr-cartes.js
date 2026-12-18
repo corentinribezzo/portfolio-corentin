@@ -121,7 +121,11 @@ function apply() {
     // et il ne reste que le logo cr.
     const u = clamp((scrub - .1) / .8), sl = u * u * (3 - 2 * u);
     const z = smooth(scrub - 1);
-    const logoW = Math.min(W * .9, H * .85 * 234 / 130);
+    // agrandissement ancré en bas à gauche du cr. : ce coin reste fixe, le logo grandit vers le haut et la droite
+    const h0 = width / IDEAL, mk = width * MARK.width;
+    const ax = (desk ? left + width / 2 : W / 2) - width / 2 + MARK.x * width;
+    const ay = top + MARK.y * h0 + mk * 130 / 234;
+    const logoW = Math.max(mk, Math.min(W * .9, W - ax - W * .05, (ay - H * .06) * 234 / 130));
     const endW = logoW / MARK.width;
     const markOff = w => ({ x: MARK.x * w + w * MARK.width / 2 - w / 2, y: MARK.y * w / IDEAL + w * MARK.width * 130 / 234 / 2 - w / IDEAL / 2 });
     const cx0 = desk ? left + width / 2 : W / 2, cy0 = top + width / IDEAL / 2;
@@ -130,11 +134,11 @@ function apply() {
     const cx1 = W / 2 - off.x, cy1 = H / 2 - off.y;
     const w0 = width;
     const wz = Math.exp(lerp(Math.log(w0), Math.log(endW), z));
-    const g = (wz - w0) / Math.max(1, endW - w0);              // position liée à la taille : le filigrane glisse vers le centre
+    const sc = wz / w0;
     montage = {
       z, sl,
       verso: { w: w0, cx: cx0 - sl * D, cy: cy0, on: sl < 1 },
-      recto: { w: wz, cx: z > 0 ? lerp(cx0, cx1, g) : cx0 + (1 - sl) * D, cy: z > 0 ? lerp(cy0, cy1, g) : cy0, on: sl > 0 }
+      recto: { w: wz, cx: z > 0 ? ax + (cx0 - ax) * sc : cx0 + (1 - sl) * D, cy: z > 0 ? ay + (cy0 - ay) * sc : cy0, on: sl > 0 }
     };
     montage.width = montage.recto.w; montage.cx = montage.recto.cx; montage.cy = montage.recto.cy;
     turn = 180;
@@ -176,7 +180,7 @@ function apply() {
     const m = montage;
     if (m) {
       placeV(viewer, m.verso.w, m.verso.cx, m.verso.cy, 180, ready && entry > 0 && m.verso.on ? 1 : 0);
-      if (twin) placeV(twin, m.recto.w, m.recto.cx, m.recto.cy, 0, twinReady && m.recto.on ? 1 - ramp(m.z, .62, .95) : 0);
+      if (twin) placeV(twin, m.recto.w, m.recto.cx, m.recto.cy, 0, twinReady && m.recto.on ? 1 - ramp(m.z, .06, .38) : 0);
     }
   } else if (viewer) {
     const ppm = bigW / CARD_W;
@@ -200,12 +204,12 @@ function apply() {
     bigLogo.style.transform = `translate(${(cx - w / 2 + MARK.x * w).toFixed(2)}px, ${(cy - w / IDEAL / 2 + MARK.y * w / IDEAL).toFixed(2)}px)`;
     // il se pose d'abord dans la teinte du filigrane (#191919 sur la carte noire), invisible tant que la carte est là,
     // puis passe au noir pendant que la carte s'efface
-    bigLogo.style.opacity = m ? ramp(m.z, .48, .58).toFixed(3) : '0';
-    bigLogo.style.filter = m ? `invert(${(25 / 255 * (1 - ramp(m.z, .62, .95))).toFixed(4)})` : '';
+    bigLogo.style.opacity = m ? ramp(m.z, 0, .05).toFixed(3) : '0';
+    bigLogo.style.filter = m ? `invert(${(25 / 255 * (1 - ramp(m.z, .06, .38))).toFixed(4)})` : '';
     // tant que la carte est là, le logo est coupé à ses bords (le filigrane déborde de la carte), puis libéré en s'effaçant
     if (m) {
       const lx = cx - w / 2 + MARK.x * w, ly = cy - w / IDEAL / 2 + MARK.y * w / IDEAL, lh = lw * 130 / 234;
-      const f = 1 - ramp(m.z, .62, .95);
+      const f = 1 - ramp(m.z, .06, .38);
       const cl = Math.max(0, (cx - w / 2) - lx), cr = Math.max(0, (lx + lw) - (cx + w / 2));
       const ct = Math.max(0, (cy - w / IDEAL / 2) - ly), cb = Math.max(0, (ly + lh) - (cy + w / IDEAL / 2));
       bigLogo.style.clipPath = f > 0 ? `inset(${(ct * f).toFixed(1)}px ${(cr * f).toFixed(1)}px ${(cb * f).toFixed(1)}px ${(cl * f).toFixed(1)}px)` : '';
@@ -215,8 +219,8 @@ function apply() {
     if (info) {
       const zz = m ? m.z : 0, sh = parseFloat(info.dataset.shift) || 0;
       if (zz > 0 || info.dataset.sortie) {
-        info.style.translate = `0 ${(sh - zz * H * .55).toFixed(2)}px`;
-        info.style.opacity = zz > 0 ? (1 - ramp(zz, 0, .45)).toFixed(3) : '';
+        info.style.translate = `0 ${(sh - ramp(zz, 0, .25) * H * .12).toFixed(2)}px`;
+        info.style.opacity = zz > 0 ? (1 - ramp(zz, 0, .18)).toFixed(3) : '';
         info.dataset.sortie = zz > 0 ? '1' : '';
       }
     }
