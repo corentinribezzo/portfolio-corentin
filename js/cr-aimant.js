@@ -252,7 +252,7 @@
     // Un seul mouvement continu, sans palier : le carré s'étend, puis le logo grandit en changeant
     // de couleur en fondu, jusqu'à la dernière déclinaison, où l'ouverture s'arrête.
     const keyframes = [
-      { to: introEnd(), ms: 2600, hold: 0 }
+      { to: introEnd(), ms: 3600, hold: 0 }
     ];
     let prev = from, total = 0;
     const segments = [];
