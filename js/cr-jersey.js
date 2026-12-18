@@ -3,7 +3,8 @@ const section = document.querySelector('#tshirt .cr-fit');
 const stage = section?.querySelector('.cr-view');
 const fallback = stage?.querySelector('.cr-art');
 const zoom = stage?.querySelector('input[type="checkbox"]');
-let riseTurn = 0, zoomAmount = 0, scrubT = 0, whiteZoom = 0, refreshFrame = () => {};
+const TURN = 10;                                             // amplitude des rotations (degrés)
+let riseTurn = -TURN, zoomAmount = 0, scrubT = 0, whiteZoom = 0, refreshFrame = () => {};
 const selected = () => section.querySelector('input[name="cr-coloris"]:checked');
 
 
@@ -84,7 +85,7 @@ function mountShirt() {
     const fov = 2 * Math.atan(Math.exp(lerp(Math.log(ta), Math.log(tb)))) / rad;
     const tx = lerp(a.tx, b.tx), ty = lerp(a.ty, b.ty), tz = lerp(a.tz, b.tz);
     twin.style.height = viewer.style.height; twin.style.bottom = viewer.style.bottom;
-    const place = (v, name, dx, visible) => {
+    const place = (v, name, dx, visible, turn = 0) => {
       const swapped = role.get(v) !== name;
       if (swapped) { role.set(v, name); v.variantName = name; }
       let angle = fov, x = tx + dx, y = ty, cover = 1;
@@ -106,16 +107,15 @@ function mountShirt() {
       }
       v.style.transform = cover > 1 ? `scale(${cover})` : '';
       v.fieldOfView = angle.toFixed(5) + 'deg';
-      // rotation : celle de la montée (riseTurn), puis pendant le zoom sur le logo un léger pivot en sens inverse,
-      // qui revient de face en fin de zoom — la caméra tourne autour du logo, qui reste au centre
-      const turn = riseTurn + (T <= 1 ? 22 * Math.sin(Math.PI * e) * (1 - e * 0.35) : 0);
+      // rotation (degrés, négatif = t-shirt tourné vers la droite) ; la caméra pivote autour du logo, qui reste au centre
       v.cameraOrbit = `${turn.toFixed(2)}deg 90deg 1.6m`;
       v.cameraTarget = `${x.toFixed(6)}m ${y.toFixed(6)}m ${tz.toFixed(4)}m`;
       if (swapped || z > 0) v.jumpCameraToGoal();
       v.style.opacity = visible ? '1' : '0';
     };
     if (T <= 1 || !twinReady) {
-      place(viewer, names[Math.max(0, Math.min(names.length - 1, Math.round(T - 1)))] || names[0], 0, true);
+      // montée : le t-shirt tourne légèrement vers la droite (riseTurn) ; zoom : il revient vers la gauche, logo de face
+      place(viewer, names[Math.max(0, Math.min(names.length - 1, Math.round(T - 1)))] || names[0], 0, true, riseTurn * (1 - e));
       if (twinReady) twin.style.opacity = '0';
       return;
     }
@@ -129,8 +129,11 @@ function mountShirt() {
     const halfW = 1.6 * Math.tan(fov * rad / 2) * Math.min(vw / vh, desk.matches ? 9 : vw / vh);
     const D = Math.max(halfW + 0.42, 0.66);
     const cur = pair[i % 2], nxt = pair[(i + 1) % 2];
-    place(cur, names[i], s2 * D, s2 < 1);                      // caméra vers la droite : le t-shirt courant part à gauche
-    place(nxt, names[i + 1], -(1 - s2) * D, s2 > 0);          // caméra à gauche de lui : le suivant arrive par la droite
+    // chaque changement de version : légère rotation, alternativement vers la droite puis vers la gauche ;
+    // le suivant se pose de face, logo bien lisible
+    const sg = i % 2 === 0 ? 1 : -1;
+    place(cur, names[i], s2 * D, s2 < 1, -sg * TURN * s2);     // caméra vers la droite : le t-shirt courant part à gauche
+    place(nxt, names[i + 1], -(1 - s2) * D, s2 > 0, sg * TURN * (1 - s2));   // le suivant arrive par la droite
   }
   refreshFrame = frame;
 
@@ -260,6 +263,6 @@ document.getElementById('tshirt')?.addEventListener('cr:montee', e => {
   document.querySelectorAll('#tshirt model-viewer').forEach(v => {
     v.style.translate = k >= 1 ? '' : `0 ${((1 - k) * 75).toFixed(2)}%`;
   });
-  riseTurn = -(1 - k) * 22;
+  riseTurn = TURN * 0.8 * (1 - k) - TURN * k;                  // de légèrement à gauche à légèrement à droite
   refreshFrame();
 });
