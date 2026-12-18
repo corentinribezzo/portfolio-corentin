@@ -116,7 +116,7 @@ function apply() {
     const top = curBottom + gap + (1 - k) * (H - finalTop + 20);
     tx = (desk ? left + width / 2 : W / 2) - W / 2;
     ty = top + width / IDEAL / 2 - H / 2;
-    turn = 180 * ramp(scrub, .2, .8);
+    turn = 180 + 180 * ramp(scrub, .2, .8);                   // arrive côté verso, puis se retourne
     if (desk) cartelAt = { x: left + width + W * .03, y: finalTop };
   }
 
