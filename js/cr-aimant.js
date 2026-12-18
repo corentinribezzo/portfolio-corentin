@@ -246,7 +246,9 @@
   let anim = 0, introRunning = false, introNeedsGesture = false;
   const introEnd = () => (parseInt(head.dataset.holds, 10) || 0);
   const introTarget = () => pos[1] ?? introEnd();
-  const wantsIntro = (y, dir) => desk.matches && !reduce.matches && dir > 0 &&
+  // Ouverture en deux temps, comme le reste : un geste = le carré s'étend ; un autre geste = le logo grandit et change
+  // de couleur. L'ouverture automatique d'un seul tenant est désactivée.
+  const wantsIntro = (y, dir) => false && desk.matches && !reduce.matches && dir > 0 &&
     introEnd() === 2 && y >= -2 && y < introEnd() * step - 2;
 
   // Première impulsion : toute l'ouverture se joue à une cadence constante.
