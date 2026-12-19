@@ -60,7 +60,7 @@
   .cr-start:focus-visible { outline-color: #000 }
   .cr-head { position: relative }
   /* Boutons flottants précédent / suivant */
-  .cr-nav { position: fixed; right: calc(var(--pad, 24px) + env(safe-area-inset-right, 0px)); bottom: calc(var(--pad, 24px) + env(safe-area-inset-bottom, 0px)); z-index: 60; display: flex; gap: 8px; color: #000; transition: color .35s }
+  .cr-nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--pad, 24px) + env(safe-area-inset-bottom, 0px)); z-index: 60; display: flex; gap: 8px; color: #000; transition: color .35s }
   .cr-nav[hidden] { display: none }
   .cr-nav[data-ton="sombre"] { color: #fff }
   .cr-nav-btn { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; transition: opacity .2s, background-color .35s, color .35s, border-color .35s, transform .1s }
@@ -377,7 +377,7 @@
 </nav>
 
 <main>
-  <header class="project-head cr-head" data-holds="1" data-duree="0,6000">
+  <header class="project-head cr-head" data-holds="1" data-duree="0,6000" data-holds-desk="1" data-duree-desk="0,3000" data-holds-mobile="1" data-duree-mobile="0,6000">
     <div class="project-grid">
       <div class="project-tile project-tile--cr"><h1 class="sr-only">cr. — Corentin Ribezzo</h1><img src="/img/logo-cr.png?v=1796945137" alt="Logo cr."></div>
     </div>
@@ -466,7 +466,7 @@
 
 <script src="/js/main.js?v=20261216"></script>
 <script type="module" src="/js/cr-jersey.js?v=20261219b"></script>
-<script src="/js/cr-aimant.js?v=61" defer></script>
+<script src="/js/cr-aimant.js?v=62" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=25"></script>
 </body>
 </html>

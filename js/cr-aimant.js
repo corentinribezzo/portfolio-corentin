@@ -91,11 +91,12 @@
     if (head.parentNode !== panel) panel.prepend(head);                // le carré de marque devient la première vue
     root.classList.add('cr-pin');
     // t-shirt : étapes différentes selon l'écran (ordinateur : présentation des 4 maillots ; mobile : carrousel)
-    if (shirt?.dataset.holdsMobile) {
+    [shirt, head].forEach(el => {
+      if (!el?.dataset.holdsMobile) return;
       const m = !desk.matches;
-      shirt.dataset.holds = m ? shirt.dataset.holdsMobile : shirt.dataset.holdsDesk;
-      shirt.dataset.duree = m ? shirt.dataset.dureeMobile : shirt.dataset.dureeDesk;
-    }
+      el.dataset.holds = m ? el.dataset.holdsMobile : el.dataset.holdsDesk;
+      el.dataset.duree = m ? el.dataset.dureeMobile : el.dataset.dureeDesk;
+    });
     layers = [head, ...panel.querySelectorAll(':scope > .part')].filter(el => !el.hidden);
     // une vue peut avoir des étapes en plus (data-holds) : elle reste affichée pendant ces défilements
     // (ex. t-shirt : zoom sur le logo puis une version par défilement) avant que la suivante ne se dévoile
@@ -352,6 +353,14 @@
     const dir = Math.sign(e.deltaY);
     if (!dir || !layers.length || document.body.classList.contains('menu-open')) return;
     const y = scrollY - start;
+    // Ordinateur : on ne navigue plus à la molette / au pavé tactile dans la mise en scène, seulement avec les boutons
+    // flottants (ou les flèches du clavier). Au-delà de la dernière vue, défilement normal vers le pied de page.
+    if (desk.matches) {
+      const last = (stops - 1) * step;
+      const free = (dir > 0 && y >= last - 2) || (dir < 0 && y > last + 2);
+      if (!free && y > -2) e.preventDefault();
+      return;
+    }
     const now = performance.now(), d = Math.abs(e.deltaY);
     // On bloque uniquement pendant l'ouverture automatique. Dès que la
     // première vue est en place, tout geste est accepté, même un départ très léger.
