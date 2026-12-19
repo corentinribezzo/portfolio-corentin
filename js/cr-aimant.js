@@ -444,6 +444,19 @@
     + `<button type="button" class="cr-nav-btn" data-dir="1" aria-label="Étape suivante"></button>`;
   document.body.append(nav);
   const [btnPrev, btnNext] = nav.querySelectorAll('button');
+  // partie charte graphique : le bouton de téléchargement rejoint les boutons flottants, au milieu
+  const pageDl = document.querySelector('#presentation .cr-dl');
+  const navDl = document.createElement('a');
+  navDl.className = 'cr-nav-btn is-texte cr-nav-dl';
+  if (pageDl) {
+    navDl.href = pageDl.getAttribute('href');
+    navDl.setAttribute('download', pageDl.getAttribute('download') || '');
+    navDl.setAttribute('aria-label', pageDl.getAttribute('aria-label') || 'Charte graphique');
+    navDl.innerHTML = 'Charte graphique' + svg('M7 1v19.5M1 14.5l6 6 6-6', '0 0 14 22');
+    navDl.hidden = true;
+    btnPrev.after(navDl);
+    pageDl.closest('p')?.classList.add('cr-dl-page');            // le bouton de la page est masqué (il vit dans la barre)
+  }
   // bouton « Démarrer la visite » sous le carré de marque
   const tileEl = head?.querySelector('.project-tile--cr');
   const startBtn = document.createElement('button');
@@ -490,6 +503,7 @@
     const key = (carousel ? 'c' : 'v') + (charte ? 't' : '');
     if (key !== navKey) {
       navKey = key;
+      navDl.hidden = !charte || !pageDl;
       btnPrev.innerHTML = carousel ? ICONS.left : ICONS.up;
       btnNext.innerHTML = charte ? 'Voir la carte de visite' + ICONS.down : carousel ? ICONS.right : ICONS.down;
       btnNext.classList.toggle('is-texte', charte);
