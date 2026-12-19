@@ -503,7 +503,7 @@
     btnPrev.disabled = u <= .02;
     // carrousel des t-shirts : flèches gauche / droite ; ailleurs : haut / bas
     const ti = layers.indexOf(shirt), tt = ti >= 0 ? u - pos[ti] : -9, holds = +(shirt?.dataset.holds || 0);
-    const carousel = !desk.matches && tt > .98 && tt < holds + .02;    // mobile : gros plan, description, puis carrousel
+    const carousel = !desk.matches && tt > -.02 && tt < holds + .02;   // mobile : carrousel dès le premier t-shirt
     // partie charte graphique (texte affiché) : bouton texte à la place de la flèche
     const pres = layers.find(isWhiteZoom), pi = pres ? pos[layers.indexOf(pres)] : -9;
     const charte = Math.abs(u - pi) < .02;

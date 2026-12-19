@@ -419,23 +419,13 @@ document.getElementById('presentation')?.addEventListener('cr:entree', e => {
 // à 2, les coloris sont groupés avant le zoom sur le point blanc.
 const part = document.getElementById('tshirt');
 const side = section?.querySelector('.cr-side');
-const descPart = part?.querySelector('.cr-desc-part');
 if (part && section) part.addEventListener('cr:defile', e => {
   let t = e.detail;
   // Plus d'étape de zoom : la vue par défaut est le gros plan sur le logo.
   // Ordinateur : gros plan (T = 1), puis présentation des maillots (T = 2).
-  // Mobile : gros plan, puis la description sur une partie blanche qui monte (0 → 1) et redescend pendant que le
-  // carrousel passe au t-shirt suivant (1 → 2), etc. (T = 2 + rang du t-shirt)
+  // Mobile : carrousel de gros plans (T = 2 + rang du t-shirt).
   const deskM = matchMedia('(min-width: 821px)').matches;
-  if (!deskM) {
-    const d = t <= 1 ? Math.max(0, t) : Math.max(0, 2 - t), k = d * d * (3 - 2 * d);
-    if (descPart) {
-      descPart.style.transform = `translate3d(0, ${((1 - k) * 100).toFixed(2)}%, 0)`;
-      descPart.style.visibility = k > 0 ? 'visible' : 'hidden';
-      descPart.setAttribute('aria-hidden', k > .5 ? 'false' : 'true');
-    }
-    t = 2 + Math.max(0, t - 1);
-  } else t = 1 + t;
+  t = deskM ? 1 + t : 2 + t;                                   // mobile : carrousel dès le premier t-shirt
   scrubT = t;
   zoomAmount = 1;
   if (side) {
