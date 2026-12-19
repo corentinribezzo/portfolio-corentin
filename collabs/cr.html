@@ -91,7 +91,7 @@
   .cr-panneau p { margin: 0; font-size: clamp(15px, 1.45vw, 22px); line-height: 1.3; letter-spacing: -.02em }
   /* ordinateur : les t-shirts sont repoussés vers la gauche */
   #tshirt .cr-fit { transition: translate .45s cubic-bezier(.65, 0, .35, 1) }
-  html.cr-pousse #tshirt .cr-fit { translate: calc((100vw - 30vw - var(--pad, 24px)) / -2 * 1.15) 0 }
+  html.cr-pousse #tshirt .cr-fit { translate: calc((100vw - 30vw - var(--pad, 24px)) / -2 * .45) 0 }
   /* mobile : un carré vert dans la barre du haut, à droite, qui scintille ; le menu descend du haut (blanc, texte noir)
      et pousse le t-shirt vers le bas ; ouvert : croix noire */
   @keyframes cr-scintille { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
@@ -521,7 +521,7 @@
 
 
 <script src="/js/main.js?v=20261216"></script>
-<script type="module" src="/js/cr-jersey.js?v=20261219n"></script>
+<script type="module" src="/js/cr-jersey.js?v=20261219o"></script>
 <script src="/js/cr-aimant.js?v=76" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=26"></script>
 </body>

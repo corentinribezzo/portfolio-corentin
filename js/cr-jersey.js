@@ -4,6 +4,7 @@ const stage = section?.querySelector('.cr-view');
 const fallback = stage?.querySelector('.cr-art');
 const zoom = stage?.querySelector('input[type="checkbox"]');
 const TURN = 10;                                             // amplitude des rotations (degrés)
+let pushK = 0;                                               // menu ouvert : maillots resserrés (0 → 1)
 let riseTurn = matchMedia('(min-width: 821px)').matches ? -TURN : 0, zoomAmount = 0, scrubT = 0, whiteZoom = 0, refreshFrame = () => {};
 const selected = () => section.querySelector('input[name="cr-coloris"]:checked');
 
@@ -218,7 +219,7 @@ function mountShirt() {
         } else {
           // Les colonnes se resserrent au rythme du dézoom, sans déplacer le premier maillot.
           // à la sortie, les maillots se resserrent derrière le premier (illusion d'accélération)
-          const squeeze = 1 - .6 * sm(whiteZoom / .8);
+          const squeeze = (1 - .6 * sm(whiteZoom / .8)) * (1 - .45 * sm(pushK));   // menu ouvert : maillots mis de côté, resserrés
           const px = s0x + ((sx - sx0) + col * extraGap) * squeeze, py = s0y + (sy - sy0);
           x = -px; y = YC - py;
         }
@@ -460,3 +461,21 @@ document.getElementById('tshirt')?.addEventListener('cr:montee', e => {
   riseTurn = matchMedia('(min-width: 821px)').matches ? TURN * 0.8 * (1 - k) - TURN * k : TURN * 0.8 * (1 - k);
   refreshFrame();
 });
+
+// Menu déplié (classe cr-pousse) : les maillots se resserrent en même temps qu'ils sont poussés de côté
+(() => {
+  let target = 0, raf = 0, t0 = 0, from = 0;
+  const DUR = 450;
+  const tick = now => {
+    const x = Math.min(1, (now - t0) / DUR);
+    pushK = from + (target - from) * x;
+    refreshFrame();
+    raf = x < 1 ? requestAnimationFrame(tick) : 0;
+  };
+  new MutationObserver(() => {
+    const next = document.documentElement.classList.contains('cr-pousse') ? 1 : 0;
+    if (next === target) return;
+    target = next; from = pushK; t0 = performance.now();
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+})();
