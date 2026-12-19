@@ -230,6 +230,7 @@
   // Blocage franc : un geste de molette / pavé tactile = une vue. Le défilement s'arrête sur chaque vue ;
   // il faut un nouveau geste pour passer à la suivante (l'inertie du pavé tactile est ignorée).
   // Durée d'une étape (ms) : data-duree sur la vue, une valeur par étape interne (« 700,1600 ») ; 750 par défaut
+  const REACT = .75;                                           // animations plus réactives
   function duration(fromStop, toStop) {
     const unit = Math.min(fromStop, toStop);                   // étape parcourue : de unit à unit + 1
     for (let j = layers.length - 1; j >= 0; j--) {
@@ -237,9 +238,11 @@
         const list = (layers[j].dataset.duree || '').split(',').map(Number);
         const k = unit - pos[j];                                // -1 = entrée de la vue, 0… = étapes internes
         // Réserver au moins 3,64 s aux maillots, puis 1,56 s à la charte.
-        if (k === -1 && isWhiteZoom(layers[j])) return Math.max(5200, list[0] || 0);
+        if (k === -1 && isWhiteZoom(layers[j])) return Math.max(3600, list[0] || 0) * REACT;
         const v = list[k + 1];
-        return v > 0 ? v : 750;
+        // l'ouverture (carré + déclinaisons) garde son rythme : une couleur toutes les 2 s
+        if (layers[j] === head && k === 0) return v;
+        return (v > 0 ? v : 750) * REACT;
       }
     }
     return 750;
@@ -298,14 +301,14 @@
     cancelAnimationFrame(anim);
     if (reduce.matches) { scrollTo({ top, behavior: 'instant' }); return; }
     const from = scrollY, t0 = performance.now();
-    root.style.scrollSnapType = 'none';                          // mobile : l'aimantation natif ne doit pas contrarier le glissement
+    root.classList.add('cr-glisse');                          // mobile : l'aimantation natif ne doit pas contrarier le glissement
     // Le glissement et le zoom ont déjà chacun leur accélération dans cr-jersey.js.
     const ease = zoom ? x => x : x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     const tick = now => {
       const x = Math.min(1, (now - t0) / dur);
       scrollTo({ top: from + (top - from) * ease(x), behavior: 'instant' });
       if (x < 1) anim = requestAnimationFrame(tick);
-      else root.style.scrollSnapType = '';
+      else root.classList.remove('cr-glisse');
     };
     anim = requestAnimationFrame(tick);
   }
@@ -315,7 +318,7 @@
     const dur = duration(Math.round(y), next);
     until = performance.now() + dur + 50;
     const entering = layers[pos.indexOf(dir > 0 ? next : next + 1)];
-    glide(start + next * step, dur, isWhiteZoom(entering));
+    glide(start + next * step, dur, isWhiteZoom(entering) || Math.max(next, Math.round(y)) <= 1);   // ouverture : rythme régulier
     return dur;
   }
   function inStage(dir) {
@@ -417,11 +420,29 @@
   nav.className = 'cr-nav';
   nav.setAttribute('role', 'group');
   nav.setAttribute('aria-label', 'Navigation du projet');
-  const arrow = d => `<svg viewBox="0 0 22 14" aria-hidden="true"><path d="${d}"/></svg>`;
-  nav.innerHTML = `<button type="button" class="cr-nav-btn" data-dir="-1" aria-label="Étape précédente">${arrow('M21 7H1.5M7.5 1l-6 6 6 6')}</button>`
-    + `<button type="button" class="cr-nav-btn" data-dir="1" aria-label="Étape suivante">${arrow('M1 7h19.5M14.5 1l6 6-6 6')}</button>`;
+  const svg = (d, vb = '0 0 22 14') => `<svg viewBox="${vb}" aria-hidden="true"><path d="${d}"/></svg>`;
+  const ICONS = {
+    up: svg('M7 21V1.5M1 7.5l6-6 6 6', '0 0 14 22'), down: svg('M7 1v19.5M1 14.5l6 6 6-6', '0 0 14 22'),
+    left: svg('M21 7H1.5M7.5 1l-6 6 6 6'), right: svg('M1 7h19.5M14.5 1l6 6-6 6')
+  };
+  nav.innerHTML = `<button type="button" class="cr-nav-btn" data-dir="-1" aria-label="Étape précédente"></button>`
+    + `<button type="button" class="cr-nav-btn" data-dir="1" aria-label="Étape suivante"></button>`;
   document.body.append(nav);
   const [btnPrev, btnNext] = nav.querySelectorAll('button');
+  // bouton « Démarrer la visite » sous le carré de marque
+  const tileEl = head?.querySelector('.project-tile--cr');
+  const startBtn = document.createElement('button');
+  startBtn.type = 'button';
+  startBtn.className = 'cf-submit cr-start';
+  startBtn.innerHTML = 'Démarrer la visite' + svg('M2 1.5v11l10-5.5z', '0 0 14 14');
+  document.body.append(startBtn);                              // au-dessus des couches empilées (clics garantis)
+  const placeStart = () => {
+    if (!tileEl || !head) return;
+    const r = tileEl.getBoundingClientRect();
+    startBtn.style.top = (r.bottom + 28) + 'px';
+  };
+  startBtn.addEventListener('click', () => { if (performance.now() >= until) go(1); });
+  addEventListener('resize', placeStart);
   nav.addEventListener('click', e => {
     const b = e.target.closest('.cr-nav-btn');
     if (!b || !layers.length) return;
@@ -435,14 +456,34 @@
     if (dir < 0 && y > last + 2) { glide(start + last, 900); until = performance.now() + 950; return; }
     go(dir);
   });
-  const sombre = el => el && (el.dataset.ton === 'sombre');
+  let navKey = '';
   function updateNav(u) {
     const last = stops - 1;
-    nav.hidden = !layers.length || u > last + .6;
+    placeStart();
+    // avant le départ de la visite : seul le bouton « Démarrer la visite », pas de flèches
+    const atStart = u < .02;
+    startBtn.style.opacity = atStart ? '' : String(Math.max(0, 1 - u * 8));
+    startBtn.style.visibility = u < .125 ? '' : 'hidden';
+    nav.hidden = !layers.length || atStart || u > last + .6;
     btnPrev.disabled = u <= .02;
-    // fond sombre : carré noir déployé et logo (vue d'ouverture), puis le gros plan du maillot noir avant le zoom blanc
-    const pres = layers.find(isWhiteZoom), pp = pres ? u - (pos[layers.indexOf(pres)] - 1) : -1;
-    const dark = (u >= .45 && u < pos[1] - .55) || (pp > .18 && pp < .46);
+    // carrousel des t-shirts : flèches gauche / droite ; ailleurs : haut / bas
+    const ti = layers.indexOf(shirt), tt = ti >= 0 ? u - pos[ti] : -9, holds = +(shirt?.dataset.holds || 0);
+    const carousel = tt > 1.98 && tt < holds + .02;
+    // partie charte graphique (texte affiché) : bouton texte à la place de la flèche
+    const pres = layers.find(isWhiteZoom), pi = pres ? pos[layers.indexOf(pres)] : -9;
+    const charte = Math.abs(u - pi) < .02;
+    const key = (carousel ? 'c' : 'v') + (charte ? 't' : '');
+    if (key !== navKey) {
+      navKey = key;
+      btnPrev.innerHTML = carousel ? ICONS.left : ICONS.up;
+      btnNext.innerHTML = charte ? 'Voir la carte de visite' + ICONS.down : carousel ? ICONS.right : ICONS.down;
+      btnNext.classList.toggle('is-texte', charte);
+      btnPrev.setAttribute('aria-label', carousel ? 'T-shirt précédent' : 'Étape précédente');
+      btnNext.setAttribute('aria-label', charte ? 'Voir la carte de visite' : carousel ? 'T-shirt suivant' : 'Étape suivante');
+    }
+    // fond sombre : carré noir déployé et logo (ouverture), puis le gros plan du maillot noir avant le zoom blanc
+    const pp = pres ? u - (pi - 1) : -1;
+    const dark = (u >= .2 && u < pos[1] - .55) || (pp > .3 && pp < .5);
     nav.dataset.ton = dark ? 'sombre' : 'clair';
   }
   // Mobile : on navigue avec les boutons plutôt qu'au doigt dans la mise en scène (au-delà, défilement normal)
@@ -497,8 +538,9 @@
   head.append(grow);
   let base = null;
   head.addEventListener('cr:defile', e => {
-    // étape 1 (0 → 1) : le carré s'étend ; étape 2 (1 → 2) : les couleurs défilent et le logo grandit, progressivement
-    const T = Math.max(0, Math.min(2, e.detail));
+    // une seule étape, jouée d'un trait au départ de la visite : le carré s'étend et, en même temps, le logo grandit ;
+    // les déclinaisons se succèdent toutes les 2 s (T va de 0 à 2 ; l'étape dure 2 s par déclinaison)
+    const T = Math.max(0, Math.min(2, e.detail * 2 / (+head.dataset.holds || 2)));
     if (T <= 0) { grow.style.display = 'none'; tile.style.visibility = ''; base = null; return; }
     if (!base) {
       const h = head.getBoundingClientRect(), r = tile.getBoundingClientRect(), cs = getComputedStyle(tile);
@@ -514,19 +556,21 @@
       if (getComputedStyle(head).position === 'static') head.style.position = 'relative';
     }
     // 1) agrandissement du carré
-    const t = Math.min(1, T), e2 = t * t * (3 - 2 * t), lerp = (a, b) => a + (b - a) * e2;
+    const t = Math.min(1, T / .4), e2 = t * t * (3 - 2 * t), lerp = (a, b) => a + (b - a) * e2;
     grow.style.display = 'block';
     grow.style.left = lerp(base.x, 0) + 'px';
     grow.style.top = lerp(base.y, 0) + 'px';
     grow.style.width = lerp(base.w, base.W) + 'px';
     grow.style.height = lerp(base.h, base.H) + 'px';
     // 2) déclinaisons : fondu continu de l'une à l'autre, sans palier, et logo qui grandit en même temps
-    const n = imgs.length - 1, q = Math.max(0, Math.min(1, T - 1)), v = q * n;
-    const i = Math.min(n - 1, Math.floor(v)), m = v - i;
+    const n = imgs.length - 1, q = Math.max(0, Math.min(1, T / 2)), v = q * n;
+    const i = Math.min(n - 1, Math.floor(v - 1e-9)), f = v - i;
+    // chaque déclinaison reste affichée, puis passe à la suivante en fondu sur le dernier quart de son intervalle
+    const mm = Math.max(0, Math.min(1, (f - .75) / .25)), m = q >= 1 ? 1 : mm * mm * (3 - 2 * mm);
     const size = base.lw + (base.tw - base.lw) * (q * q * (3 - 2 * q));
     imgs.forEach((img, k) => {
       img.style.width = size + 'px';
-      img.style.opacity = T <= 1 ? (k ? 0 : 1) : k === i ? (m >= 0.999 ? 0 : 1) : k === i + 1 ? m : 0;   // la suivante se pose par-dessus (pas de creux), puis la précédente est masquée
+      img.style.opacity = T <= 0 ? (k ? 0 : 1) : k === i ? (m >= 0.999 ? 0 : 1) : k === i + 1 ? m : 0;   // la suivante se pose par-dessus (pas de creux), puis la précédente est masquée
     });
     tile.style.visibility = 'hidden';
   });

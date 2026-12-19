@@ -59,28 +59,30 @@ function mountShirt() {
     const rad = Math.PI / 180;
     const r = stage.getBoundingClientRect(), W = r.width, H = Math.max(1, r.height), aspect = W / H;
     let fov, tx, ty;
+    const SH = 0.69, YC = 1.303, TOPY = YC + SH / 2;            // t-shirt : hauteur, centre, haut du col (m)
+    const side = section.querySelector('.cr-side');
     if (desk.matches) {
-      // ordinateur : t-shirt décalé vers la gauche, le texte occupe la droite ; en gros plan, logo centré
-      fov = z ? 9 : 24;
-      const half = 1.6 * Math.tan(fov * rad / 2);
+      // ordinateur : t-shirt plus grand, son haut aligné sur la marge du dessus (comme le texte, à droite) ;
+      // en gros plan, logo centré
+      const M = Math.round(H * .1);
+      if (side) { side.style.top = M + 'px'; side.style.bottom = ''; }
+      fov = z ? 9 : 21;
+      const half = 1.6 * Math.tan(fov * rad / 2), ppm = (H / 2) / half;
       tx = z ? 0.102 : half * aspect * 0.2;
-      ty = z ? 1.485 : 1.46;
+      ty = z ? 1.485 : TOPY - (H / 2 - M) / ppm;
     } else {
-      // mobile : t-shirt sur toute la largeur de l'écran, descendu dans la vue ; la zone 3D s'arrête net
-      // au-dessus du texte (le bas du t-shirt est coupé par ce bord), avec un espace avant le texte
-      const side = section.querySelector('.cr-side');
-      const GAP = 24;
-      const Hv = Math.max(120, (side ? side.getBoundingClientRect().top - r.top : H) - GAP);
-      viewer.style.height = Hv + 'px'; viewer.style.bottom = 'auto';
-      const SW = 0.6, SH = 0.69, YC = 1.303, VIS = 0.72;          // t-shirt : largeur, hauteur, centre (m) ; part visible
-      const ppm = z ? W / 0.28 : W / SW;
-      const top = Hv - VIS * SH * ppm;
-      // en gros plan, le logo est centré sur l'écran (et non sur la zone 3D, plus courte que l'écran)
-      const off = z ? Math.max(0, innerHeight / 2 - r.top - Hv / 2) : top + SH * ppm / 2 - Hv / 2;
-      // en portrait, model-viewer élargit lui-même le champ (pour un format plus étroit que idealAspect) : on compense
-      fov = 2 * Math.atan((Hv / 2) / ppm / 1.6 * Math.min(1, (W / Hv) / idealAspect)) / rad;
+      // mobile : t-shirt plus grand, en haut (marge du dessus respectée), coupé net au-dessus du texte, qui suit juste
+      // dessous ; la vue 3D occupe tout l'écran (le bas est masqué au repos, dévoilé pendant le zoom)
+      const M = 16, GAP = 24, VIS = 0.7;
+      const ppm0 = W / 0.54;
+      const cut = M + VIS * SH * ppm0;
+      if (side) { side.style.top = (cut + GAP) + 'px'; side.style.bottom = 'auto'; }
+      viewer.style.height = '100%'; viewer.style.bottom = '0px';
+      section.style.setProperty('--crCut', cut + 'px');
+      const ppm = z ? W / 0.28 : ppm0;
+      fov = 2 * Math.atan((H / 2) / ppm / 1.6 * Math.min(1, aspect / idealAspect)) / rad;
       tx = z ? 0.102 : 0;
-      ty = (z ? 1.485 : YC) + off / ppm;
+      ty = z ? 1.485 : TOPY - (H / 2 - M) / ppm;
     }
     return { fov, tx, ty, tz: z ? 0.074 : 0 };
   }
@@ -88,13 +90,17 @@ function mountShirt() {
   function frame() {
     if (desk.matches) { viewer.style.height = '100%'; viewer.style.bottom = '0px'; }
     const t = Math.max(0, Math.min(1, zoomAmount)), e = t * t * (3 - 2 * t);   // adoucissement aux extrémités
-    const T = Math.max(0, Math.min(names.length, scrubT));
+    const T = Math.max(0, Math.min(names.length + 1, scrubT));
     const a = shot(0), b = shot(1), rad = Math.PI / 180, lerp = (x, y) => x + (y - x) * e;
     // champ interpolé en échelle logarithmique : le rapprochement paraît régulier
     const ta = Math.tan(a.fov * rad / 2), tb = Math.tan(b.fov * rad / 2);
     const fov = 2 * Math.atan(Math.exp(lerp(Math.log(ta), Math.log(tb)))) / rad;
     const tx = lerp(a.tx, b.tx), ty = lerp(a.ty, b.ty), tz = lerp(a.tz, b.tz);
     others.forEach(v => { v.style.height = viewer.style.height; v.style.bottom = viewer.style.bottom; });
+    // mobile : au repos, le t-shirt est coupé net au-dessus du texte ; pendant le zoom, il prend tout l'écran
+    const cutPx = parseFloat(section.style.getPropertyValue('--crCut')) || 0;
+    const clip = !desk.matches && cutPx && T < 1 ? `inset(0 0 ${((stage.clientHeight - cutPx) * (1 - e)).toFixed(1)}px 0)` : '';
+    views.forEach(v => { v.style.clipPath = clip; });
     const place = (v, name, dx, visible, turn = 0) => {
       const swapped = role.get(v) !== name;
       if (swapped) { role.set(v, name); v.variantName = name; }
@@ -105,7 +111,7 @@ function mountShirt() {
         const dotX = 0.1223, dotY = 1.4757;
         const w = stage.clientWidth, h = stage.clientHeight, vh = Math.max(1, v.clientHeight);
         const tan = Math.tan(fov * rad / 2);
-        const ppm = vh * Math.min(1, w / vh / idealAspect) / (2 * RG * tan);
+        const ppm = vh * Math.min(1, w / vh / idealAspect) / (2 * 1.6 * tan);
         // Les 7 mm au centre du carré remplissent la vue. Sur mobile, le cadre
         // recouvre aussi la zone qui contenait le texte sous le modèle.
         const scale = Math.pow(Math.max(w, h) / (0.007 * ppm), z);
@@ -130,104 +136,51 @@ function mountShirt() {
       shadows.forEach(s => { s.style.opacity = '0'; });
       return;
     }
-    // Le dézoom révèle les autres coloris autour du premier logo.
-    const sP = Math.max(0, Math.min(1, T - 1));
+    // Dézoom (T 1 → 2), centré sur le logo, jusqu'au t-shirt entier qui prend toute la place disponible ;
+    // puis carrousel (T 2 → 2 + n − 1) : un t-shirt par vue, le suivant arrive de la droite.
     const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-    const ez = sm(sP / .7);
-    const cols = desk.matches ? views.length : Math.min(2, views.length);
-    const rows = Math.ceil(views.length / cols);
-    const S = .5, SHG = .7, YC = 1.303;                        // pas de référence du cadrage (m)
-    const vw = Math.max(1, viewer.clientWidth), vh = Math.max(1, viewer.clientHeight);
-    // Une colonne par coloris sur ordinateur, deux par rangée sur mobile.
-    const scaleG = 1.08;
-    const frameStep = S * .78 / scaleG;
-    const Sd = frameStep * .92, SHd = SHG; // resserrer les colonnes sans changer la taille
-    const ppmG = desk.matches ? vw / (cols * frameStep)
-                              : Math.min(scaleG * vw / (S * .78 + .50), .97 * vh / (SHd + .37));
-    // Sur écran très large, recadrer le bas du torse pour préserver les cols.
-    const CUT = desk.matches ? Math.max(1.05, 1.65 - .90 * vh / ppmG) : 1.28;
-    const baseSy = -(vh / 2) / ppmG + (YC - CUT);
-    // caméra reculée pendant le dézoom (perspective presque nulle : les maillots se voient de la même façon)
-    const RG = 1.6 + 6.4 * ez;
-    const gFov = 2 * Math.atan((vh / 2) / ppmG / RG * Math.min(1, (vw / vh) / idealAspect)) / rad;
-    // taille apparente interpolée en échelle logarithmique (pixels par mètre)
-    const ppmB = (vh / 2) * Math.min(1, (vw / vh) / idealAspect) / (1.6 * Math.tan(b.fov * rad / 2));
-    const ppmNow = Math.exp(Math.log(ppmB) + (Math.log(ppmG) - Math.log(ppmB)) * ez);
-    const fovG = 2 * Math.atan((vh / 2) / ppmNow / RG * Math.min(1, (vw / vh) / idealAspect)) / rad;
-    const yaw = 10 * ez; // légère rotation vers la gauche pendant le dézoom
-    // dézoom centré sur le logo du premier maillot : le logo reste au centre de l'écran pendant le recul,
-    // puis glisse vers sa place dans le bloc (déplacement en pixels lié au recul, surtout en fin de mouvement)
-    const LX = 0.102, LY = 1.485;
-    // Le premier maillot suit sa trajectoire vers le groupe final. Au départ,
-    // la manche du suivant reste hors cadre, même sur un écran très large.
-    const halfView = vw / (2 * ppmB);
-    const startGap = Math.max(S, LX + .32 + 1.15 * halfView); // demi-maillot et marge de perspective
-    const extraGap = (startGap - Sd) * (1 - sm((ez - .08) / .92));
-    const rowSy = row => baseSy + (rows - 1 - row) * SHd;
-    const sx0 = (0 - (cols - 1) / 2) * Sd, sy0 = rowSy(0);
+    shadows.forEach(sh => { sh.style.opacity = '0'; });
+    const vw = Math.max(1, stage.clientWidth), vh = Math.max(1, stage.clientHeight);
+    const comp = Math.min(1, (vw / vh) / idealAspect);
+    const ppmOf = f => (vh / 2) * comp / (1.6 * Math.tan(f * rad / 2));
+    const fovOf = p => 2 * Math.atan((vh / 2) * comp / p / 1.6) / rad;
+    const SW = 0.62, SHF = 0.72, YCF = 1.303, LX = 0.102, LY = 1.485;
+    const ppmF = Math.min(.92 * vw / SW, .86 * vh / SHF);       // t-shirt entier, aussi grand que possible
+    const ez = sm(Math.min(1, T - 1));
+    const ppmB = ppmOf(b.fov);
+    const ppmNow = Math.exp(Math.log(ppmB) + (Math.log(ppmF) - Math.log(ppmB)) * ez);
+    const fovNow = fovOf(ppmNow);
+    // le logo reste au centre pendant le recul, puis glisse à sa place (le t-shirt se centre)
     const g = ez * ez;
-    const Px = (LX + sx0) * ppmG * g, Pu = (LY - YC + sy0) * ppmG * g;   // position du logo (px, vers le haut)
-    const s0x = Px / ppmNow - LX, s0y = Pu / ppmNow - (LY - YC);         // centre du 1er maillot (m, à l'échelle courante)
+    const Px = LX * ppmF * g, Pu = (LY - YCF) * ppmF * g;
+    const cx0 = LX - Px / ppmNow, cy0 = LY - Pu / ppmNow;       // cible caméra du 1er t-shirt
+    // carrousel : position (en vues) avec un arrêt net sur chaque t-shirt
+    const u = Math.max(0, Math.min(names.length - 1, T - 2)), ui = Math.min(names.length - 2, Math.floor(u));
+    const c = T <= 2 ? 0 : ui + sm((u - ui - .08) / .84);
+    const viewM = vw / ppmNow;                                  // largeur d'une vue, en mètres à l'échelle courante
     views.forEach((v, k) => {
       const name = names[k];
       if (role.get(v) !== name) { role.set(v, name); v.variantName = name; }
-      const col = k % cols, row = Math.floor(k / cols);
-      const rowSize = Math.min(cols, views.length - row * cols);
-      const sx = (col - (rowSize - 1) / 2) * Sd, sy = rowSy(row);
-      let x, y, tzz = 0, ang = fovG;
-      if (k === 0) {
-        x = -s0x; y = YC - s0y; tzz = b.tz * (1 - ez);
-      } else {
-        // Les colonnes se resserrent au rythme du dézoom, sans déplacer le premier maillot.
-        const px = s0x + (sx - sx0) + col * extraGap, py = s0y + (sy - sy0);
-        x = -px; y = YC - py;
-      }
-      // Départs décalés, puis arrêt du noir au centre avant le zoom.
-      const black = name === 'noirblanc';
-      const slide = black ? sm((whiteZoom - .22) / .24)
-                          : sm((whiteZoom - k * .11) / .32);
-      if (black) {
-        x *= 1 - slide;
-        if (!desk.matches) y += (YC - y) * slide;
-      } else {
-        const outside = vw / (2 * ppmNow) + .36;
-        x += (outside - x) * slide;
-      }
-      // Seulement quand une autre manche se trouve derrière, sur la même rangée.
-      const shadow = shadows[k];
-      if (shadow) {
-        const contact = col < rowSize - 1 ? sm((.065 - extraGap) / .065) * sm((ez - .8) / .2) : 0;
-        const alpha = .07 * contact * (1 - sm(whiteZoom * 5));
-        shadow.style.opacity = alpha.toFixed(3);
-        if (alpha > 0) {
-          const left = vw / 2 + (.165 - x) * ppmNow;
-          const top = vh / 2 + (y - YC - .305) * ppmNow;
-          shadow.style.transform = `translate(${left}px,${top}px) scale(${ppmNow / 1000})`;
-        }
-      }
-      let cover = 1;
-      const z = black ? sm((whiteZoom - .46) / .54) : 0;
+      let x = cx0 - (k - c) * viewM, y = cy0, ang = fovNow, cover = 1;
+      const z = name === 'noirblanc' ? whiteZoom : 0;
       if (z > 0) {
-        // zoom sur le point blanc du maillot noir, après recentrage
-        const dotX = 0.1223, dotY = 1.4757, w = stage.clientWidth, h = stage.clientHeight;
-        const tan = Math.tan(fovG * rad / 2);
-        const ppm = vh * Math.min(1, w / vh / idealAspect) / (2 * RG * tan);
-        const scale = Math.pow(Math.max(w, h) / (0.007 * ppm), z);
-        cover = Math.pow(Math.max(1, h / vh), z);
-        ang = 2 * Math.atan(tan * cover / scale) / rad;
+        // zoom sur le point blanc du maillot noir (centré dans sa vue)
+        const dotX = 0.1223, dotY = 1.4757;
+        const tan = Math.tan(fovNow * rad / 2);
+        const scale = Math.pow(Math.max(vw, vh) / (0.007 * ppmNow), z);
+        ang = 2 * Math.atan(tan / scale) / rad;
         x = dotX + (x - dotX) * (1 - z) / scale;
         y = dotY + (y - dotY) * (1 - z) / scale;
       }
-      v.style.transform = cover > 1 ? `scale(${cover})` : '';
+      v.style.transform = '';
+      v.style.clipPath = '';
       v.fieldOfView = ang.toFixed(5) + 'deg';
-      // rotation : la caméra tourne autour de la cible, déplacée pour que chaque maillot garde sa place
-      // et sa taille à l'écran (il pivote sur lui-même)
-      const th = (black ? yaw * (1 - slide) : yaw) * rad, off = -x;
-      v.cameraOrbit = `${(th / rad).toFixed(3)}deg 90deg ${RG.toFixed(3)}m`;
-      v.cameraTarget = `${(-off * Math.cos(th)).toFixed(6)}m ${y.toFixed(6)}m ${(tzz + off * Math.sin(th)).toFixed(5)}m`;
+      v.cameraOrbit = '0deg 90deg 1.6m';
+      v.cameraTarget = `${x.toFixed(6)}m ${y.toFixed(6)}m ${(k === 0 ? b.tz * (1 - ez) : 0).toFixed(5)}m`;
       v.jumpCameraToGoal();
-      v.style.height = viewer.style.height; v.style.bottom = viewer.style.bottom;
-      v.style.opacity = black || slide < 1 ? '1' : '0';
+      v.style.height = '100%'; v.style.bottom = '0px';
+      const onScreen = Math.abs(k - c) < 1.2 && (!whiteZoom || name === 'noirblanc');
+      v.style.opacity = onScreen ? '1' : '0';
     });
   }
   refreshFrame = frame;
@@ -347,7 +300,7 @@ if (part && section) part.addEventListener('cr:defile', e => {
   if (zoom) zoom.checked = zoomAmount >= 0.5;                  // pour les images de secours (sans 3D)
   // version la plus présente à l'écran (images de secours, couleur du menu)
   const radios = [...section.querySelectorAll('input[name="cr-coloris"]')];
-  const v = Math.max(0, Math.min(radios.length - 1, Math.round(t - 1)));
+  const v = Math.max(0, Math.min(radios.length - 1, Math.round(t - 2)));
   if (radios[v] && !radios[v].checked) radios[v].checked = true;
   refreshFrame();
   // menu de gauche : en gros plan il passe sur le t-shirt → blanc sur le t-shirt noir, noir sinon
