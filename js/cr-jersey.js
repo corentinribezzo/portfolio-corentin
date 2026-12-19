@@ -200,7 +200,8 @@ function mountShirt() {
       const startGap = Math.max(S, LX + .32 + 1.15 * halfView); // demi-maillot et marge de perspective
       const extraGap = (startGap - Sd) * (1 - sm((ez - .08) / .92));
       const rowSy = row => baseSy + (rows - 1 - row) * SHd;
-      const sx0 = (0 - (cols - 1) / 2) * Sd, sy0 = rowSy(0);
+      // bloc décalé de la position du logo sur le maillot : les logos sont centrés dans la vue
+      const sx0 = (0 - (cols - 1) / 2) * Sd - LX, sy0 = rowSy(0);
       const g = ez * ez;
       const Px = (LX + sx0) * ppmG * g, Pu = (LY - YC + sy0) * ppmG * g;   // position du logo (px, vers le haut)
       const s0x = Px / ppmNow - LX, s0y = Pu / ppmNow - (LY - YC);         // centre du 1er maillot (m, à l'échelle courante)
@@ -210,7 +211,7 @@ function mountShirt() {
         if (role.get(v) !== name) { role.set(v, name); v.variantName = name; }
         const col = k % cols, row = Math.floor(k / cols);
         const rowSize = Math.min(cols, views.length - row * cols);
-        const sx = (col - (rowSize - 1) / 2) * Sd, sy = rowSy(row);
+        const sx = (col - (rowSize - 1) / 2) * Sd - LX, sy = rowSy(row);
         let x, y, tzz = 0, ang = fovG;
         if (k === 0) {
           x = -s0x; y = YC - s0y; tzz = b.tz * (1 - ez);
