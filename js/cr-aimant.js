@@ -472,7 +472,8 @@
     panelBtn.setAttribute('aria-label', open ? 'Fermer le texte de la charte' : 'Afficher le texte de la charte');
     panelBtn.innerHTML = open ? ICON_CLOSE : ICON_OPEN;
     panelBtn.classList.toggle('is-open', open);
-    root.classList.toggle('cr-pousse', open);                    // les t-shirts sont repoussés vers la gauche
+    if (open) root.style.setProperty('--crPanneauH', panel2.offsetHeight + 'px');   // mobile : le t-shirt descend d'autant
+    root.classList.toggle('cr-pousse', open);                    // les t-shirts sont repoussés (gauche sur ordinateur, bas sur mobile)
   };
   panelBtn.addEventListener('click', () => setPanel(!panel2.classList.contains('is-open')));
   addEventListener('keydown', e => { if (e.key === 'Escape' && panel2.classList.contains('is-open')) { setPanel(false); panelBtn.focus(); } });
