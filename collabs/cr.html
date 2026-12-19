@@ -77,6 +77,13 @@
      largeur = la moitié de la colonne de droite (celle qui démarre à ~30vw, comme sur Noctalis) */
   .cr-panneau-btn { position: fixed; top: calc(var(--pad, 24px) + env(safe-area-inset-top, 0px)); right: var(--pad, 24px); z-index: 63; width: 46px; height: 44px; padding: 0 !important; justify-content: center; background: #000; color: #fff }
   .cr-panneau-btn[hidden] { display: none }
+  .cr-panneau-btn { transition: background-color .3s, color .3s }
+  .cr-panneau-btn.is-open { background: transparent !important; color: #000 !important }   /* menu déployé : croix noire, sans fond */
+  /* menu déployé : les t-shirts sont repoussés vers la gauche */
+  #tshirt .cr-fit { transition: translate .45s cubic-bezier(.65, 0, .35, 1) }
+  html.cr-pousse #tshirt .cr-fit { translate: calc((100vw - 30vw - var(--pad, 24px)) / -2 * .7) 0 }
+  @media (max-width: 820px) { html.cr-pousse #tshirt .cr-fit { translate: -55vw 0 } }
+  @media (prefers-reduced-motion: reduce) { #tshirt .cr-fit { transition: none } }
   .cr-panneau-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5 }
   /* les parties qui glissent latéralement (charte) ne doivent pas élargir la page */
   html.cr-pin, html.cr-pin body, html.cr-pin [data-panel="cr"] { overflow-x: clip }
@@ -500,7 +507,7 @@
 
 <script src="/js/main.js?v=20261216"></script>
 <script type="module" src="/js/cr-jersey.js?v=20261219l"></script>
-<script src="/js/cr-aimant.js?v=72" defer></script>
+<script src="/js/cr-aimant.js?v=73" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=25"></script>
 </body>
 </html>
