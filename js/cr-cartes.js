@@ -109,12 +109,22 @@ function apply() {
     const restBottom = curBottom - shift, finalBottom = restBottom - lift;
     const gap = btn ? Math.max(8, btn.getBoundingClientRect().top - pr.top - shift - restBottom) : H * .04;
     const left = ir ? ir.left - pr.left : W * .1;
-    const finalTop = finalBottom + gap;
-    const areaH = Math.max(60, H * (desk ? .9 : .7) - finalTop);
-    width = Math.min(areaH * IDEAL, desk ? W * .42 : W - 2 * Math.max(16, left));
+    let finalTop = finalBottom + gap;
+    const centred = !info || !!info.closest('[hidden]');      // plus de partie charte : carte centrée dans l'écran
     const k = smooth(entry);                                    // même rythme que la phrase
-    const top = curBottom + gap + (1 - k) * (H - finalTop + 20);
-    tx = (desk ? left + width / 2 : W / 2) - W / 2;
+    let top, cxC;
+    if (centred) {
+      width = Math.min(desk ? W * .42 : W - 32, H * .6 * IDEAL);
+      finalTop = (H - width / IDEAL) / 2;
+      top = finalTop + (1 - k) * (H - finalTop + 20);
+      cxC = W / 2;
+    } else {
+      const areaH = Math.max(60, H * (desk ? .9 : .7) - finalTop);
+      width = Math.min(areaH * IDEAL, desk ? W * .42 : W - 2 * Math.max(16, left));
+      top = curBottom + gap + (1 - k) * (H - finalTop + 20);
+      cxC = desk ? left + width / 2 : W / 2;
+    }
+    tx = cxC - W / 2;
     ty = top + width / IDEAL / 2 - H / 2;
     // Étape 2 : défilement — le verso part à gauche, le recto (grand cr. en filigrane) arrive de la droite à sa place.
     // Étape 3 : zoom sur le cr. du recto, jusqu'à la taille du grand logo de l'ouverture, centré ; la carte s'efface
@@ -123,14 +133,14 @@ function apply() {
     const z = smooth(scrub - 1);
     // agrandissement ancré en bas à gauche du cr. : ce coin reste fixe, le logo grandit vers le haut et la droite
     const h0 = width / IDEAL, mk = width * MARK.width;
-    const ax = (desk ? left + width / 2 : W / 2) - width / 2 + MARK.x * width;
+    const ax = cxC - width / 2 + MARK.x * width;
     const ay = top + MARK.y * h0 + mk * 130 / 234;
     // à l'arrivée : même taille et même place que le grand logo de l'ouverture (centré)
     const logoW = Math.min(W * .9, H * .85 * 234 / 130);
     const bx = (W - logoW) / 2, by = (H + logoW * 130 / 234) / 2;
     const endW = logoW / MARK.width;
     const markOff = w => ({ x: MARK.x * w + w * MARK.width / 2 - w / 2, y: MARK.y * w / IDEAL + w * MARK.width * 130 / 234 / 2 - w / IDEAL / 2 });
-    const cx0 = desk ? left + width / 2 : W / 2, cy0 = top + width / IDEAL / 2;
+    const cx0 = cxC, cy0 = top + width / IDEAL / 2;
     const D = Math.max(cx0, W - cx0) + width / 2 + 24;          // distance pour sortir entièrement de l'écran
     const off = markOff(endW);
     const cx1 = W / 2 - off.x, cy1 = H / 2 - off.y;

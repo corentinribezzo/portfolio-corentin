@@ -166,6 +166,7 @@
         el.style.clipPath = 'none';
         el.style.visibility = p > 0 ? '' : 'hidden';
         layers[j - 1].dispatchEvent(new CustomEvent('cr:remonte', { detail: p }));   // la phrase d'abord : la carte se cale dessous
+        if (layers[j - 1] === shirt) shirt.dispatchEvent(new CustomEvent('cr:sortie', { detail: reduce.matches ? 0 : Math.min(1, p / .7) }));
         el.dispatchEvent(new CustomEvent('cr:entree', { detail: p }));
         if (p >= .6 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
         return;
@@ -458,7 +459,7 @@
   panel2.setAttribute('aria-label', 'La charte en quelques mots');
   const charteTxt = document.querySelector('#presentation .cr-texte');
   const lines = charteTxt ? charteTxt.innerHTML.split(/<br\s*\/?>/i).map(h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.trim().replace(/\s+/g, ' '); }).filter(Boolean) : [];
-  panel2.innerHTML = '<p>' + lines.map(l => l.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])).join('<br>') + '</p>';
+  panel2.innerHTML = '<p>' + lines.map(l => l.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])).join(' ') + '</p>';   // sans retours à la ligne
   panel2.inert = true;
   // cadre fixe qui masque le panneau hors écran (sinon, sur mobile, il élargit la page)
   const panelFrame = document.createElement('div');
@@ -472,7 +473,11 @@
     panelBtn.setAttribute('aria-label', open ? 'Fermer le texte de la charte' : 'Afficher le texte de la charte');
     panelBtn.innerHTML = open ? ICON_CLOSE : ICON_OPEN;
     panelBtn.classList.toggle('is-open', open);
-    if (open) root.style.setProperty('--crPanneauH', panel2.offsetHeight + 'px');   // mobile : le t-shirt descend d'autant
+    if (open) {
+      root.style.setProperty('--crPanneauH', panel2.offsetHeight + 'px');
+      const bar = document.querySelector('.sb-tint');                 // mobile : même fond que la barre du haut (prolongement)
+      if (bar) root.style.setProperty('--crBarre', getComputedStyle(bar).backgroundColor);
+    }   // mobile : le t-shirt descend d'autant
     root.classList.toggle('cr-pousse', open);                    // les t-shirts sont repoussés (gauche sur ordinateur, bas sur mobile)
   };
   panelBtn.addEventListener('click', () => setPanel(!panel2.classList.contains('is-open')));

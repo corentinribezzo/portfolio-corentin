@@ -81,6 +81,7 @@
   .cr-panneau-btn { transition: background-color .3s, color .3s }
   /* ordinateur : panneau noir, texte blanc ; menu déployé : croix blanche, sans fond */
   .cr-panneau-btn.is-open { background: transparent !important; color: #fff !important }
+  html body.project-page #presentation[hidden] { display: none !important }   /* partie charte retirée */
   .cr-panneau-cadre { position: fixed; inset: 0; z-index: 62; overflow: hidden; pointer-events: none }
   .cr-panneau { position: absolute; top: 0; right: 0; bottom: 0; pointer-events: auto; width: calc((100vw - 30vw - var(--pad, 24px)) / 2); background: #000; color: #fff;
     padding: calc(var(--pad, 24px) + 44px + 28px) var(--pad, 24px) var(--pad, 24px) var(--pad, 24px); box-sizing: border-box;
@@ -94,12 +95,12 @@
      et pousse le t-shirt vers le bas ; ouvert : croix noire */
   @keyframes cr-scintille { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
   @media (max-width: 820px) {
-    .cr-panneau-btn { top: calc(22px + var(--sat, 0px)); right: var(--pad, 16px); width: 22px; height: 22px; background: #00e476 !important; color: #000; z-index: 1001; animation: cr-scintille 1.6s ease-in-out infinite }
+    .cr-panneau-btn { top: calc(22px + var(--sat, 0px)); right: var(--pad, 16px); width: 22px; height: 22px; background: #000 !important; color: #000; z-index: 1001; animation: cr-scintille 1.6s ease-in-out infinite }
     .cr-panneau-btn svg { display: none }
     .cr-panneau-btn.is-open { animation: none; background: transparent !important; color: #000 !important }
     .cr-panneau-btn.is-open svg { display: block }
     .cr-panneau-cadre { top: calc(var(--strip, 70px) + var(--sat, 0px)); z-index: 1000 }
-    .cr-panneau { left: 0; right: 0; bottom: auto; width: auto; background: #fff; color: #000; padding: var(--pad, 16px) var(--pad, 16px) calc(var(--pad, 16px) * 1.5); transform: translate3d(0, -100%, 0) }
+    .cr-panneau { left: 0; right: 0; bottom: auto; width: auto; background: var(--crBarre, #ebebeb); color: #000; padding: var(--pad, 16px) var(--pad, 16px) calc(var(--pad, 16px) * 1.5); transform: translate3d(0, -100%, 0) }
     .cr-panneau p { font-size: 21px }
     html.cr-pousse #tshirt .cr-fit { translate: 0 var(--crPanneauH, 40vh) }
   }
@@ -401,6 +402,10 @@
     html[data-cr-vue="tshirt"] .side-nav, html[data-cr-vue="tshirt"] .back-link { mix-blend-mode: normal }
     html[data-cr-vue="tshirt"] .side-nav a, html[data-cr-vue="tshirt"] .theme-toggle { color: rgba(0, 0, 0, .55) !important }
     html[data-cr-vue="tshirt"] .side-nav a.active, html[data-cr-vue="tshirt"] .back-link { color: #000 !important }
+    /* la carte se pose maintenant sur le même fond vert */
+    html[data-cr-vue="supports"] .side-nav, html[data-cr-vue="supports"] .back-link { mix-blend-mode: normal }
+    html[data-cr-vue="supports"] .side-nav a, html[data-cr-vue="supports"] .theme-toggle { color: rgba(0, 0, 0, .55) !important }
+    html[data-cr-vue="supports"] .side-nav a.active, html[data-cr-vue="supports"] .back-link { color: #000 !important }
     /* Sur le gros plan noir, les lettres blanches passent sous le menu pendant le zoom. */
     html[data-cr-vue="tshirt"][data-cr-menu="blanc"] .side-nav,
     html[data-cr-vue="tshirt"][data-cr-menu="blanc"] .back-link { mix-blend-mode: difference }
@@ -478,7 +483,7 @@
         </div>
       </div>
 
-      <div class="cr-presentation part" id="presentation" data-holds="1" data-libre="1" data-transition="logo-blanc" data-duree="3600,2000">
+      <div class="cr-presentation part" id="presentation" hidden data-holds="1" data-libre="1" data-transition="logo-blanc" data-duree="3600,2000">
         <div class="project-info">
           <p class="cr-texte project-desc">Deux initiales minuscules ponctuées d’un carré, en Inter Medium.<br>Tout tient aux tailles, aux opacités et, parfois, à la couleur.<br><span data-garde>Bref, une signature sobre.</span></p>
           <p class="project-desc"><a class="cf-submit cr-dl" href="/docs/charte-graphique-cr.pdf" download="Charte graphique cr. — Corentin Ribezzo.pdf" aria-label="Télécharger la charte graphique (PDF)">Charte graphique<svg viewBox="0 0 14 22" aria-hidden="true"><path d="M7 1v19.5M1 14.5l6 6 6-6"/></svg></a></p>
@@ -515,8 +520,8 @@
 
 
 <script src="/js/main.js?v=20261216"></script>
-<script type="module" src="/js/cr-jersey.js?v=20261219l"></script>
-<script src="/js/cr-aimant.js?v=74" defer></script>
-<script type="module" src="/js/cr-cartes.js?v=25"></script>
+<script type="module" src="/js/cr-jersey.js?v=20261219m"></script>
+<script src="/js/cr-aimant.js?v=75" defer></script>
+<script type="module" src="/js/cr-cartes.js?v=26"></script>
 </body>
 </html>

@@ -406,6 +406,12 @@ function zoomBackup() {
   shot.style.transform = `scale(${scale}) translate(${-dx * whiteZoom}px, ${-dy * whiteZoom}px)`;
 }
 
+// sortie des t-shirts vers la gauche quand la partie suivante (la carte) entre
+document.getElementById('tshirt')?.addEventListener('cr:sortie', e => {
+  if (whiteZoom === e.detail) return;
+  whiteZoom = e.detail;
+  refreshFrame();
+});
 document.getElementById('presentation')?.addEventListener('cr:entree', e => {
   if (whiteZoom === e.detail) return;
   whiteZoom = e.detail;
