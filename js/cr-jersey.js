@@ -66,7 +66,7 @@ function mountShirt() {
       // en gros plan, logo centré
       const M = Math.round(H * .1);
       if (side) { side.style.top = M + 'px'; side.style.bottom = ''; }
-      fov = z ? 9 : 21;
+      fov = z ? 11 : 21;                                        // gros plan un peu plus large : t-shirt plus bas, logo au centre
       const half = 1.6 * Math.tan(fov * rad / 2), ppm = (H / 2) / half;
       // colonnes (comme Noctalis) : le t-shirt est centré dans la colonne de gauche, le texte occupe celle de droite
       const pad = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pad')) || 24;
@@ -177,11 +177,11 @@ function mountShirt() {
       // Une colonne par coloris sur ordinateur, deux par rangée sur mobile.
       const scaleG = 1.08;
       const frameStep = S * .78 / scaleG;
-      const Sd = frameStep * .92, SHd = SHG; // resserrer les colonnes sans changer la taille
+      const Sd = frameStep * .8, SHd = SHG; // maillots rapprochés : plus de fond visible entre eux
       const ppmG = desk.matches ? vw / (cols * frameStep)
                                 : Math.min(scaleG * vw / (S * .78 + .50), .97 * vh / (SHd + .37));
       // Sur écran très large, recadrer le bas du torse pour préserver les cols.
-      const CUT = desk.matches ? Math.max(1.05, 1.65 - .90 * vh / ppmG) : 1.28;
+      const CUT = desk.matches ? Math.max(1.05, 1.65 - .90 * vh / ppmG) + .07 : 1.28;   // un peu plus bas
       const baseSy = -(vh / 2) / ppmG + (YC - CUT);
       // caméra reculée pendant le dézoom (perspective presque nulle : les maillots se voient de la même façon)
       const RG = 1.6 + 6.4 * ez;
@@ -190,7 +190,7 @@ function mountShirt() {
       const ppmB = (vh / 2) * Math.min(1, (vw / vh) / idealAspect) / (1.6 * Math.tan(b.fov * rad / 2));
       const ppmNow = Math.exp(Math.log(ppmB) + (Math.log(ppmG) - Math.log(ppmB)) * ez);
       const fovG = 2 * Math.atan((vh / 2) / ppmNow / RG * Math.min(1, (vw / vh) / idealAspect)) / rad;
-      const yaw = 10 * ez; // légère rotation vers la gauche pendant le dézoom
+      const yaw = 6 * ez; // rotation plus légère vers la gauche pendant le dézoom
       // dézoom centré sur le logo du premier maillot : le logo reste au centre de l'écran pendant le recul,
       // puis glisse vers sa place dans le bloc (déplacement en pixels lié au recul, surtout en fin de mouvement)
       const LX = 0.102, LY = 1.485;
