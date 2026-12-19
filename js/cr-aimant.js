@@ -452,7 +452,7 @@
   const ICON_CLOSE = '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3.5 3.5l15 15M18.5 3.5l-15 15"/></svg>';
   panelBtn.innerHTML = ICON_OPEN;
   panelBtn.setAttribute('aria-label', 'Afficher le texte de la charte');
-  panelBtn.hidden = true;
+  panelBtn.classList.add('is-out');
   const panel2 = document.createElement('aside');
   panel2.id = 'cr-panneau';
   panel2.className = 'cr-panneau';
@@ -556,7 +556,8 @@
     }
     // bouton du panneau : sur la présentation des t-shirts (ordinateur : vue des 3 maillots ; mobile : carrousel)
     const expo = desk.matches ? Math.abs(tt - holds) < .02 : carousel;
-    panelBtn.hidden = !expo;
+    panelBtn.classList.toggle('is-out', !expo);                   // entre et sort par la droite de l'écran
+    panelBtn.tabIndex = expo ? 0 : -1;
     if (!expo && panel2.classList.contains('is-open')) setPanel(false);
     // fond sombre : carré noir déployé et logo (ouverture), puis le gros plan du maillot noir avant le zoom blanc
     const dark = u >= .2 && u < pos[1] - .55;

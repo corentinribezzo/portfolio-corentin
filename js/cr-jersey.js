@@ -256,7 +256,8 @@ function mountShirt() {
         v.fieldOfView = ang.toFixed(5) + 'deg';
         // rotation : la caméra tourne autour de la cible, déplacée pour que chaque maillot garde sa place
         // et sa taille à l'écran (il pivote sur lui-même)
-        const th = yaw * rad, off = -x;
+        // le noir paraît moins tourné (son volume se lit moins) : on accentue un peu sa rotation pour qu'il suive les autres
+        const th = yaw * (black ? 1.7 : 1) * rad, off = -x;
         v.cameraOrbit = `${(th / rad).toFixed(3)}deg 90deg ${RG.toFixed(3)}m`;
         v.cameraTarget = `${(-off * Math.cos(th)).toFixed(6)}m ${y.toFixed(6)}m ${(tzz + off * Math.sin(th)).toFixed(5)}m`;
         v.jumpCameraToGoal();
