@@ -320,6 +320,7 @@
     anim = requestAnimationFrame(tick);
   }
   function go(dir) {
+    lastDir = dir;
     const y = (scrollY - start) / step;
     const next = Math.max(0, Math.min(stops - 1, dir > 0 ? Math.floor(y + 1e-3) + 1 : Math.ceil(y - 1e-3) - 1));
     const dur = duration(Math.round(y), next);
@@ -444,6 +445,34 @@
     + `<button type="button" class="cr-nav-btn" data-dir="1" aria-label="Étape suivante"></button>`;
   document.body.append(nav);
   const [btnPrev, btnNext] = nav.querySelectorAll('button');
+  // mobile, vues du t-shirt : bouton « i » qui ouvre la description dans une fenêtre
+  const infoBtn = document.createElement('button');
+  infoBtn.type = 'button';
+  infoBtn.className = 'cr-nav-btn cr-nav-info';
+  infoBtn.setAttribute('aria-label', 'Description du t-shirt');
+  infoBtn.setAttribute('aria-haspopup', 'dialog');
+  infoBtn.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M10 9v5.5M10 5.6v.2"/></svg>';
+  infoBtn.hidden = true;
+  nav.append(infoBtn);
+  const pop = document.createElement('div');
+  pop.className = 'cr-pop';
+  pop.setAttribute('role', 'dialog');
+  pop.setAttribute('aria-modal', 'true');
+  pop.setAttribute('aria-label', 'Description du t-shirt');
+  pop.hidden = true;
+  pop.innerHTML = '<div class="cr-pop-card"><p class="cr-pop-text"></p><button type="button" class="cr-nav-btn cr-pop-close" aria-label="Fermer"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11"/></svg></button></div>';
+  document.body.append(pop);
+  const closePop = () => { pop.hidden = true; infoBtn.focus(); };
+  infoBtn.addEventListener('click', () => {
+    const v = document.querySelector('#tshirt input[name="cr-coloris"]:checked')?.value;
+    const src = document.querySelector(`#tshirt .cr-cartel p[data-cr="${v}"]`) || document.querySelector('#tshirt .cr-cartel p');
+    pop.querySelector('.cr-pop-text').textContent = (src?.textContent || '').trim().replace(/\s+/g, ' ');
+    pop.hidden = false;
+    pop.querySelector('.cr-pop-close').focus();
+  });
+  pop.addEventListener('click', e => { if (e.target === pop || e.target.closest('.cr-pop-close')) closePop(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) closePop(); });
+
   // partie charte graphique : le bouton de téléchargement rejoint les boutons flottants, au milieu
   const pageDl = document.querySelector('#presentation .cr-dl');
   const navDl = document.createElement('a');
@@ -472,7 +501,7 @@
   startBtn.addEventListener('click', () => { if (performance.now() >= until) go(1); });
   addEventListener('resize', placeStart);
   nav.addEventListener('click', e => {
-    const b = e.target.closest('.cr-nav-btn');
+    const b = e.target.closest('.cr-nav-btn[data-dir]');
     if (!b || !layers.length) return;
     const dir = +b.dataset.dir, y = scrollY - start, last = (stops - 1) * step;
     if (performance.now() < until) return;
@@ -510,6 +539,10 @@
       btnPrev.setAttribute('aria-label', carousel ? 'T-shirt précédent' : 'Étape précédente');
       btnNext.setAttribute('aria-label', charte ? 'Voir la carte de visite' : carousel ? 'T-shirt suivant' : 'Étape suivante');
     }
+    // bouton « i » : mobile, sur les vues du t-shirt (repos et carrousel)
+    const onShirt = !desk.matches && tt > -.02 && tt < holds + .02 && !(tt > .3 && tt < 1.98);
+    infoBtn.hidden = !onShirt;
+    if (!onShirt && !pop.hidden) pop.hidden = true;
     // fond sombre : carré noir déployé et logo (ouverture), puis le gros plan du maillot noir avant le zoom blanc
     const pp = pres ? u - (pi - 1) : -1;
     const dark = (u >= .2 && u < pos[1] - .55) || (pp > .3 && pp < .5);

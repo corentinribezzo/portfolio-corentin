@@ -4,7 +4,7 @@ const stage = section?.querySelector('.cr-view');
 const fallback = stage?.querySelector('.cr-art');
 const zoom = stage?.querySelector('input[type="checkbox"]');
 const TURN = 10;                                             // amplitude des rotations (degrés)
-let riseTurn = -TURN, zoomAmount = 0, scrubT = 0, whiteZoom = 0, refreshFrame = () => {};
+let riseTurn = matchMedia('(min-width: 821px)').matches ? -TURN : 0, zoomAmount = 0, scrubT = 0, whiteZoom = 0, refreshFrame = () => {};
 const selected = () => section.querySelector('input[name="cr-coloris"]:checked');
 
 
@@ -77,12 +77,12 @@ function mountShirt() {
     } else {
       // mobile : t-shirt plus grand, en haut (marge du dessus respectée), coupé net au-dessus du texte, qui suit juste
       // dessous ; la vue 3D occupe tout l'écran (le bas est masqué au repos, dévoilé pendant le zoom)
-      const M = 16, GAP = 24, VIS = 0.7;
+      // mobile : t-shirt grand et entier, en haut (marge du dessus respectée) ; la description s'ouvre
+      // dans une fenêtre (bouton « i » à côté des flèches), elle ne recouvre plus le t-shirt
+      const M = 16;
       const ppm0 = W / 0.54;
-      const cut = M + VIS * SH * ppm0;
-      if (side) { side.style.top = (cut + GAP) + 'px'; side.style.bottom = 'auto'; }
       viewer.style.height = '100%'; viewer.style.bottom = '0px';
-      section.style.setProperty('--crCut', cut + 'px');
+      section.style.setProperty('--crCut', '0px');
       const ppm = z ? W / 0.28 : ppm0;
       fov = 2 * Math.atan((H / 2) / ppm / 1.6 * Math.min(1, aspect / idealAspect)) / rad;
       tx = z ? 0.102 : 0;
@@ -90,6 +90,26 @@ function mountShirt() {
     }
     return { fov, tx, ty, tz: z ? 0.074 : 0 };
   }
+  // model-viewer élargit lui-même le champ en portrait, mais pas du même facteur pour chaque vue (mesuré : la
+  // première vue l'élargit moins). On mesure ce facteur par vue et on corrige, pour que toutes cadrent pareil.
+  const amp = new WeakMap(), lastSet = new WeakMap();
+  let remeasure = 0;
+  const setFov = (v, deg) => {
+    const rad = Math.PI / 180, w = Math.max(1, v.clientWidth), h = Math.max(1, v.clientHeight);
+    const want = Math.max(1, idealAspect / (w / h));            // facteur supposé dans nos calculs
+    const prev = lastSet.get(v);
+    if (prev && v.loaded && v.getFieldOfView) {
+      const got = Math.tan(v.getFieldOfView() * rad / 2) / Math.tan(prev.set * rad / 2);
+      // seulement à l'arrêt (le champ demandé n'a presque pas changé) : la mesure n'est pas faussée par le mouvement
+      const still = Math.abs(prev.deg - deg) < deg * .002;
+      if (still && isFinite(got) && got > .5 && got < 4 && prev.key === w + 'x' + h) amp.set(v, { k: got, key: prev.key });
+    }
+    const a = amp.get(v), k = a && a.key === w + 'x' + h ? a.k : want;
+    if (!a || a.key !== w + 'x' + h) { clearTimeout(remeasure); remeasure = setTimeout(() => refreshFrame(), 300); }   // re-mesure une fois immobile
+    const set = 2 * Math.atan(Math.tan(deg * rad / 2) * want / k) / rad;
+    lastSet.set(v, { set, deg, key: w + 'x' + h });
+    v.fieldOfView = set.toFixed(5) + 'deg';
+  };
   // zoom contrôlé : la caméra suit le défilement (zoomAmount entre 0 et 1), sans saut
   function frame() {
     if (desk.matches) { viewer.style.height = '100%'; viewer.style.bottom = '0px'; }
@@ -126,7 +146,7 @@ function mountShirt() {
         y = dotY + (ty - dotY) * (1 - z) / scale;
       }
       v.style.transform = cover > 1 ? `scale(${cover})` : '';
-      v.fieldOfView = angle.toFixed(5) + 'deg';
+      setFov(v, angle);
       // rotation (degrés, négatif = t-shirt tourné vers la droite) ; la caméra pivote autour du logo, qui reste au centre
       v.cameraOrbit = `${turn.toFixed(2)}deg 90deg 1.6m`;
       v.cameraTarget = `${x.toFixed(6)}m ${y.toFixed(6)}m ${tz.toFixed(4)}m`;
@@ -254,19 +274,21 @@ function mountShirt() {
     const ppmOf = f => (vh / 2) * comp / (1.6 * Math.tan(f * rad / 2));
     const fovOf = p => 2 * Math.atan((vh / 2) * comp / p / 1.6) / rad;
     const SW = 0.62, SHF = 0.72, YCF = 1.303, LX = 0.102, LY = 1.485;
-    const ppmF = Math.min(.92 * vw / SW, .86 * vh / SHF);       // t-shirt entier, aussi grand que possible
+    // même placement que le t-shirt blanc au repos : grand, en haut de l'écran (marge de 16 px)
+    const ppmF = vw / 0.54, YR = (YCF + 0.345) - (vh / 2 - 16) / ppmF;
     const ez = sm(Math.min(1, T - 1));
     const ppmB = ppmOf(b.fov);
     const ppmNow = Math.exp(Math.log(ppmB) + (Math.log(ppmF) - Math.log(ppmB)) * ez);
     const fovNow = fovOf(ppmNow);
     // le logo reste au centre pendant le recul, puis glisse à sa place (le t-shirt se centre)
     const g = ez * ez;
-    const Px = LX * ppmF * g, Pu = (LY - YCF) * ppmF * g;
+    const Px = LX * ppmF * g, Pu = (LY - YR) * ppmF * g;
     const cx0 = LX - Px / ppmNow, cy0 = LY - Pu / ppmNow;       // cible caméra du 1er t-shirt
     // carrousel : position (en vues) avec un arrêt net sur chaque t-shirt
     const u = Math.max(0, Math.min(names.length - 1, T - 2)), ui = Math.min(names.length - 2, Math.floor(u));
     const c = T <= 2 ? 0 : ui + sm((u - ui - .08) / .84);
-    const viewM = vw / ppmNow + SW * (1 - ez);                  // pendant le dézoom, le voisin reste hors champ ; ensuite, une vue
+    // pas du carrousel (m, fixe) : les t-shirts sont déjà à leur place pendant le dézoom, qui les révèle
+    const viewM = Math.max(vw / ppmF, SW + .06);
     views.forEach((v, k) => {
       const name = names[k];
       if (role.get(v) !== name) { role.set(v, name); v.variantName = name; }
@@ -283,7 +305,7 @@ function mountShirt() {
       }
       v.style.transform = '';
       v.style.clipPath = '';
-      v.fieldOfView = ang.toFixed(5) + 'deg';
+      setFov(v, ang);
       v.cameraOrbit = '0deg 90deg 1.6m';
       v.cameraTarget = `${x.toFixed(6)}m ${y.toFixed(6)}m ${(k === 0 ? b.tz * (1 - ez) : 0).toFixed(5)}m`;
       v.jumpCameraToGoal();
@@ -424,6 +446,7 @@ document.getElementById('tshirt')?.addEventListener('cr:montee', e => {
   document.querySelectorAll('#tshirt model-viewer').forEach(v => {
     v.style.translate = k >= 1 ? '' : `0 ${((1 - k) * 75).toFixed(2)}%`;
   });
-  riseTurn = TURN * 0.8 * (1 - k) - TURN * k;                  // de légèrement à gauche à légèrement à droite
+  // ordinateur : finit légèrement tourné vers le texte ; mobile : finit de face pour la présentation
+  riseTurn = matchMedia('(min-width: 821px)').matches ? TURN * 0.8 * (1 - k) - TURN * k : TURN * 0.8 * (1 - k);
   refreshFrame();
 });
