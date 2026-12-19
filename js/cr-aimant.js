@@ -66,25 +66,19 @@
   // Le dernier t-shirt s'agrandit jusqu'au point blanc. Le texte arrive
   // seulement lorsque le blanc recouvre le cadre, sans rideau vertical.
   const isWhiteZoom = el => el?.dataset.transition === 'logo-blanc';
+  // Entrée de la charte (plus de zoom) : les t-shirts partent tous vers la gauche, puis la page de la charte suit,
+  // arrivant de la droite pour se caler (le texte dans la colonne de gauche)
   function revealCharte(el, p) {
-    const fade = (start, end) => {
-      const t = Math.max(0, Math.min(1, (p - start) / (end - start)));
-      return t * t * (3 - 2 * t);
-    };
+    const sm = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
     const reduced = reduce.matches;
-    const bg = reduced ? p : fade(.69, .75);
+    const k = reduced ? (p > 0 ? 1 : 0) : sm((p - .22) / .78);
     el.style.clipPath = 'none';
-    el.style.visibility = bg > 0 ? '' : 'hidden';
-    el.style.opacity = bg === 1 ? '' : String(bg);
-    // le texte monte depuis le bas, comme le t-shirt, au rythme du défilement
+    el.style.visibility = k > 0 ? '' : 'hidden';
+    el.style.opacity = '';
+    el.style.transform = k >= 1 ? '' : `translate3d(${((1 - k) * 100).toFixed(3)}%, 0, 0)`;
     const info = el.querySelector('.project-info');
-    if (info) {
-      const r = reduced ? 1 : Math.max(0, Math.min(1, (p - .72) / .28)), k = 1 - Math.pow(1 - r, 3);
-      info.style.opacity = r >= 1 ? '' : String(Math.min(1, r * 2.5));
-      info.style.transformOrigin = '0 100%';
-      info.style.transform = k >= 1 ? '' : `translate3d(0, ${((1 - k) * 45).toFixed(2)}vh, 0)`;
-    }
-    el.dispatchEvent(new CustomEvent('cr:entree', { detail: reduced ? 0 : Math.min(1, p / .70) }));
+    if (info) { info.style.opacity = ''; info.style.transform = ''; }
+    el.dispatchEvent(new CustomEvent('cr:entree', { detail: reduced ? 0 : Math.min(1, p / .7) }));
   }
 
   function setup() {
@@ -245,7 +239,7 @@
         const list = (layers[j].dataset.duree || '').split(',').map(Number);
         const k = unit - pos[j];                                // -1 = entrée de la vue, 0… = étapes internes
         // Réserver au moins 3,64 s aux maillots, puis 1,56 s à la charte.
-        if (k === -1 && isWhiteZoom(layers[j])) return Math.max(3600, list[0] || 0) * REACT;
+        if (k === -1 && isWhiteZoom(layers[j])) return (list[0] || 1600) * REACT;
         const v = list[k + 1];
         // l'ouverture (carré + déclinaisons) garde son rythme : une couleur toutes les 2 s
         if (layers[j] === head && k === 0) return v;
@@ -327,7 +321,7 @@
     until = performance.now() + dur + 50;
     hideNavFor(dur);
     const entering = layers[pos.indexOf(dir > 0 ? next : next + 1)];
-    glide(start + next * step, dur, isWhiteZoom(entering) || Math.max(next, Math.round(y)) <= 1);   // ouverture : rythme régulier
+    glide(start + next * step, dur, Math.max(next, Math.round(y)) <= 1);   // ouverture : rythme régulier
     return dur;
   }
   function inStage(dir) {
@@ -518,8 +512,7 @@
       btnNext.setAttribute('aria-label', charte ? 'Voir la carte de visite' : carousel ? 'T-shirt suivant' : 'Étape suivante');
     }
     // fond sombre : carré noir déployé et logo (ouverture), puis le gros plan du maillot noir avant le zoom blanc
-    const pp = pres ? u - (pi - 1) : -1;
-    const dark = (u >= .2 && u < pos[1] - .55) || (pp > .3 && pp < .5);
+    const dark = u >= .2 && u < pos[1] - .55;
     nav.dataset.ton = dark ? 'sombre' : 'clair';
   }
   // Mobile : on navigue avec les boutons plutôt qu'au doigt dans la mise en scène (au-delà, défilement normal)

@@ -129,7 +129,7 @@ function mountShirt() {
       const swapped = role.get(v) !== name;
       if (swapped) { role.set(v, name); v.variantName = name; }
       let angle = fov, x = tx + dx, y = ty, cover = 1;
-      const z = visible && name === 'noirblanc' && scrubT >= names.length ? whiteZoom : 0;
+      const z = 0;                                              // plus de zoom sur le point blanc
       if (z > 0) {
         // Centre du carré blanc imprimé sur le GLB, en mètres, dans l'axe du gros plan.
         const dotX = 0.1223, dotY = 1.4757;
@@ -220,17 +220,10 @@ function mountShirt() {
           const px = s0x + (sx - sx0) + col * extraGap, py = s0y + (sy - sy0);
           x = -px; y = YC - py;
         }
-        // Départs décalés, puis arrêt du noir au centre avant le zoom.
+        // Sortie : au défilement suivant, tous les maillots partent ensemble vers la gauche (whiteZoom = progression)
         const black = name === 'noirblanc';
-        const slide = black ? sm((whiteZoom - .22) / .24)
-                            : sm((whiteZoom - k * .11) / .32);
-        if (black) {
-          x *= 1 - slide;
-          if (!desk.matches) y += (YC - y) * slide;
-        } else {
-          const outside = vw / (2 * ppmNow) + .36;
-          x += (outside - x) * slide;
-        }
+        const slide = 0;
+        x += sm(whiteZoom) * (vw / ppmNow + 1.2);
         // Seulement quand une autre manche se trouve derrière, sur la même rangée.
         const shadow = shadows[k];
         if (shadow) {
@@ -244,7 +237,7 @@ function mountShirt() {
           }
         }
         let cover = 1;
-        const z = black ? sm((whiteZoom - .46) / .54) : 0;
+        const z = 0;
         if (z > 0) {
           // zoom sur le point blanc du maillot noir, après recentrage
           const dotX = 0.1223, dotY = 1.4757, w = stage.clientWidth, h = stage.clientHeight;
@@ -260,12 +253,12 @@ function mountShirt() {
         v.fieldOfView = ang.toFixed(5) + 'deg';
         // rotation : la caméra tourne autour de la cible, déplacée pour que chaque maillot garde sa place
         // et sa taille à l'écran (il pivote sur lui-même)
-        const th = (black ? yaw * (1 - slide) : yaw) * rad, off = -x;
+        const th = yaw * rad, off = -x;
         v.cameraOrbit = `${(th / rad).toFixed(3)}deg 90deg ${RG.toFixed(3)}m`;
         v.cameraTarget = `${(-off * Math.cos(th)).toFixed(6)}m ${y.toFixed(6)}m ${(tzz + off * Math.sin(th)).toFixed(5)}m`;
         v.jumpCameraToGoal();
         v.style.height = viewer.style.height; v.style.bottom = viewer.style.bottom;
-        v.style.opacity = !restOnly && (black || slide < 1) ? '1' : '0';
+        v.style.opacity = !restOnly ? '1' : '0';
       });
 
       return;
@@ -294,7 +287,8 @@ function mountShirt() {
       const name = names[k];
       if (role.get(v) !== name) { role.set(v, name); v.variantName = name; }
       let x = cx0 - (k - c) * viewM, y = cy0, ang = fovNow, cover = 1;
-      const z = name === 'noirblanc' ? whiteZoom : 0;
+      const z = 0;
+      x += sm(whiteZoom) * (vw / ppmNow + SW);                  // sortie vers la gauche avec les autres
       if (z > 0) {
         // zoom sur le point blanc du maillot noir (centré dans sa vue)
         const dotX = 0.1223, dotY = 1.4757;
@@ -311,7 +305,7 @@ function mountShirt() {
       v.cameraTarget = `${x.toFixed(6)}m ${y.toFixed(6)}m ${b.tz.toFixed(5)}m`;
       v.jumpCameraToGoal();
       v.style.height = '100%'; v.style.bottom = '0px';
-      const onScreen = Math.abs(k - c) < 1.2 && (!whiteZoom || name === 'noirblanc');
+      const onScreen = Math.abs(k - c) < 1.2 || (whiteZoom > 0 && Math.abs(k - c) < 2.2);
       v.style.opacity = !restOnly && onScreen ? '1' : '0';
     });
   }
@@ -401,7 +395,7 @@ function zoomBackup() {
   const shot = fallback.querySelector('[data-cr="noirblanc"]');
   const img = shot?.querySelector('img');
   if (!img) return;
-  if (!whiteZoom) { shot.style.transform = ''; return; }
+  shot.style.transform = ''; return;                            // plus de zoom de secours (sortie par la gauche)
   // Centre du point (1165, 234) dans le rendu 1920 × 1080 après le décalage CSS.
   const dx = (1165 / 1920 - .5 - .0915) * img.offsetWidth;
   const dy = (234 / 1080 - .5 + .296) * img.offsetHeight;
