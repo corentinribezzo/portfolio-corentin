@@ -90,6 +90,12 @@
   function setup() {
     if (head.parentNode !== panel) panel.prepend(head);                // le carré de marque devient la première vue
     root.classList.add('cr-pin');
+    // t-shirt : étapes différentes selon l'écran (ordinateur : présentation des 4 maillots ; mobile : carrousel)
+    if (shirt?.dataset.holdsMobile) {
+      const m = !desk.matches;
+      shirt.dataset.holds = m ? shirt.dataset.holdsMobile : shirt.dataset.holdsDesk;
+      shirt.dataset.duree = m ? shirt.dataset.dureeMobile : shirt.dataset.dureeDesk;
+    }
     layers = [head, ...panel.querySelectorAll(':scope > .part')].filter(el => !el.hidden);
     // une vue peut avoir des étapes en plus (data-holds) : elle reste affichée pendant ces défilements
     // (ex. t-shirt : zoom sur le logo puis une version par défilement) avant que la suivante ne se dévoile
@@ -468,7 +474,7 @@
     btnPrev.disabled = u <= .02;
     // carrousel des t-shirts : flèches gauche / droite ; ailleurs : haut / bas
     const ti = layers.indexOf(shirt), tt = ti >= 0 ? u - pos[ti] : -9, holds = +(shirt?.dataset.holds || 0);
-    const carousel = tt > 1.98 && tt < holds + .02;
+    const carousel = !desk.matches && tt > 1.98 && tt < holds + .02;
     // partie charte graphique (texte affiché) : bouton texte à la place de la flèche
     const pres = layers.find(isWhiteZoom), pi = pres ? pos[layers.indexOf(pres)] : -9;
     const charte = Math.abs(u - pi) < .02;
