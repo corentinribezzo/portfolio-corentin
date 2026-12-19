@@ -6,6 +6,15 @@ const MODEL = '/models/cartes-cr.glb?v=2';
 const LOGO = '/img/cr-declinaison-4.svg?v=1';
 const CARD_W = 0.085, CARD_H = 0.057, IDEAL = CARD_W / CARD_H, R = 1.5, rad = Math.PI / 180;
 const MV_IDEAL = 0.94;
+// Montée : la carte est tenue par une main (même direction artistique que la référence, style pâte à modeler).
+// main 1 → face QR / coordonnées (vue à 180°) ; main 2 → face cr. (vue à 0°), autre prise : pincée au coin haut droit.
+const MAINS = ['/models/main-carte-1.glb?v=1', '/models/main-carte-2.glb?v=1'];
+// rapport idéal de model-viewer pour chaque GLB, cible au centre de la carte (secours : il est relu sur le modèle chargé)
+const MAINS_IDEAL = [0.4293, 0.9515];
+const ROT = 26, TILT = 7;       // légère rotation (°) de la carte et de sa main pendant leurs déplacements
+const MAIN_D = 10 / 85;         // la carte se décale à gauche (la main est à droite), en largeur de carte
+const MAIN_R = 52 / 85;         // débord de la main et du bras à droite de la carte, en largeur de carte
+const R_MAIN = 0.35;            // caméra plus proche qu'avec la carte seule : la rotation se voit (perspective)
 // Mesures de la texture h-recto-blanche du GLB (1280 × 859) :
 // le filigrane #E5E5E5 commence à (44,198), largeur complète ≈ 1235 px.
 const MARK = { x: 44.6 / 1280, y: 198.4 / 859, width: 1235.2 / 1280 };
@@ -15,6 +24,9 @@ const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 const ramp = (p, a, b) => smooth((p - a) / (b - a));
 const lerp = (a, b, t) => a + (b - a) * t;
 const montee = part?.dataset.entree === 'montee';
+// sans partie charte (masquée), la carte est centrée sur le vert et tenue par une main
+const HANDS = montee && !!document.querySelector('#presentation')?.hidden;
+const RV = HANDS ? R_MAIN : R;
 let entry = part?.dataset.entree === 'raccord' || montee ? 0 : 1, scrub = 0, viewer = null, ready = false;
 let twin = null, twinReady = false, bigLogo = null, overlay, poster, original, front, back, fallbackTitle;
 
@@ -113,7 +125,13 @@ function apply() {
     const centred = !info || !!info.closest('[hidden]');      // plus de partie charte : carte centrée dans l'écran
     const k = smooth(entry);                                    // même rythme que la phrase
     let top, cxC;
-    if (centred) {
+    if (centred && HANDS) {
+      // la carte et sa main arrivent de la droite : carte un peu plus petite, décalée à gauche pour laisser la place à la main
+      width = desk ? Math.min(W * .4, H * .58 * IDEAL) : Math.min(W * .7, H * .46 * IDEAL);
+      finalTop = (H - width / IDEAL) / 2;
+      top = finalTop;
+      cxC = W / 2 - width * MAIN_D;
+    } else if (centred) {
       width = Math.min(desk ? W * .42 : W - 32, H * .6 * IDEAL);
       finalTop = (H - width / IDEAL) / 2;
       top = finalTop + (1 - k) * (H - finalTop + 20);
@@ -141,17 +159,24 @@ function apply() {
     const endW = logoW / MARK.width;
     const markOff = w => ({ x: MARK.x * w + w * MARK.width / 2 - w / 2, y: MARK.y * w / IDEAL + w * MARK.width * 130 / 234 / 2 - w / IDEAL / 2 });
     const cx0 = cxC, cy0 = top + width / IDEAL / 2;
-    const D = Math.max(cx0, W - cx0) + width / 2 + 24;          // distance pour sortir entièrement de l'écran
+    // distance pour sortir entièrement de l'écran (avec les mains : la main, à droite de la carte, doit sortir aussi)
+    const D = HANDS && centred ? cx0 + width / 2 + width * MAIN_R + 40 : Math.max(cx0, W - cx0) + width / 2 + 24;
+    // entrées par la droite : la carte part de hors de l'écran (sa main, plus à droite encore, aussi)
+    const Din = W - cx0 + width / 2 + 24;
+    const ent = HANDS && centred ? (1 - k) * Din : 0;
     const off = markOff(endW);
     const cx1 = W / 2 - off.x, cy1 = H / 2 - off.y;
     const w0 = width;
     // agrandissement (et non zoom) : le cr. grandit régulièrement, son coin bas gauche glisse vers celui du grand logo
     const wz = lerp(w0, endW, z), sc = wz / w0;
     const px = lerp(ax, bx, z), py = lerp(ay, by, z);
+    // légère rotation : la carte (et sa main) se tourne vers où elle va, puis se redresse face à nous en s'arrêtant
+    const rot = HANDS && centred ? ROT : 0;
     montage = {
       z, sl,
-      verso: { w: w0, cx: cx0 - sl * D, cy: cy0, on: sl < 1 },
-      recto: { w: wz, cx: z > 0 ? px + (cx0 - ax) * sc : cx0 + (1 - sl) * D, cy: z > 0 ? py + (cy0 - ay) * sc : cy0, on: sl > 0 }
+      verso: { w: w0, cx: cx0 + ent - sl * D, cy: cy0, on: sl < 1, theta: 180 + rot * ((1 - k) + sl), phi: 90 - (rot ? TILT : 0) * ((1 - k) + sl) },
+      recto: { w: wz, cx: z > 0 ? px + (cx0 - ax) * sc : cx0 + (1 - sl) * (HANDS && centred ? Din : D), cy: z > 0 ? py + (cy0 - ay) * sc : cy0,
+               on: sl > 0, theta: z > 0 ? 0 : rot * (1 - sl), phi: z > 0 ? 90 : 90 - (rot ? TILT : 0) * (1 - sl) }
     };
     montage.width = montage.recto.w; montage.cx = montage.recto.cx; montage.cy = montage.recto.cy;
     turn = 180;
@@ -181,19 +206,41 @@ function apply() {
 
   if (viewer && montee) {
     // champ de vision calculé pour la taille voulue (pas d'agrandissement CSS : la carte reste nette en gros plan)
-    const placeV = (v, w, cx, cy, theta, op) => {
+    const placeV = (v, w, cx, cy, theta, op, ideal = MV_IDEAL, pan = false, phi = 90) => {
       const ppm = w / CARD_W;
-      const fov = 2 * Math.atan((H / 2) / ppm / R * Math.min(1, aspect / MV_IDEAL)) / rad;
+      // model-viewer élargit le champ quand l'écran est plus étroit que le « rapport idéal » du modèle :
+      // on lit ce rapport sur le modèle chargé (il dépend du modèle et de la cible de la caméra au chargement)
+      const loaded = v === twin ? twinReady : ready;
+      const id = loaded && v.getIdealAspect?.() || ideal;
+      const fov = 2 * Math.atan((H / 2) / ppm / RV * Math.min(1, aspect / id)) / rad;
       v.fieldOfView = fov.toFixed(4) + 'deg';
-      v.style.transform = `translate3d(${(cx - W / 2).toFixed(2)}px,${(cy - H / 2).toFixed(2)}px,0)`;
-      v.cameraOrbit = `${theta}deg 90deg ${R}m`;
+      if (pan && !loaded) {
+        // pas de décalage avant la fin du chargement : model-viewer calcule son cadrage (et son rapport idéal)
+        // autour de la cible de la caméra à cet instant, qui doit être le centre de la carte
+        v.cameraTarget = '0m 0m 0m';
+        v.style.transform = 'none';
+      } else if (pan) {
+        // c'est la caméra qui se décale (et non l'élément) : le bras qui dépasse de la carte n'est jamais coupé
+        // par le bord du canevas. La cible est prise dans le plan droite/haut de la caméra : la carte reste à la même
+        // distance (même taille) et tourne bien sur elle-même, à l'endroit voulu de l'écran, quel que soit l'angle.
+        const dx = (cx - W / 2) / ppm, dy = (cy - H / 2) / ppm, t = theta * rad, f = phi * rad;
+        const r = [Math.cos(t), 0, -Math.sin(t)], d = [Math.sin(f) * Math.sin(t), Math.cos(f), Math.sin(f) * Math.cos(t)];
+        const u = [d[1] * r[2] - d[2] * r[1], d[2] * r[0] - d[0] * r[2], d[0] * r[1] - d[1] * r[0]];     // haut de l'écran
+        v.cameraTarget = [0, 1, 2].map(i => (-dx * r[i] + dy * u[i]).toFixed(5) + 'm').join(' ');
+        v.style.transform = 'none';
+      } else {
+        v.cameraTarget = '0m 0m 0m';
+        v.style.transform = `translate3d(${(cx - W / 2).toFixed(2)}px,${(cy - H / 2).toFixed(2)}px,0)`;
+      }
+      v.cameraOrbit = `${theta.toFixed(3)}deg ${phi.toFixed(3)}deg ${RV}m`;
       v.style.opacity = op.toFixed(3);
       v.jumpCameraToGoal?.();
     };
     const m = montage;
     if (m) {
-      placeV(viewer, m.verso.w, m.verso.cx, m.verso.cy, 180, ready && entry > 0 && m.verso.on ? 1 : 0);
-      if (twin) placeV(twin, m.recto.w, m.recto.cx, m.recto.cy, 0, twinReady && m.recto.on ? 1 - ramp(m.z, .06, .38) : 0);
+      placeV(viewer, m.verso.w, m.verso.cx, m.verso.cy, m.verso.theta, ready && entry > 0 && m.verso.on ? 1 : 0, HANDS ? MAINS_IDEAL[0] : MV_IDEAL, HANDS, m.verso.phi);
+      if (twin) placeV(twin, m.recto.w, m.recto.cx, m.recto.cy, m.recto.theta, twinReady && m.recto.on ? 1 - ramp(m.z, .06, .38) : 0,
+                       HANDS ? MAINS_IDEAL[1] : MV_IDEAL, HANDS, m.recto.phi);
     }
   } else if (viewer) {
     const ppm = bigW / CARD_W;
@@ -205,12 +252,7 @@ function apply() {
   }
   if (montee) {
     // grand logo cr. posé exactement sur le filigrane : il apparaît pendant que la carte s'efface
-    if (!bigLogo) {
-      bigLogo = document.createElement('img');
-      bigLogo.src = '/img/cr-declinaison-1-clair.svg?v=1'; bigLogo.alt = ''; bigLogo.setAttribute('aria-hidden', 'true');
-      bigLogo.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:1;transform-origin:0 0;opacity:0';
-      part.append(bigLogo);
-    }
+    ensureBigLogo();
     const m = montage, lw = (m ? m.width : width) * MARK.width;
     const cx = m ? m.cx : W / 2 + tx, cy = m ? m.cy : H / 2 + ty, w = m ? m.width : width;
     bigLogo.style.width = lw + 'px';
@@ -251,7 +293,18 @@ function apply() {
   }
 }
 
+// grand logo cr. de la fin du zoom : placé SOUS les cartes 3D (même plan, avant elles dans le document) ;
+// il se révèle à mesure que la carte (et la main qui la tient) s'efface, sans jamais passer devant le pouce.
+function ensureBigLogo() {
+  if (bigLogo || !montee) return;
+  bigLogo = document.createElement('img');
+  bigLogo.src = '/img/cr-declinaison-1-clair.svg?v=1'; bigLogo.alt = ''; bigLogo.setAttribute('aria-hidden', 'true');
+  bigLogo.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:0;transform-origin:0 0;opacity:0';
+  part.prepend(bigLogo);
+}
+
 async function mountCards() {
+  ensureBigLogo();
   if (!customElements.get('model-viewer')) {
     self.ModelViewerElement = { ...(self.ModelViewerElement || {}), dracoDecoderLocation: '/js/draco/' };
     await import('/js/model-viewer.min.js?v=4.4.0');
@@ -261,8 +314,8 @@ async function mountCards() {
   viewer.setAttribute('interaction-prompt', 'none');
   viewer.setAttribute('inert', '');
   viewer.setAttribute('aria-hidden', 'true');
-  viewer.setAttribute('min-camera-orbit', 'auto 0deg 1.5m');
-  viewer.setAttribute('max-camera-orbit', 'auto 180deg 1.5m');
+  viewer.setAttribute('min-camera-orbit', `auto 0deg ${RV}m`);
+  viewer.setAttribute('max-camera-orbit', `auto 180deg ${RV}m`);
   viewer.setAttribute('min-field-of-view', '0.5deg');
   viewer.setAttribute('max-field-of-view', '60deg');
   viewer.setAttribute('shadow-intensity', '0');
@@ -270,26 +323,26 @@ async function mountCards() {
   viewer.interpolationDecay = 40;
   viewer.cameraTarget = '0m 0m 0m';
   // Le recto texturé est sur la face +Z du GLB ; le verso vient ensuite.
-  viewer.cameraOrbit = `0deg 90deg ${R}m`;
+  viewer.cameraOrbit = `0deg 90deg ${RV}m`;
   viewer.addEventListener('load', () => {
-    viewer.variantName = montee ? 'noire' : 'blanche';
+    if (!HANDS) viewer.variantName = montee ? 'noire' : 'blanche';
     ready = true;
     apply();
     viewer.jumpCameraToGoal();
   }, { once: true });
-  part.prepend(viewer);
+  if (bigLogo) bigLogo.after(viewer); else part.prepend(viewer);
   if (montee) {
     // seconde carte (recto) pour le défilement verso → recto
     twin = viewer.cloneNode(false);
     twin.interpolationDecay = 40; twin.cameraTarget = '0m 0m 0m';
-    twin.cameraOrbit = `0deg 90deg ${R}m`;
+    twin.cameraOrbit = `0deg 90deg ${RV}m`;
     twin.style.opacity = '0';
-    twin.addEventListener('load', () => { twin.variantName = 'noire'; twinReady = true; apply(); twin.jumpCameraToGoal(); }, { once: true });
+    twin.addEventListener('load', () => { if (!HANDS) twin.variantName = 'noire'; twinReady = true; apply(); twin.jumpCameraToGoal(); }, { once: true });
     viewer.after(twin);
-    twin.src = MODEL;
+    twin.src = HANDS ? MAINS[1] : MODEL;
   }
   apply();
-  viewer.src = MODEL;
+  viewer.src = HANDS ? MAINS[0] : MODEL;
 }
 
 if (part && stage) {
@@ -299,7 +352,8 @@ if (part && stage) {
   addEventListener('resize', apply);
   addEventListener('load', apply);
   // Préchargement dès l'ouverture pour que la carte soit prête au premier scroll.
-  loadFaces().catch(error => console.warn('cr. — textures de carte indisponibles', error));
+  // (en montée, le raccord 2D n'est jamais affiché : inutile de télécharger la carte seule)
+  if (!montee) loadFaces().catch(error => console.warn('cr. — textures de carte indisponibles', error));
   mountCards().catch(error => console.warn('cr. — cartes 3D indisponibles', error));
   apply();
 }
