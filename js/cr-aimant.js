@@ -325,6 +325,7 @@
     const next = Math.max(0, Math.min(stops - 1, dir > 0 ? Math.floor(y + 1e-3) + 1 : Math.ceil(y - 1e-3) - 1));
     const dur = duration(Math.round(y), next);
     until = performance.now() + dur + 50;
+    hideNavFor(dur);
     const entering = layers[pos.indexOf(dir > 0 ? next : next + 1)];
     glide(start + next * step, dur, isWhiteZoom(entering) || Math.max(next, Math.round(y)) <= 1);   // ouverture : rythme régulier
     return dur;
@@ -445,34 +446,6 @@
     + `<button type="button" class="cr-nav-btn" data-dir="1" aria-label="Étape suivante"></button>`;
   document.body.append(nav);
   const [btnPrev, btnNext] = nav.querySelectorAll('button');
-  // mobile, vues du t-shirt : bouton « i » qui ouvre la description dans une fenêtre
-  const infoBtn = document.createElement('button');
-  infoBtn.type = 'button';
-  infoBtn.className = 'cr-nav-btn cr-nav-info';
-  infoBtn.setAttribute('aria-label', 'Description du t-shirt');
-  infoBtn.setAttribute('aria-haspopup', 'dialog');
-  infoBtn.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M10 9v5.5M10 5.6v.2"/></svg>';
-  infoBtn.hidden = true;
-  nav.append(infoBtn);
-  const pop = document.createElement('div');
-  pop.className = 'cr-pop';
-  pop.setAttribute('role', 'dialog');
-  pop.setAttribute('aria-modal', 'true');
-  pop.setAttribute('aria-label', 'Description du t-shirt');
-  pop.hidden = true;
-  pop.innerHTML = '<div class="cr-pop-card"><p class="cr-pop-text"></p><button type="button" class="cr-nav-btn cr-pop-close" aria-label="Fermer"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11"/></svg></button></div>';
-  document.body.append(pop);
-  const closePop = () => { pop.hidden = true; infoBtn.focus(); };
-  infoBtn.addEventListener('click', () => {
-    const v = document.querySelector('#tshirt input[name="cr-coloris"]:checked')?.value;
-    const src = document.querySelector(`#tshirt .cr-cartel p[data-cr="${v}"]`) || document.querySelector('#tshirt .cr-cartel p');
-    pop.querySelector('.cr-pop-text').textContent = (src?.textContent || '').trim().replace(/\s+/g, ' ');
-    pop.hidden = false;
-    pop.querySelector('.cr-pop-close').focus();
-  });
-  pop.addEventListener('click', e => { if (e.target === pop || e.target.closest('.cr-pop-close')) closePop(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) closePop(); });
-
   // partie charte graphique : le bouton de téléchargement rejoint les boutons flottants, au milieu
   const pageDl = document.querySelector('#presentation .cr-dl');
   const navDl = document.createElement('a');
@@ -513,7 +486,12 @@
     if (dir < 0 && y > last + 2) { glide(start + last, 900); until = performance.now() + 950; return; }
     go(dir);
   });
-  let navKey = '';
+  let navKey = '', navTimer = 0;
+  function hideNavFor(ms) {
+    nav.classList.add('is-anim');
+    clearTimeout(navTimer);
+    navTimer = setTimeout(() => nav.classList.remove('is-anim'), ms);
+  }
   function updateNav(u) {
     const last = stops - 1;
     placeStart();
@@ -525,7 +503,7 @@
     btnPrev.disabled = u <= .02;
     // carrousel des t-shirts : flèches gauche / droite ; ailleurs : haut / bas
     const ti = layers.indexOf(shirt), tt = ti >= 0 ? u - pos[ti] : -9, holds = +(shirt?.dataset.holds || 0);
-    const carousel = !desk.matches && tt > 1.98 && tt < holds + .02;
+    const carousel = !desk.matches && tt > 2.98 && tt < holds + .02;   // mobile : repos, description, zoom, dézoom, puis carrousel
     // partie charte graphique (texte affiché) : bouton texte à la place de la flèche
     const pres = layers.find(isWhiteZoom), pi = pres ? pos[layers.indexOf(pres)] : -9;
     const charte = Math.abs(u - pi) < .02;
@@ -539,10 +517,6 @@
       btnPrev.setAttribute('aria-label', carousel ? 'T-shirt précédent' : 'Étape précédente');
       btnNext.setAttribute('aria-label', charte ? 'Voir la carte de visite' : carousel ? 'T-shirt suivant' : 'Étape suivante');
     }
-    // bouton « i » : mobile, sur les vues du t-shirt (repos et carrousel)
-    const onShirt = !desk.matches && tt > -.02 && tt < holds + .02 && !(tt > .3 && tt < 1.98);
-    infoBtn.hidden = !onShirt;
-    if (!onShirt && !pop.hidden) pop.hidden = true;
     // fond sombre : carré noir déployé et logo (ouverture), puis le gros plan du maillot noir avant le zoom blanc
     const pp = pres ? u - (pi - 1) : -1;
     const dark = (u >= .2 && u < pos[1] - .55) || (pp > .3 && pp < .5);

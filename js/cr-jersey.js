@@ -79,8 +79,8 @@ function mountShirt() {
       // dessous ; la vue 3D occupe tout l'écran (le bas est masqué au repos, dévoilé pendant le zoom)
       // mobile : t-shirt grand et entier, en haut (marge du dessus respectée) ; la description s'ouvre
       // dans une fenêtre (bouton « i » à côté des flèches), elle ne recouvre plus le t-shirt
-      const M = 16;
-      const ppm0 = W / 0.54;
+      const M = 64;                                              // plus bas
+      const ppm0 = W / 0.48;                                     // plus grand
       viewer.style.height = '100%'; viewer.style.bottom = '0px';
       section.style.setProperty('--crCut', '0px');
       const ppm = z ? W / 0.28 : ppm0;
@@ -153,18 +153,21 @@ function mountShirt() {
       v.jumpCameraToGoal();                                   // suit exactement le défilement (pas de retard ni de saut)
       v.style.opacity = visible ? '1' : '0';
     };
-    if (T <= 1 || loaded.size < views.length) {
+    // Avant le dézoom (T ≤ 1), les autres maillots sont déjà rendus à leur place de départ, masqués :
+    // au dézoom, ils apparaissent sans image périmée (on voyait brièvement le maillot noir).
+    const restOnly = T <= 1;
+    if (restOnly) {
       // montée : le t-shirt tourne légèrement vers la droite (riseTurn) ; zoom : il revient vers la gauche, logo de face
       place(viewer, names[0], 0, true, riseTurn * (1 - e));
-      views.slice(1).forEach(v => { v.style.opacity = '0'; });
       shadows.forEach(s => { s.style.opacity = '0'; });
-      return;
+      if (loaded.size < views.length) { views.slice(1).forEach(v => { v.style.opacity = '0'; }); return; }
     }
+    const T1 = Math.max(1, T);
     if (desk.matches) {
       // ordinateur : présentation des maillots (dézoom qui révèle les quatre coloris côte à côte)
       views.forEach(v => { v.style.clipPath = ''; });
       // Le dézoom révèle les autres coloris autour du premier logo.
-      const sP = Math.max(0, Math.min(1, T - 1));
+      const sP = Math.max(0, Math.min(1, T1 - 1));
       const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
       const ez = sm(sP / .7);
       const cols = desk.matches ? views.length : Math.min(2, views.length);
@@ -202,6 +205,7 @@ function mountShirt() {
       const Px = (LX + sx0) * ppmG * g, Pu = (LY - YC + sy0) * ppmG * g;   // position du logo (px, vers le haut)
       const s0x = Px / ppmNow - LX, s0y = Pu / ppmNow - (LY - YC);         // centre du 1er maillot (m, à l'échelle courante)
       views.forEach((v, k) => {
+      if (restOnly && v === viewer) return;
         const name = names[k];
         if (role.get(v) !== name) { role.set(v, name); v.variantName = name; }
         const col = k % cols, row = Math.floor(k / cols);
@@ -260,7 +264,7 @@ function mountShirt() {
         v.cameraTarget = `${(-off * Math.cos(th)).toFixed(6)}m ${y.toFixed(6)}m ${(tzz + off * Math.sin(th)).toFixed(5)}m`;
         v.jumpCameraToGoal();
         v.style.height = viewer.style.height; v.style.bottom = viewer.style.bottom;
-        v.style.opacity = black || slide < 1 ? '1' : '0';
+        v.style.opacity = !restOnly && (black || slide < 1) ? '1' : '0';
       });
 
       return;
@@ -275,8 +279,8 @@ function mountShirt() {
     const fovOf = p => 2 * Math.atan((vh / 2) * comp / p / 1.6) / rad;
     const SW = 0.62, SHF = 0.72, YCF = 1.303, LX = 0.102, LY = 1.485;
     // même placement que le t-shirt blanc au repos : grand, en haut de l'écran (marge de 16 px)
-    const ppmF = vw / 0.54, YR = (YCF + 0.345) - (vh / 2 - 16) / ppmF;
-    const ez = sm(Math.min(1, T - 1));
+    const ppmF = vw / 0.48, YR = (YCF + 0.345) - (vh / 2 - 64) / ppmF;
+    const ez = sm(Math.min(1, T1 - 1));
     const ppmB = ppmOf(b.fov);
     const ppmNow = Math.exp(Math.log(ppmB) + (Math.log(ppmF) - Math.log(ppmB)) * ez);
     const fovNow = fovOf(ppmNow);
@@ -285,11 +289,12 @@ function mountShirt() {
     const Px = LX * ppmF * g, Pu = (LY - YR) * ppmF * g;
     const cx0 = LX - Px / ppmNow, cy0 = LY - Pu / ppmNow;       // cible caméra du 1er t-shirt
     // carrousel : position (en vues) avec un arrêt net sur chaque t-shirt
-    const u = Math.max(0, Math.min(names.length - 1, T - 2)), ui = Math.min(names.length - 2, Math.floor(u));
-    const c = T <= 2 ? 0 : ui + sm((u - ui - .08) / .84);
+    const u = Math.max(0, Math.min(names.length - 1, T1 - 2)), ui = Math.min(names.length - 2, Math.floor(u));
+    const c = T1 <= 2 ? 0 : ui + sm((u - ui - .08) / .84);
     // pas du carrousel (m, fixe) : les t-shirts sont déjà à leur place pendant le dézoom, qui les révèle
     const viewM = Math.max(vw / ppmF, SW + .06);
     views.forEach((v, k) => {
+      if (restOnly && v === viewer) return;
       const name = names[k];
       if (role.get(v) !== name) { role.set(v, name); v.variantName = name; }
       let x = cx0 - (k - c) * viewM, y = cy0, ang = fovNow, cover = 1;
@@ -311,7 +316,7 @@ function mountShirt() {
       v.jumpCameraToGoal();
       v.style.height = '100%'; v.style.bottom = '0px';
       const onScreen = Math.abs(k - c) < 1.2 && (!whiteZoom || name === 'noirblanc');
-      v.style.opacity = onScreen ? '1' : '0';
+      v.style.opacity = !restOnly && onScreen ? '1' : '0';
     });
   }
   refreshFrame = frame;
@@ -419,12 +424,24 @@ document.getElementById('presentation')?.addEventListener('cr:entree', e => {
 // à 2, les coloris sont groupés avant le zoom sur le point blanc.
 const part = document.getElementById('tshirt');
 const side = section?.querySelector('.cr-side');
+const descPart = part?.querySelector('.cr-desc-part');
 if (part && section) part.addEventListener('cr:defile', e => {
-  const t = e.detail;
+  let t = e.detail;
+  // mobile : une étape de plus après le t-shirt au repos — la description, sur une partie blanche qui monte
+  // (0 → 1), puis redescend pendant que le zoom sur le logo commence (1 → 2)
+  if (!matchMedia('(min-width: 821px)').matches) {
+    const d = t <= 1 ? Math.max(0, t) : Math.max(0, 2 - t), k = d * d * (3 - 2 * d);
+    if (descPart) {
+      descPart.style.transform = `translate3d(0, ${((1 - k) * 100).toFixed(2)}%, 0)`;
+      descPart.style.visibility = k > 0 ? 'visible' : 'hidden';
+      descPart.setAttribute('aria-hidden', k > .5 ? 'false' : 'true');
+    }
+    t = Math.max(0, t - 1);
+  }
   scrubT = t;
   zoomAmount = Math.max(0, Math.min(1, t));
   if (side) {
-    const o = Math.max(0, 1 - zoomAmount * 2.5);               // les infos disparaissent dès le début du zoom
+    const o = Math.max(0, 1 - zoomAmount * 7);                 // les infos disparaissent tout au début du zoom
     side.style.opacity = o.toFixed(3);
     side.style.visibility = o > 0 ? '' : 'hidden';
   }
