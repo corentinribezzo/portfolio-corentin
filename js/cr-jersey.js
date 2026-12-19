@@ -68,7 +68,11 @@ function mountShirt() {
       if (side) { side.style.top = M + 'px'; side.style.bottom = ''; }
       fov = z ? 9 : 21;
       const half = 1.6 * Math.tan(fov * rad / 2), ppm = (H / 2) / half;
-      tx = z ? 0.102 : half * aspect * 0.2;
+      // colonnes (comme Noctalis) : le t-shirt est centré dans la colonne de gauche, le texte occupe celle de droite
+      const pad = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pad')) || 24;
+      const colA = Math.min(230, Math.max(170, W * .13)), colW = (W - colA - pad) * .36;
+      const c1 = (colA + (W - pad - colW - W * .04)) / 2;
+      tx = z ? 0.102 : -(c1 - W / 2) / ppm;
       ty = z ? 1.485 : TOPY - (H / 2 - M) / ppm;
     } else {
       // mobile : t-shirt plus grand, en haut (marge du dessus respectée), coupé net au-dessus du texte, qui suit juste
@@ -262,7 +266,7 @@ function mountShirt() {
     // carrousel : position (en vues) avec un arrêt net sur chaque t-shirt
     const u = Math.max(0, Math.min(names.length - 1, T - 2)), ui = Math.min(names.length - 2, Math.floor(u));
     const c = T <= 2 ? 0 : ui + sm((u - ui - .08) / .84);
-    const viewM = vw / ppmNow;                                  // largeur d'une vue, en mètres à l'échelle courante
+    const viewM = vw / ppmNow + SW * (1 - ez);                  // pendant le dézoom, le voisin reste hors champ ; ensuite, une vue
     views.forEach((v, k) => {
       const name = names[k];
       if (role.get(v) !== name) { role.set(v, name); v.variantName = name; }
