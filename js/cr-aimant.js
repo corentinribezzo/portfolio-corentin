@@ -137,6 +137,7 @@
     });
     const past = y > (stops - 1) * step + step / 2;              // on est passé au pied de page
     root.dataset.crVue = past ? '' : (vue.id || 'marque');
+    updateNav(y / step);
     layers.forEach((el, j) => {
       // étapes internes : 0 = vue telle que présentée, puis 1, 2… à chaque défilement (événement cr:etape)
       const holds = parseInt(el.dataset.holds, 10) || 0;
@@ -297,12 +298,14 @@
     cancelAnimationFrame(anim);
     if (reduce.matches) { scrollTo({ top, behavior: 'instant' }); return; }
     const from = scrollY, t0 = performance.now();
+    root.style.scrollSnapType = 'none';                          // mobile : l'aimantation natif ne doit pas contrarier le glissement
     // Le glissement et le zoom ont déjà chacun leur accélération dans cr-jersey.js.
     const ease = zoom ? x => x : x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     const tick = now => {
       const x = Math.min(1, (now - t0) / dur);
       scrollTo({ top: from + (top - from) * ease(x), behavior: 'instant' });
       if (x < 1) anim = requestAnimationFrame(tick);
+      else root.style.scrollSnapType = '';
     };
     anim = requestAnimationFrame(tick);
   }
@@ -389,7 +392,7 @@
   }, { passive: false });
   addEventListener('keydown', e => {
     if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
-    const map = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 };
+    const map = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 };
     const dir = map[e.key];
     if (!dir) return;
     if (introRunning || (introNeedsGesture && (e.repeat || performance.now() < until))) {
@@ -407,6 +410,47 @@
     e.preventDefault();
     if (performance.now() >= until) go(dir);
   });
+
+  // Boutons flottants « précédent / suivant » (ordinateur : touches fléchées ; mobile : boutons aux codes de la charte).
+  // Leur couleur suit le fond : noirs sur fond clair, blancs sur fond sombre.
+  const nav = document.createElement('div');
+  nav.className = 'cr-nav';
+  nav.setAttribute('role', 'group');
+  nav.setAttribute('aria-label', 'Navigation du projet');
+  const arrow = d => `<svg viewBox="0 0 22 14" aria-hidden="true"><path d="${d}"/></svg>`;
+  nav.innerHTML = `<button type="button" class="cr-nav-btn" data-dir="-1" aria-label="Étape précédente">${arrow('M21 7H1.5M7.5 1l-6 6 6 6')}</button>`
+    + `<button type="button" class="cr-nav-btn" data-dir="1" aria-label="Étape suivante">${arrow('M1 7h19.5M14.5 1l6 6-6 6')}</button>`;
+  document.body.append(nav);
+  const [btnPrev, btnNext] = nav.querySelectorAll('button');
+  nav.addEventListener('click', e => {
+    const b = e.target.closest('.cr-nav-btn');
+    if (!b || !layers.length) return;
+    const dir = +b.dataset.dir, y = scrollY - start, last = (stops - 1) * step;
+    if (performance.now() < until) return;
+    if (dir > 0 && y >= last - 2) {                              // dernière vue : on descend au pied de page
+      const foot = document.querySelector('.project-page .site-footer');
+      foot ? foot.scrollIntoView({ behavior: reduce.matches ? 'instant' : 'smooth', block: 'end' }) : scrollBy({ top: innerHeight, behavior: 'smooth' });
+      return;
+    }
+    if (dir < 0 && y > last + 2) { glide(start + last, 900); until = performance.now() + 950; return; }
+    go(dir);
+  });
+  const sombre = el => el && (el.dataset.ton === 'sombre');
+  function updateNav(u) {
+    const last = stops - 1;
+    nav.hidden = !layers.length || u > last + .6;
+    btnPrev.disabled = u <= .02;
+    // fond sombre : carré noir déployé et logo (vue d'ouverture), puis le gros plan du maillot noir avant le zoom blanc
+    const pres = layers.find(isWhiteZoom), pp = pres ? u - (pos[layers.indexOf(pres)] - 1) : -1;
+    const dark = (u >= .45 && u < pos[1] - .55) || (pp > .18 && pp < .46);
+    nav.dataset.ton = dark ? 'sombre' : 'clair';
+  }
+  // Mobile : on navigue avec les boutons plutôt qu'au doigt dans la mise en scène (au-delà, défilement normal)
+  addEventListener('touchmove', e => {
+    if (desk.matches || !layers.length || e.target.closest?.('.cr-nav, .site-footer, nav, .menu, [role=dialog]')) return;
+    const y = scrollY - start, last = (stops - 1) * step;
+    if (y > -2 && y < last - 2) e.preventDefault();
+  }, { passive: false });
 
   const later = () => { clearTimeout(timer); timer = setTimeout(settle, 170); };
   addEventListener('scroll', () => {
