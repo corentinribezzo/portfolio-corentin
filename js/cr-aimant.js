@@ -75,7 +75,7 @@
     el.style.clipPath = 'none';
     el.style.visibility = k > 0 ? '' : 'hidden';
     el.style.opacity = '';
-    el.style.transform = k >= 1 ? '' : `translate3d(${((1 - k) * 100).toFixed(3)}%, 0, 0)`;
+    el.style.transform = k >= 1 || k <= 0 ? '' : `translate3d(${((1 - k) * 100).toFixed(3)}%, 0, 0)`;
     const info = el.querySelector('.project-info');
     if (info) { info.style.opacity = ''; info.style.transform = ''; }
     el.dispatchEvent(new CustomEvent('cr:entree', { detail: reduced ? 0 : Math.min(1, p / .7) }));
@@ -440,6 +440,41 @@
     + `<button type="button" class="cr-nav-btn" data-dir="1" aria-label="Étape suivante"></button>`;
   document.body.append(nav);
   const [btnPrev, btnNext] = nav.querySelectorAll('button');
+  // Présentation des t-shirts : bouton en haut à droite qui fait glisser un panneau avec le texte de la charte
+  const panelBtn = document.createElement('button');
+  panelBtn.type = 'button';
+  panelBtn.className = 'cf-submit cr-panneau-btn';
+  panelBtn.setAttribute('aria-expanded', 'false');
+  panelBtn.setAttribute('aria-controls', 'cr-panneau');
+  // même icône que le menu mobile (deux traits), qui devient une croix
+  const ICON_OPEN = '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 7.75h22M0 14.75h22"/></svg>';
+  const ICON_CLOSE = '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3.5 3.5l15 15M18.5 3.5l-15 15"/></svg>';
+  panelBtn.innerHTML = ICON_OPEN;
+  panelBtn.setAttribute('aria-label', 'Afficher le texte de la charte');
+  panelBtn.hidden = true;
+  const panel2 = document.createElement('aside');
+  panel2.id = 'cr-panneau';
+  panel2.className = 'cr-panneau';
+  panel2.setAttribute('aria-label', 'La charte en quelques mots');
+  const charteTxt = document.querySelector('#presentation .cr-texte');
+  const lines = charteTxt ? charteTxt.innerHTML.split(/<br\s*\/?>/i).map(h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.trim().replace(/\s+/g, ' '); }).filter(Boolean) : [];
+  panel2.innerHTML = '<p>' + lines.map(l => l.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])).join('<br>') + '</p>';
+  panel2.inert = true;
+  // cadre fixe qui masque le panneau hors écran (sinon, sur mobile, il élargit la page)
+  const panelFrame = document.createElement('div');
+  panelFrame.className = 'cr-panneau-cadre';
+  panelFrame.append(panel2);
+  document.body.append(panelFrame, panelBtn);
+  const setPanel = open => {
+    panel2.classList.toggle('is-open', open);
+    panel2.inert = !open;
+    panelBtn.setAttribute('aria-expanded', String(open));
+    panelBtn.setAttribute('aria-label', open ? 'Fermer le texte de la charte' : 'Afficher le texte de la charte');
+    panelBtn.innerHTML = open ? ICON_CLOSE : ICON_OPEN;
+  };
+  panelBtn.addEventListener('click', () => setPanel(!panel2.classList.contains('is-open')));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && panel2.classList.contains('is-open')) { setPanel(false); panelBtn.focus(); } });
+
   // partie charte graphique : le bouton de téléchargement rejoint les boutons flottants, au milieu
   const pageDl = document.querySelector('#presentation .cr-dl');
   const navDl = document.createElement('a');
@@ -511,6 +546,10 @@
       btnPrev.setAttribute('aria-label', carousel ? 'T-shirt précédent' : 'Étape précédente');
       btnNext.setAttribute('aria-label', charte ? 'Voir la carte de visite' : carousel ? 'T-shirt suivant' : 'Étape suivante');
     }
+    // bouton du panneau : sur la présentation des t-shirts (ordinateur : vue des 3 maillots ; mobile : carrousel)
+    const expo = desk.matches ? Math.abs(tt - holds) < .02 : carousel;
+    panelBtn.hidden = !expo;
+    if (!expo && panel2.classList.contains('is-open')) setPanel(false);
     // fond sombre : carré noir déployé et logo (ouverture), puis le gros plan du maillot noir avant le zoom blanc
     const dark = u >= .2 && u < pos[1] - .55;
     nav.dataset.ton = dark ? 'sombre' : 'clair';
@@ -540,6 +579,19 @@
   });
   desk.addEventListener('change', setup);
   addEventListener('load', setup);
+  // Actualisation : on revient directement sur l'étape où l'on était, sans rejouer les animations précédentes
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  addEventListener('pagehide', () => {
+    try { if (layers.length) sessionStorage.setItem('cr-etape', String(Math.round((scrollY - start) / step))); } catch (e) {}
+  });
+  const restore = () => {
+    let k = null;
+    try { k = sessionStorage.getItem('cr-etape'); sessionStorage.removeItem('cr-etape'); } catch (e) {}
+    if (k === null || !layers.length) return;
+    const n = Math.max(0, Math.min(stops - 1, +k || 0));
+    if (n > 0) { until = performance.now() + 200; scrollTo({ top: start + n * step, behavior: 'instant' }); }
+  };
+  addEventListener('load', () => requestAnimationFrame(restore), { once: true });
   setup();
 })();
 

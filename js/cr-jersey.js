@@ -217,13 +217,16 @@ function mountShirt() {
           x = -s0x; y = YC - s0y; tzz = b.tz * (1 - ez);
         } else {
           // Les colonnes se resserrent au rythme du dézoom, sans déplacer le premier maillot.
-          const px = s0x + (sx - sx0) + col * extraGap, py = s0y + (sy - sy0);
+          // à la sortie, les maillots se resserrent derrière le premier (illusion d'accélération)
+          const squeeze = 1 - .6 * sm(whiteZoom / .8);
+          const px = s0x + ((sx - sx0) + col * extraGap) * squeeze, py = s0y + (sy - sy0);
           x = -px; y = YC - py;
         }
         // Sortie : au défilement suivant, tous les maillots partent ensemble vers la gauche (whiteZoom = progression)
         const black = name === 'noirblanc';
         const slide = 0;
-        x += sm(whiteZoom) * (vw / ppmNow + 1.2);
+        const ex = Math.max(0, Math.min(1, whiteZoom));
+        x += ex * ex * (vw / ppmNow + 1.4);                       // départ lent puis accélération vers la gauche
         // Seulement quand une autre manche se trouve derrière, sur la même rangée.
         const shadow = shadows[k];
         if (shadow) {
