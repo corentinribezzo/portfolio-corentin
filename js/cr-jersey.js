@@ -279,20 +279,15 @@ function mountShirt() {
     const fovOf = p => 2 * Math.atan((vh / 2) * comp / p / 1.6) / rad;
     const SW = 0.62, SHF = 0.72, YCF = 1.303, LX = 0.102, LY = 1.485;
     // même placement que le t-shirt blanc au repos : grand, en haut de l'écran (marge de 16 px)
-    const ppmF = vw / 0.48, YR = (YCF + 0.345) - (vh / 2 - 64) / ppmF;
-    const ez = sm(Math.min(1, T1 - 1));
-    const ppmB = ppmOf(b.fov);
-    const ppmNow = Math.exp(Math.log(ppmB) + (Math.log(ppmF) - Math.log(ppmB)) * ez);
+    // vue par défaut = gros plan sur le logo (plus d'étape de zoom) ; le carrousel présente chaque t-shirt ainsi
+    const ppmB = ppmOf(b.fov), ppmF = ppmB, ppmNow = ppmB, ez = 1;
     const fovNow = fovOf(ppmNow);
-    // le logo reste au centre pendant le recul, puis glisse à sa place (le t-shirt se centre)
-    const g = ez * ez;
-    const Px = LX * ppmF * g, Pu = (LY - YR) * ppmF * g;
-    const cx0 = LX - Px / ppmNow, cy0 = LY - Pu / ppmNow;       // cible caméra du 1er t-shirt
+    const cx0 = LX, cy0 = LY;                                   // logo au centre de l'écran
     // carrousel : position (en vues) avec un arrêt net sur chaque t-shirt
     const u = Math.max(0, Math.min(names.length - 1, T1 - 2)), ui = Math.min(names.length - 2, Math.floor(u));
     const c = T1 <= 2 ? 0 : ui + sm((u - ui - .08) / .84);
     // pas du carrousel (m, fixe) : les t-shirts sont déjà à leur place pendant le dézoom, qui les révèle
-    const viewM = Math.max(vw / ppmF, SW + .06);
+    const viewM = Math.max(vw / ppmF, SW) + .04;                // une vue par t-shirt, sans que le voisin dépasse
     views.forEach((v, k) => {
       if (restOnly && v === viewer) return;
       const name = names[k];
@@ -312,7 +307,7 @@ function mountShirt() {
       v.style.clipPath = '';
       setFov(v, ang);
       v.cameraOrbit = '0deg 90deg 1.6m';
-      v.cameraTarget = `${x.toFixed(6)}m ${y.toFixed(6)}m ${(k === 0 ? b.tz * (1 - ez) : 0).toFixed(5)}m`;
+      v.cameraTarget = `${x.toFixed(6)}m ${y.toFixed(6)}m ${b.tz.toFixed(5)}m`;
       v.jumpCameraToGoal();
       v.style.height = '100%'; v.style.bottom = '0px';
       const onScreen = Math.abs(k - c) < 1.2 && (!whiteZoom || name === 'noirblanc');
@@ -427,28 +422,31 @@ const side = section?.querySelector('.cr-side');
 const descPart = part?.querySelector('.cr-desc-part');
 if (part && section) part.addEventListener('cr:defile', e => {
   let t = e.detail;
-  // mobile : une étape de plus après le t-shirt au repos — la description, sur une partie blanche qui monte
-  // (0 → 1), puis redescend pendant que le zoom sur le logo commence (1 → 2)
-  if (!matchMedia('(min-width: 821px)').matches) {
+  // Plus d'étape de zoom : la vue par défaut est le gros plan sur le logo.
+  // Ordinateur : gros plan (T = 1), puis présentation des maillots (T = 2).
+  // Mobile : gros plan, puis la description sur une partie blanche qui monte (0 → 1) et redescend pendant que le
+  // carrousel passe au t-shirt suivant (1 → 2), etc. (T = 2 + rang du t-shirt)
+  const deskM = matchMedia('(min-width: 821px)').matches;
+  if (!deskM) {
     const d = t <= 1 ? Math.max(0, t) : Math.max(0, 2 - t), k = d * d * (3 - 2 * d);
     if (descPart) {
       descPart.style.transform = `translate3d(0, ${((1 - k) * 100).toFixed(2)}%, 0)`;
       descPart.style.visibility = k > 0 ? 'visible' : 'hidden';
       descPart.setAttribute('aria-hidden', k > .5 ? 'false' : 'true');
     }
-    t = Math.max(0, t - 1);
-  }
+    t = 2 + Math.max(0, t - 1);
+  } else t = 1 + t;
   scrubT = t;
-  zoomAmount = Math.max(0, Math.min(1, t));
+  zoomAmount = 1;
   if (side) {
-    const o = Math.max(0, 1 - zoomAmount * 7);                 // les infos disparaissent tout au début du zoom
+    const o = Math.max(0, 1 - (t - 1) * 7);                    // la description s'efface dès le début du dézoom
     side.style.opacity = o.toFixed(3);
     side.style.visibility = o > 0 ? '' : 'hidden';
   }
   if (zoom) zoom.checked = zoomAmount >= 0.5;                  // pour les images de secours (sans 3D)
   // version la plus présente à l'écran (images de secours, couleur du menu)
   const radios = [...section.querySelectorAll('input[name="cr-coloris"]')];
-  const v = Math.max(0, Math.min(radios.length - 1, Math.round(t - (matchMedia('(min-width: 821px)').matches ? 1 : 2))));
+  const v = Math.max(0, Math.min(radios.length - 1, Math.round(t - (deskM ? 1 : 2))));
   if (radios[v] && !radios[v].checked) radios[v].checked = true;
   refreshFrame();
   // menu de gauche : en gros plan il passe sur le t-shirt → blanc sur le t-shirt noir, noir sinon
