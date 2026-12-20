@@ -10,7 +10,7 @@
 <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("is-loading")</script>
-<link rel="stylesheet" href="/css/style.css?v=20261217">
+<link rel="stylesheet" href="/css/style.css?v=20261220b">
 <!-- CSS -->
 <style>
   /* carré de marque : noir, logo blanc (mode sombre : déjà un carré sombre au logo blanc, inchangé) */
@@ -116,8 +116,8 @@
     .cr-panneau-btn svg { display: none }
     .cr-panneau-btn.is-open { animation: none; background: transparent !important; color: #000 !important }
     .cr-panneau-btn.is-open svg { display: block }
-    .cr-panneau-cadre { top: calc(var(--strip, 70px) + var(--sat, 0px)); z-index: 1000 }
-    .cr-panneau { left: 0; right: 0; bottom: auto; width: auto; background: var(--crBarre, #ebebeb); color: #000; padding: var(--pad, 16px) var(--pad, 16px) calc(var(--pad, 16px) * 1.5); transform: translate3d(0, -100%, 0) }
+    .cr-panneau-cadre { top: 0; z-index: 1000 }
+    .cr-panneau { left: 0; right: 0; bottom: auto; width: auto; background: var(--crBarre, #ebebeb); color: #000; padding: calc(var(--pad, 16px) + var(--sat, 0px) + 40px) var(--pad, 16px) calc(var(--pad, 16px) * 1.5); transform: translate3d(0, -100%, 0) }
     .cr-panneau p { font-size: 21px }
     html.cr-pousse #tshirt .cr-fit { translate: 0 var(--crPanneauH, 40vh) }
   }
@@ -372,7 +372,7 @@
     html.cr-pin .cr-snap.is-libre { scroll-snap-align: start end }   /* zone plus haute que l'écran : défilement libre à l'intérieur */
     html.cr-pin .project-page .site-footer { scroll-snap-align: end }
     html.cr-pin body .projects { padding-top: var(--barh) !important }
-    html.cr-pin body.project-page { --crA: calc(100svh - var(--barh)); --crGap: max(0px, calc(100lvh - 100svh));
+    html.cr-pin body.project-page { --barh: 0px; --crA: calc(100svh - var(--sat, 0px)); --crGap: max(0px, calc(100lvh - 100svh));
       --crBleed: 150px }   /* débord sous la barre flottante de Safari : rien de blanc en bas */
     html.cr-pin body.project-page [data-panel="cr"] > .cr-head,
     html.cr-pin body.project-page [data-panel="cr"] > .part,
@@ -384,7 +384,7 @@
     }
     /* le carré et le texte démarrent au même niveau qu'avant (sous la barre + 2 marges) */
     html.cr-pin body.project-page [data-panel="cr"] > .cr-head,
-    html.cr-pin body.project-page [data-panel="cr"] > #presentation.part { padding-top: calc(2 * var(--pad)) !important; align-content: start !important }
+    html.cr-pin body.project-page [data-panel="cr"] > #presentation.part { padding-top: calc(2 * var(--pad) + var(--sat, 0px)) !important; align-content: start !important }
     html.cr-pin #presentation .cr-texte.project-desc { font-size: min(50px, calc(var(--crA) * .058)) }   /* place pour les boutons flottants */
     html.cr-pin #presentation .project-info > .project-desc + .project-desc { margin-top: .8em }
     /* déclinaisons : les quatre, l'une sous l'autre, tiennent dans l'écran */
