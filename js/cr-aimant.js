@@ -554,7 +554,7 @@
   // (plus de bouton) : un texte gris sous le carré invite à cliquer sur le carré pour démarrer la visite
   const startBtn = document.createElement('p');
   startBtn.className = 'cr-start';
-  startBtn.textContent = matchMedia('(hover: none)').matches ? 'Touchez l’écran pour démarrer la visite' : 'Cliquez pour démarrer la visite';
+  startBtn.textContent = matchMedia('(hover: none)').matches ? 'Toucher pour naviguer' : 'Cliquer pour naviguer';
   document.body.append(startBtn);                              // au-dessus des couches empilées (clics garantis)
   // clic sur le carré (ou sur le texte) au départ : la visite démarre
   // au départ, un clic / toucher n'importe où sur la vue noire lance la visite
