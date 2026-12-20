@@ -568,6 +568,9 @@
     startBtn.style.top = (r.bottom + 28) + 'px';
   };
   addEventListener('resize', placeStart);
+  addEventListener('load', placeStart);
+  if (window.ResizeObserver && tileEl) new ResizeObserver(placeStart).observe(tileEl);
+  new MutationObserver(placeStart).observe(root, { attributes: true, attributeFilter: ['style'] });   // --sat posé après coup
   // l'animation part dès le contact du doigt / de la souris (pointerdown), pas au relâchement ;
   // le « click » qui suit est ignoré ; le clavier (Entrée, Espace) passe toujours par « click »
   let pressedAt = -1e9;
@@ -623,6 +626,7 @@
     placeStart();
     // avant le départ de la visite : seul le bouton « Démarrer la visite », pas de flèches
     const atStart = u < .02;
+    root.classList.toggle('cr-visite', !atStart);                 // menu du haut : seulement sur l'écran de départ
     startBtn.style.opacity = atStart ? '' : String(Math.max(0, 1 - u * 8));
     startBtn.style.visibility = u < .125 ? '' : 'hidden';
     nav.hidden = !layers.length || atStart || u > last + .6;

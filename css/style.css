@@ -1030,17 +1030,17 @@ html[data-theme=light] .tshirt-stage.fond-carres{box-shadow:inset 0 0 0 1px #d9d
   .cf-submit{font-size:16px;letter-spacing:-0.56px;line-height:1.1}
 }
 /* Mobile (Safari iOS 26) : plus aucune barre fixée en haut de l'écran — Safari colorait la zone de l'heure avec elle.
-   Pages hors projet : le menu est tout en haut de la page et défile avec elle (il ne suit plus).
-   Pages projet (mode présentation) : plus de menu en haut ; le contenu monte jusque sous l'heure. */
+   Le menu est tout en haut de la page et défile avec elle (il ne suit plus), pages projet comprises.
+   Projet cr. : le menu est là sur l'écran de départ, puis s'efface dès que la visite démarre (html.cr-visite). */
 @media (max-width:820px){
-  body:not(.project-page):not(.menu-open) .side-nav,
-  body:not(.project-page)::before,
-  body:not(.project-page) .sb-tint,
-  body:not(.project-page) .menu-toggle,
-  body:not(.project-page) .contact-icon,
-  body:not(.project-page) .back-link,
-  body:not(.project-page):not(.menu-open) .scroll-progress{position:absolute!important}
-  body.project-page .side-nav, body.project-page::before, body.project-page .sb-tint, body.project-page .scroll-progress,
-  body.project-page .menu-toggle, body.project-page .contact-icon, body.project-page .back-link{display:none!important}
-  body.project-page{--barh:var(--sat,0px)}
+  body:not(.menu-open) .side-nav,
+  body::before,
+  .sb-tint,
+  .menu-toggle,
+  .contact-icon,
+  .back-link,
+  body:not(.menu-open) .scroll-progress{position:absolute!important}
+  html.cr-visite body::before, html.cr-visite .sb-tint, html.cr-visite .scroll-progress,
+  html.cr-visite body:not(.menu-open) .side-nav, html.cr-visite .menu-toggle, html.cr-visite .contact-icon, html.cr-visite .back-link{
+    opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 }
