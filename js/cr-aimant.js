@@ -305,7 +305,8 @@
     const from = scrollY, t0 = performance.now();
     root.classList.add('cr-glisse');                          // mobile : l'aimantation natif ne doit pas contrarier le glissement
     // Le glissement et le zoom ont déjà chacun leur accélération dans cr-jersey.js.
-    const ease = zoom ? x => x : x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    // départ franc (pas de lente mise en route) puis arrivée en douceur : l'animation réagit dès l'appui
+    const ease = zoom ? x => x : x => 1 - Math.pow(1 - x, 3);
     const tick = now => {
       const x = Math.min(1, (now - t0) / dur);
       scrollTo({ top: from + (top - from) * ease(x), behavior: 'instant' });
@@ -523,8 +524,8 @@
   startBtn.textContent = matchMedia('(hover: none)').matches ? 'Touchez le carré pour démarrer la visite' : 'Cliquez sur le carré pour démarrer la visite';
   document.body.append(startBtn);                              // au-dessus des couches empilées (clics garantis)
   // clic sur le carré (ou sur le texte) au départ : la visite démarre
-  document.addEventListener('click', e => {
-    if (!tileEl || startBtn.style.visibility === 'hidden' || performance.now() < until) return;
+  document.addEventListener('pointerdown', e => {
+    if (e.button || !tileEl || startBtn.style.visibility === 'hidden' || performance.now() < until) return;
     const r = tileEl.getBoundingClientRect();
     if (e.target === startBtn || (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) { e.preventDefault(); go(1); }
   }, true);
@@ -534,11 +535,25 @@
     startBtn.style.top = (r.bottom + 28) + 'px';
   };
   addEventListener('resize', placeStart);
-  nav.addEventListener('click', e => {
+  // l'animation part dès le contact du doigt / de la souris (pointerdown), pas au relâchement ;
+  // le « click » qui suit est ignoré ; le clavier (Entrée, Espace) passe toujours par « click »
+  let pressedAt = -1e9;
+  nav.addEventListener('pointerdown', e => {
+    if (e.button || !e.target.closest('.cr-nav-btn[data-dir]')) return;
+    pressedAt = performance.now(); navPress(e);
+  });
+  nav.addEventListener('click', e => { if (performance.now() - pressedAt > 900) navPress(e); });
+  let queued = 0;
+  function navPress(e) {
     const b = e.target.closest('.cr-nav-btn[data-dir]');
     if (!b || !layers.length) return;
     const dir = +b.dataset.dir, y = scrollY - start, last = (stops - 1) * step;
-    if (performance.now() < until) return;
+    // boutons toujours visibles : un appui pendant une animation est mis en attente et part dès qu'elle se termine
+    if (performance.now() < until) {
+      clearTimeout(queued);
+      queued = setTimeout(() => navPress({ target: b }), Math.max(0, until - performance.now()) + 10);
+      return;
+    }
     if (dir > 0 && y >= last - 2) {                              // dernière vue : on descend au pied de page
       const foot = document.querySelector('.project-page .site-footer');
       foot ? foot.scrollIntoView({ behavior: reduce.matches ? 'instant' : 'smooth', block: 'end' }) : scrollBy({ top: innerHeight, behavior: 'smooth' });
@@ -546,7 +561,7 @@
     }
     if (dir < 0 && y > last + 2) { glide(start + last, 900); until = performance.now() + 950; return; }
     go(dir);
-  });
+  }
   let navKey = '', navTimer = 0;
   function hideNavFor(ms) {
     nav.classList.add('is-anim');
@@ -586,11 +601,22 @@
     // fond sombre : carré noir déployé et logo (ouverture), puis le gros plan du maillot noir avant le zoom blanc
     const dark = u >= .2 && u < pos[1] - .55;
     nav.dataset.ton = dark ? 'sombre' : 'clair';
+    // mobile : dès que le carré noir a atteint le haut et le bas de l'écran, la barre du haut prend son noir
+    // (jusqu'à ce que la vue suivante la recouvre) ; idem pour la couleur de la barre d'état du navigateur
+    const barNoire = !desk.matches && u >= .2 && u < pos[1] - .02;
+    if (root.classList.contains('cr-barre-noire') !== barNoire) {
+      root.classList.toggle('cr-barre-noire', barNoire);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', barNoire ? '#000000' : '#ffffff');
+    }
   }
   // Mobile : on navigue avec les boutons plutôt qu'au doigt dans la mise en scène (au-delà, défilement normal)
+  let touchY0 = 0;
+  addEventListener('touchstart', e => { touchY0 = e.touches?.[0]?.clientY || 0; }, { passive: true });
   addEventListener('touchmove', e => {
     if (desk.matches || !layers.length || e.target.closest?.('.cr-nav, .site-footer, nav, .menu, [role=dialog]')) return;
     const y = scrollY - start, last = (stops - 1) * step;
+    // sur le carré de marque (tout en haut), tirer vers le bas reste possible : actualisation de la page
+    if (y < 2 && (e.touches?.[0]?.clientY || 0) > touchY0) return;
     if (y > -2 && y < last - 2) e.preventDefault();
   }, { passive: false });
 
@@ -645,7 +671,7 @@
   const sources = [logo.currentSrc || logo.src, '/img/cr-declinaison-2.svg?v=1', '/img/cr-declinaison-3.svg?v=1', '/img/cr-declinaison-4.svg?v=1'];
   const imgs = sources.map((src, i) => {
     const img = document.createElement('img'); img.alt = ''; img.src = src; img.decoding = 'async';
-    img.style.cssText = 'position:absolute;left:50%;top:50%;height:auto;transform:translate(calc(-50% + var(--sortie, 0px)),-50%);opacity:' + (i ? 0 : 1);
+    img.style.cssText = 'position:absolute;left:50%;top:calc(50% - var(--crBleed, 0px) / 2);height:auto;transform:translate(calc(-50% + var(--sortie, 0px)),-50%);opacity:' + (i ? 0 : 1);
     grow.append(img);
     return img;
   });

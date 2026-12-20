@@ -1,3 +1,10 @@
+// Mobile : les vues descendent sous la barre flottante du navigateur (--crBleed) ; on cale le contenu sur la partie visible
+let bleedProbe = null;
+const bleedPx = () => {
+  if (!bleedProbe) { bleedProbe = document.createElement('div'); bleedProbe.setAttribute('aria-hidden', 'true');
+    bleedProbe.style.cssText = 'position:absolute;left:0;top:0;width:0;visibility:hidden;pointer-events:none;height:var(--crBleed, 0px)'; document.body.append(bleedProbe); }
+  return bleedProbe.offsetHeight || 0;
+};
 const modelUrl = '/models/cr-jersey.glb';
 const section = document.querySelector('#tshirt .cr-fit');
 const stage = section?.querySelector('.cr-view');
@@ -291,7 +298,7 @@ function mountShirt() {
       if (restOnly && v === viewer) return;
       const name = names[k];
       if (role.get(v) !== name) { role.set(v, name); v.variantName = name; }
-      let x = cx0 - (k - c) * viewM, y = cy0, ang = fovNow, cover = 1;
+      let x = cx0 - (k - c) * viewM, y = cy0 - bleedPx() / 2 / ppmNow, ang = fovNow, cover = 1;   // logo au centre de la partie visible
       const z = 0;
       x += sm(whiteZoom) * (vw / ppmNow + SW);                  // sortie vers la gauche avec les autres
       if (z > 0) {

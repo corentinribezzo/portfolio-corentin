@@ -5,6 +5,13 @@ const cartel = part?.querySelector('.cr-cartel');
 const MODEL = '/models/cartes-cr.glb?v=2';
 const LOGO = '/img/cr-declinaison-4.svg?v=1';
 const CARD_W = 0.085, CARD_H = 0.057, IDEAL = CARD_W / CARD_H, R = 1.5, rad = Math.PI / 180;
+// Mobile : les vues descendent sous la barre flottante du navigateur (--crBleed) ; on cale le contenu sur la partie visible
+let bleedProbe = null;
+const bleedPx = () => {
+  if (!bleedProbe) { bleedProbe = document.createElement('div'); bleedProbe.setAttribute('aria-hidden', 'true');
+    bleedProbe.style.cssText = 'position:absolute;left:0;top:0;width:0;visibility:hidden;pointer-events:none;height:var(--crBleed, 0px)'; document.body.append(bleedProbe); }
+  return bleedProbe.offsetHeight || 0;
+};
 const MV_IDEAL = 0.94;
 // Montée : la carte est tenue par une main (même direction artistique que la référence, style pâte à modeler).
 // main 1 → face QR / coordonnées (vue à 180°) ; main 2 → face cr. (vue à 0°), autre prise : pincée au coin haut droit.
@@ -83,6 +90,7 @@ async function loadFaces() {
 function apply() {
   if (!overlay) return;
   const W = Math.max(1, part.clientWidth), H = Math.max(1, part.clientHeight), aspect = W / H;
+  const Hv = Math.max(1, H - (montee ? bleedPx() : 0));        // hauteur visible (sans le débord sous la barre du navigateur)
   const bigW = Math.min(W * 0.82, H * 0.7 * IDEAL);
   const pr = part.getBoundingClientRect(), vr = stage.getBoundingClientRect();
   const finW = Math.min(vr.width * .9, vr.height * .9 * IDEAL);
@@ -127,8 +135,8 @@ function apply() {
     let top, cxC;
     if (centred && HANDS) {
       // la carte et sa main arrivent de la droite : carte un peu plus petite, décalée à gauche pour laisser la place à la main
-      width = desk ? Math.min(W * .4, H * .58 * IDEAL) : Math.min(W * .7, H * .46 * IDEAL);
-      finalTop = (H - width / IDEAL) / 2;
+      width = desk ? Math.min(W * .4, Hv * .58 * IDEAL) : Math.min(W * .7, Hv * .46 * IDEAL);
+      finalTop = (Hv - width / IDEAL) / 2;
       top = finalTop;
       cxC = W / 2 - width * MAIN_D;
     } else if (centred) {
@@ -154,8 +162,8 @@ function apply() {
     const ax = cxC - width / 2 + MARK.x * width;
     const ay = top + MARK.y * h0 + mk * 130 / 234;
     // à l'arrivée : même taille et même place que le grand logo de l'ouverture (centré)
-    const logoW = Math.min(W * .9, H * .85 * 234 / 130);
-    const bx = (W - logoW) / 2, by = (H + logoW * 130 / 234) / 2;
+    const logoW = Math.min(W * .9, Hv * .85 * 234 / 130);
+    const bx = (W - logoW) / 2, by = (Hv + logoW * 130 / 234) / 2;
     const endW = logoW / MARK.width;
     const markOff = w => ({ x: MARK.x * w + w * MARK.width / 2 - w / 2, y: MARK.y * w / IDEAL + w * MARK.width * 130 / 234 / 2 - w / IDEAL / 2 });
     const cx0 = cxC, cy0 = top + width / IDEAL / 2;
@@ -165,7 +173,7 @@ function apply() {
     const Din = W - cx0 + width / 2 + 24;
     const ent = HANDS && centred ? (1 - k) * Din : 0;
     const off = markOff(endW);
-    const cx1 = W / 2 - off.x, cy1 = H / 2 - off.y;
+    const cx1 = W / 2 - off.x, cy1 = Hv / 2 - off.y;
     const w0 = width;
     // agrandissement (et non zoom) : le cr. grandit régulièrement, son coin bas gauche glisse vers celui du grand logo
     const wz = lerp(w0, endW, z), sc = wz / w0;
