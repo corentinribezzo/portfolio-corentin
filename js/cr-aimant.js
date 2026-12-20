@@ -559,7 +559,7 @@
     bandes.forEach(b => b.remove()); bandes = [];
     if (!c || !iosSafari) return;
     const haut = panel2.classList.contains('is-open') ? getComputedStyle(panel2).backgroundColor : c;   // menu ouvert : sa couleur en haut
-    for (const bord of ['top', 'bottom']) {
+    for (const bord of ['top']) {   // en bas, pas de bande (elle se voyait par-dessus le t-shirt) : Safari reprend alors le fond de la page, déjà à la couleur de la vue
       const b = document.createElement('div');
       b.setAttribute('aria-hidden', 'true'); b.className = 'cr-bande';
       b.style.cssText = `position:fixed;${bord}:0;left:0;right:0;height:12px;pointer-events:none;opacity:.12;z-index:2147483647;background-color:${bord === 'top' ? haut : c}`;
