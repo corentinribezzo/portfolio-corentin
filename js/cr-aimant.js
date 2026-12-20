@@ -115,7 +115,7 @@
     root.classList.toggle('cr-virt', !desk.matches);
     if (virt() && !wasVirt) { VU = 0; pied(false); }
     // t-shirt : étapes différentes selon l'écran (ordinateur : présentation des 4 maillots ; mobile : carrousel)
-    [shirt, head, panel.querySelector('#procede')].forEach(el => {
+    [shirt, head].forEach(el => {
       if (!el?.dataset.holdsMobile) return;
       const m = !desk.matches;
       el.dataset.holds = m ? el.dataset.holdsMobile : el.dataset.holdsDesk;
@@ -405,6 +405,7 @@
     const y = sy() - start;
     // Ordinateur : on ne navigue plus à la molette / au pavé tactile dans la mise en scène, seulement avec les boutons
     // flottants (ou les flèches du clavier). Au-delà de la dernière vue, défilement normal vers le pied de page.
+    if (defileur(e.target, dir)) return;                          // « Le procédé » : défilement de son contenu
     if (desk.matches) {
       const last = (stops - 1) * step;
       const free = (dir > 0 && y >= last - 2) || (dir < 0 && y > last + 2);
@@ -549,17 +550,13 @@
     if (panel2.classList.contains('is-open') && !panel2.contains(e.target) && !panelBtn.contains(e.target)) { setPanel(false); fermeAt = performance.now(); }
   }, true);
   let fermeAt = -1e9;
-  // « Le procédé » sur mobile : une étape par vue (étapes internes)
-  const procede = document.getElementById('procede');
-  if (procede) {
-    const items = [...procede.querySelectorAll('.cr-procede-etapes li')];
-    const par = () => desk.matches ? 3 : 1;                      // étapes par vue : 3 sur ordinateur, 1 sur mobile
-    let cur = 0;
-    const show = k => { cur = k; items.forEach((li, i) => li.classList.toggle('is-active', Math.floor(i / par()) === k)); };
-    show(0);
-    procede.addEventListener('cr:etape', e => show(Math.max(0, e.detail)));
-    desk.addEventListener?.('change', () => show(cur));
-  }
+  // « Le procédé » : la vue défile elle-même (toutes les étapes sur la même page) ; molette et doigt y font défiler
+  // le contenu au lieu d'être bloqués, tant qu'il reste de quoi défiler dans ce sens
+  const defileur = (t, dy) => {
+    const el = t?.closest?.('#procede');
+    if (!el || el.scrollHeight <= el.clientHeight + 2) return false;
+    return dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : dy < 0 ? el.scrollTop > 0 : true;
+  };
   try { if (sessionStorage.getItem('cr-fleches')) root.classList.add('cr-fleches'); } catch (e) {}                                          // ce toucher a refermé la description : il ne fait pas avancer la visite
   addEventListener('keydown', e => { if (e.key === 'Escape' && panel2.classList.contains('is-open')) { setPanel(false); panelBtn.focus(); } });
 
@@ -602,6 +599,7 @@
     const dx = t.clientX - tx0, dy = t.clientY - ty0, ax = Math.abs(dx), ay = Math.abs(dy);
     if (ax < 12 && ay < 12 && performance.now() - tt0 < 600) { e.preventDefault(); navGo(1); return; }   // toucher
     if (Math.max(ax, ay) < 40) return;
+    if (ay >= ax && tCible.closest?.('#procede') && defileur(tCible, 0)) return;   // glissé = défilement du procédé, pas changement de vue
     const dir = ay >= ax ? (dy < 0 ? 1 : -1) : (dx < 0 ? 1 : -1);
     const y = sy() - start, last = (stops - 1) * step;
     if (dir > 0 && y >= last - 2) return;                      // dernière vue : le glissé fait défiler vers le pied de page
@@ -772,6 +770,7 @@
     const y = sy() - start, last = (stops - 1) * step, down = (e.touches?.[0]?.clientY || 0) > touchY0;
     // sur le carré de marque (tout en haut), tirer vers le bas reste possible : actualisation de la page
     if (y < 2 && down) return;
+    if (e.target.closest?.('#procede') && defileur(e.target, 0)) return;   // « Le procédé » : son contenu défile au doigt
     if (virt()) {
       if (scrollY > .5) return;                                  // pied de page : défilement normal
       if (y >= last - 2 && !down) return;                        // dernière vue : on descend vers le pied de page
