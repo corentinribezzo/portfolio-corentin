@@ -310,15 +310,18 @@ function mountShirt() {
         x = dotX + (x - dotX) * (1 - z) / scale;
         y = dotY + (y - dotY) * (1 - z) / scale;
       }
-      v.style.transform = '';
+      const onScreen = Math.abs(k - c) < 1.2 || (whiteZoom > 0 && Math.abs(k - c) < 2.2);
+      v.style.opacity = !restOnly && onScreen ? '1' : '0';
+      // fluidité du carrousel : un maillot hors de l'écran est sorti de la fenêtre (model-viewer cesse alors de le
+      // dessiner) et sa caméra n'est pas recalculée
+      v.style.transform = onScreen || restOnly ? '' : 'translate3d(300vw,0,0)';
       v.style.clipPath = '';
+      if (!onScreen && !restOnly) return;
       setFov(v, ang);
       v.cameraOrbit = '0deg 90deg 1.6m';
       v.cameraTarget = `${x.toFixed(6)}m ${y.toFixed(6)}m ${b.tz.toFixed(5)}m`;
       v.jumpCameraToGoal();
       v.style.height = '100%'; v.style.bottom = '0px';
-      const onScreen = Math.abs(k - c) < 1.2 || (whiteZoom > 0 && Math.abs(k - c) < 2.2);
-      v.style.opacity = !restOnly && onScreen ? '1' : '0';
     });
   }
   refreshFrame = frame;

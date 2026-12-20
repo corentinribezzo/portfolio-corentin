@@ -47,9 +47,14 @@
     if (!(unit > 0)) return;
     const dx = (462.8955 - 370) * unit, dy = (250.353 - 214) * unit;
     const side = 48.209 * unit;
+    // centre réel du logo dans la vue (sur mobile il est remonté au centre de la partie visible) : le carré vert
+    // grandit exactement depuis le point du logo, sans décalage, et reste un carré jusqu'à couvrir l'écran
+    const lr = logo.getBoundingClientRect(), sr = shirt.getBoundingClientRect();
+    const ox = lr.left + lr.width / 2 - sr.left, oy = lr.top + lr.height / 2 - sr.top;
     const z = Math.min(1, p / .5);                            // le zoom dans le carré vert occupe la première moitié
-    const scale = Math.pow((Math.max(W, H) + 4) / side, z);
-    const cx = W / 2 + dx * (1 - z), cy = H / 2 + dy * (1 - z);
+    const reach = 2 * Math.max(ox, W - ox, oy, H - oy) + 4;
+    const scale = Math.pow(reach / side, z);
+    const cx = ox + dx * (1 - z), cy = oy + dy * (1 - z);
     const half = side * scale / 2;
     if (z < 1) {
       const shift = 1 - z - scale;
