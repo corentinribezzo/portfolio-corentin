@@ -66,17 +66,23 @@
     html.cr-barre-noire body:not(.menu-open) .side-nav * { color: #fff !important; stroke: currentColor }
     .sb-tint, body::before { transition: background-color .25s }
   }
-  /* mobile : la barre du menu, et la zone de l'heure au-dessus, reste toujours du gris du menu de l'accueil (#ebebeb) avec des icônes noires
+  /* mobile : la barre du menu, et la zone de l'heure au-dessus, reste toujours noire avec des icônes blanches
      (écran de départ comme pendant toute la visite) */
   @media (max-width: 820px) {
-    html.cr-pin .sb-tint, html.cr-pin body::before { background-color: #ebebeb !important; background-image: none !important; transition: none }
+    html.cr-pin .sb-tint, html.cr-pin body::before { background-color: #000 !important; background-image: none !important; transition: none }
     html.cr-pin .menu-toggle, html.cr-pin .contact-icon, html.cr-pin .back-link { mix-blend-mode: normal !important }
-    html.cr-pin .menu-toggle span { background: #000 !important }
-    html.cr-pin .contact-icon, html.cr-pin .back-link { color: #000 !important }
-    /* menu déplié : même gris */
-    html.cr-pin body.menu-open .side-nav { background-color: #ebebeb !important; background-image: none !important; --bg: #ebebeb }
-    /* zone de l'heure forcée au même gris : un bandeau fixe gris collé en haut, que Safari (iOS 26) reprend pour la teinter */
-    .cr-heure { position: fixed; top: 0; left: 0; right: 0; height: max(12px, env(safe-area-inset-top, 0px)); background-color: #ebebeb; z-index: 2147483000; pointer-events: none }
+    html.cr-pin .menu-toggle span { background: #fff !important }
+    html.cr-pin .contact-icon, html.cr-pin .back-link { color: #fff !important }
+    /* bouton du menu de description : carré blanc (croix blanche une fois ouvert) ; téléchargement : blanc, texte noir */
+    html.cr-pin .cr-panneau-btn { background: #fff !important; color: #fff !important }
+    html.cr-pin .cr-panneau-btn.is-open { background: transparent !important; color: #fff !important }
+    html.cr-pin .cr-panneau .cf-submit.cr-panneau-dl { background: #fff !important; color: #000 !important }
+    /* menu déplié : noir aussi */
+    html.cr-pin body.menu-open .side-nav { background-color: #000 !important; background-image: none !important; --bg: #000 }
+    html.cr-pin body.menu-open .side-nav a { color: rgba(255, 255, 255, .55) !important }
+    html.cr-pin body.menu-open .side-nav a.active, html.cr-pin body.menu-open .side-nav a[aria-current] { color: #fff !important }
+    /* zone de l'heure forcée en noir : un bandeau fixe noir collé en haut, que Safari (iOS 26) reprend pour la teinter */
+    .cr-heure { position: fixed; top: 0; left: 0; right: 0; height: max(12px, env(safe-area-inset-top, 0px)); background-color: #000; z-index: 2147483000; pointer-events: none }
   }
   @media (min-width: 821px) { .cr-heure { display: none } }
   /* 3) ordinateur : le carré de marque prend toute la hauteur disponible (marges et texte du dessous compris) */
@@ -131,11 +137,11 @@
     .cr-panneau-btn.is-open svg { display: block }
     /* cadre réduit à une ligne de 0 px en haut : un calque fixe transparent plein écran fait peindre en blanc
        les barres de Safari (iOS 26) ; le panneau, lui, descend depuis le haut et n'élargit pas la page */
-    /* le menu de description glisse sous la barre du menu (icônes visibles), du même gris */
+    /* le menu de description glisse sous la barre du menu (icônes visibles), noir lui aussi */
     .cr-panneau-cadre { inset: calc(var(--strip, 70px) + var(--sat, 0px)) 0 auto 0; height: 100lvh; overflow: hidden; z-index: 1000 }
     .cr-panneau:not(.is-open) { visibility: hidden; transition: transform .45s cubic-bezier(.65, 0, .35, 1), visibility 0s .45s }
     .cr-panneau.is-open { visibility: visible; transition: transform .45s cubic-bezier(.65, 0, .35, 1), visibility 0s }
-    .cr-panneau { left: 0; right: 0; bottom: auto; width: auto; background: #ebebeb; color: #000; padding: 4px var(--pad, 16px) calc(var(--pad, 16px) * 1.5); transform: translate3d(0, -100%, 0) }
+    .cr-panneau { left: 0; right: 0; bottom: auto; width: auto; background: #000; color: #fff; padding: 4px var(--pad, 16px) calc(var(--pad, 16px) * 1.5); transform: translate3d(0, -100%, 0) }
     .cr-panneau p { font-size: 21px }
     html.cr-pousse #tshirt .cr-fit { translate: 0 var(--crPanneauH, 40vh) }
   }
