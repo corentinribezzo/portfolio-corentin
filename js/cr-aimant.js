@@ -532,8 +532,9 @@
   panelBtn.addEventListener('click', () => setPanel(!panel2.classList.contains('is-open')));
   // un clic (ou un toucher) ailleurs que dans le panneau ou sur sa croix referme la description
   document.addEventListener('pointerdown', e => {
-    if (panel2.classList.contains('is-open') && !panel2.contains(e.target) && !panelBtn.contains(e.target)) setPanel(false);
+    if (panel2.classList.contains('is-open') && !panel2.contains(e.target) && !panelBtn.contains(e.target)) { setPanel(false); fermeAt = performance.now(); }
   }, true);
+  let fermeAt = -1e9;                                          // ce toucher a refermé la description : il ne fait pas avancer la visite
   addEventListener('keydown', e => { if (e.key === 'Escape' && panel2.classList.contains('is-open')) { setPanel(false); panelBtn.focus(); } });
 
   // partie charte graphique : le bouton de téléchargement rejoint les boutons flottants, au milieu
@@ -555,15 +556,32 @@
   const startBtn = document.createElement('p');
   startBtn.className = 'cr-start';
   startBtn.textContent = matchMedia('(hover: none)').matches ? 'Toucher pour naviguer' : 'Cliquer pour naviguer';
+  startBtn.setAttribute('aria-hidden', 'true');
   document.body.append(startBtn);                              // au-dessus des couches empilées (clics garantis)
   // clic sur le carré (ou sur le texte) au départ : la visite démarre
-  // au départ, un clic / toucher n'importe où sur la vue noire lance la visite
+  // Plus de boutons de navigation : un clic (ordinateur) ou un toucher (mobile) n'importe où sur la visite passe à la
+  // suite ; sur mobile, glisser vers le haut / la gauche = suivant, vers le bas / la droite = précédent ; au clavier,
+  // les flèches. Le clic part dès l'appui de la souris ; au doigt, au relâchement (pour distinguer toucher et glissé).
+  const horsVisite = t => t.closest?.('.side-nav, .menu-toggle, .back-link, .contact-icon, .site-footer, a, button, input, label, select, textarea, .cr-panneau, .cr-panneau-btn, .cr-panneau-cadre');
+  const dansVisite = () => layers.length && scrollY <= .5 + (virt() ? 0 : 1e9) && sy() - start <= (stops - 1) * step + 2
+    && !document.body.classList.contains('menu-open') && !panel2.classList.contains('is-open') && performance.now() - fermeAt > 700;
   document.addEventListener('pointerdown', e => {
-    if (e.button || !tileEl || !layers.length || performance.now() < until || sy() - start > 2) return;
-    if (e.target.closest?.('.cr-nav, .side-nav, .menu-toggle, .back-link, .contact-icon, .site-footer, a, button')) return;
-    const r = tileEl.getBoundingClientRect();
-    if (e.target === startBtn || (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) { e.preventDefault(); clearTimeout(autoStart); go(1); }
+    if (e.pointerType === 'touch' || e.button || !dansVisite() || horsVisite(e.target)) return;
+    e.preventDefault(); navGo(1);
   }, true);
+  let tx0 = 0, ty0 = 0, tt0 = 0, tCible = null;
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; tx0 = t.clientX; ty0 = t.clientY; tt0 = performance.now(); tCible = e.target; }, { passive: true, capture: true });
+  document.addEventListener('touchend', e => {
+    const t = e.changedTouches[0]; if (!t || e.touches.length || !tCible || horsVisite(tCible) || !dansVisite()) return;
+    const dx = t.clientX - tx0, dy = t.clientY - ty0, ax = Math.abs(dx), ay = Math.abs(dy);
+    if (ax < 12 && ay < 12 && performance.now() - tt0 < 600) { e.preventDefault(); navGo(1); return; }   // toucher
+    if (Math.max(ax, ay) < 40) return;
+    const dir = ay >= ax ? (dy < 0 ? 1 : -1) : (dx < 0 ? 1 : -1);
+    const y = sy() - start, last = (stops - 1) * step;
+    if (dir > 0 && y >= last - 2) return;                      // dernière vue : le glissé fait défiler vers le pied de page
+    if (dir < 0 && y < 2) return;                              // tout en haut : tirer vers le bas actualise la page
+    navGo(dir);
+  }, { passive: false, capture: true });
   let autoStart = 0;                                           // (plus de démarrage automatique : un clic / toucher est nécessaire)
   const placeStart = () => {
     if (!tileEl || !head) return;
@@ -602,12 +620,15 @@
   }
   function navPress(e) {
     const b = e.target.closest('.cr-nav-btn[data-dir]');
-    if (!b || !layers.length) return;
-    const dir = +b.dataset.dir, y = sy() - start, last = (stops - 1) * step;
-    // boutons toujours visibles : un appui pendant une animation est mis en attente et part dès qu'elle se termine
+    if (b) navGo(+b.dataset.dir);
+  }
+  function navGo(dir) {
+    if (!layers.length) return;
+    const y = sy() - start, last = (stops - 1) * step;
+    // un appui pendant une animation est mis en attente et part dès qu'elle se termine
     if (performance.now() < until) {
       clearTimeout(queued);
-      queued = setTimeout(() => navPress({ target: b }), Math.max(0, until - performance.now()) + 10);
+      queued = setTimeout(() => navGo(dir), Math.max(0, until - performance.now()) + 10);
       return;
     }
     if (dir > 0 && y >= last - 2) {                              // dernière vue : on descend au pied de page
@@ -625,14 +646,37 @@
     clearTimeout(navTimer);
     navTimer = setTimeout(() => nav.classList.remove('is-anim'), ms);
   }
+  // couleur de ce qu'il y a sous un élément (hors lui) : fond opaque, ou image du t-shirt (noir / clair)
+  function tonSous(el) {
+    const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    // t-shirts (images non cliquables, invisibles pour elementsFromPoint) : celle qui est affichée sous le texte
+    if (root.dataset.crVue === 'tshirt') {
+      let best = null, bo = .5;
+      for (const im of document.querySelectorAll('#tshirt img[src*="tshirts/"]')) {
+        const b = im.getBoundingClientRect(), o = +getComputedStyle(im).opacity;
+        if (o > bo && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) { best = im; bo = o; }
+      }
+      if (best) return /noirblanc/.test(best.src) ? 'sombre' : 'clair';
+    }
+    for (const n of document.elementsFromPoint(x, y)) {
+      if (n === el || el.contains(n) || n.closest('.cr-nav, .cr-heure')) continue;
+      if (n.tagName === 'IMG' && /tshirts\//.test(n.src) && getComputedStyle(n).opacity > .5) return /noirblanc/.test(n.src) ? 'sombre' : 'clair';
+      const c = getComputedStyle(n), m = c.backgroundColor.match(/[\d.]+/g);
+      if (c.opacity < .5 || !m || (m.length > 3 && +m[3] < .5)) continue;
+      const [rr, g, b] = m.map(Number);
+      return (.2126 * rr + .7152 * g + .0722 * b) > 140 ? 'clair' : 'sombre';
+    }
+    return 'clair';
+  }
   function updateNav(u) {
     const last = stops - 1;
     placeStart();
     // avant le départ de la visite : seul le bouton « Démarrer la visite », pas de flèches
     const atStart = u < .02;
     root.classList.toggle('cr-visite', !atStart);                 // menu du haut : seulement sur l'écran de départ
-    startBtn.style.opacity = atStart ? '' : String(Math.max(0, 1 - u * 8));
-    startBtn.style.visibility = u < .125 ? '' : 'hidden';
+    // « Cliquer / Toucher pour naviguer » : sur toute la visite, en noir ou en blanc selon ce qu'il y a dessous
+    startBtn.style.opacity = ''; startBtn.style.visibility = u > last + .5 ? 'hidden' : '';
+    startBtn.dataset.ton = tonSous(startBtn);
     nav.hidden = !layers.length || atStart || u > last + .6;
     btnPrev.disabled = u <= .02;
     // carrousel des t-shirts : flèches gauche / droite ; ailleurs : haut / bas

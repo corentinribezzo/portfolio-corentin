@@ -511,7 +511,12 @@
   /* petit texte en bas de l'écran (mêmes caractéristiques que le compteur de caractères de la page Contact) */
   html.cr-pin .cr-start { display: block !important; top: auto !important; bottom: calc(var(--pad, 16px) + 12px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
     width: auto !important; white-space: nowrap !important; text-align: center; color: var(--muted, #6f6f6f); font-variant-numeric: tabular-nums;
-    font-size: 14px !important; line-height: 1 !important; letter-spacing: 0 !important; cursor: pointer }
+    font-size: 14px !important; line-height: 1 !important; letter-spacing: 0 !important; pointer-events: none; transition: color .25s }
+  /* sur toute la visite : noir ou blanc selon ce qu'il y a dessous ; plus de boutons de navigation */
+  html.cr-pin .cr-start[data-ton="clair"] { color: #000 !important }
+  html.cr-pin .cr-start[data-ton="sombre"] { color: #fff !important }
+  .cr-nav { display: none !important }
+  html.cr-pin [data-panel="cr"] { cursor: pointer }
 </style>
 
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -531,7 +536,7 @@
 </nav>
 
 <main>
-  <header class="project-head cr-head" data-holds="1" data-duree="0,3000" data-holds-desk="1" data-duree-desk="0,3000" data-holds-mobile="1" data-duree-mobile="0,3000">
+  <header class="project-head cr-head" data-holds="1" data-duree="0,1500" data-holds-desk="1" data-duree-desk="0,1500" data-holds-mobile="1" data-duree-mobile="0,1500">
     <div class="project-grid">
       <div class="project-tile project-tile--cr"><h1 class="sr-only">cr. — Corentin Ribezzo</h1><img src="/img/logo-cr.png?v=1796945137" alt="Logo cr."></div>
     </div>
@@ -620,7 +625,7 @@
 
 <script src="/js/main.js?v=20261216"></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220d"></script>
-<script src="/js/cr-aimant.js?v=96" defer></script>
+<script src="/js/cr-aimant.js?v=97" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=32"></script>
 </body>
 </html>
