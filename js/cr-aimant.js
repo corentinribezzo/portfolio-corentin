@@ -195,7 +195,10 @@
       }
       if (el.dataset.entree === 'montee') {
         // la carte monte depuis le bas, pendant que « Bref, une signature sobre. » remonte à la place du texte effacé
-        el.style.clipPath = 'none';
+        // (après une autre vue que les t-shirts, comme « Le procédé » : la vue verte se dévoile en rideau, les mains montent dedans)
+        const rideau = layers[j - 1] !== shirt;
+        el.classList.toggle('cr-rideau', rideau);
+        el.style.clipPath = rideau ? `inset(${((1 - p) * 100).toFixed(3)}% 0 0 0)` : 'none';
         el.style.visibility = p > 0 ? '' : 'hidden';
         layers[j - 1].dispatchEvent(new CustomEvent('cr:remonte', { detail: p }));   // la phrase d'abord : la carte se cale dessous
         if (layers[j - 1] === shirt) shirt.dispatchEvent(new CustomEvent('cr:sortie', { detail: reduce.matches ? 0 : Math.min(1, p / .7) }));
@@ -223,6 +226,7 @@
         el.style.visibility = p > 0 ? '' : 'hidden';
         return;
       } else
+      if (layers[j - 1] === shirt) shirt.dispatchEvent(new CustomEvent('cr:sortie', { detail: reduce.matches ? 0 : Math.min(1, p / .7) }));
       el.style.clipPath = `inset(${((1 - p) * 100).toFixed(3)}% 0 0 0)`;
       el.style.visibility = p > 0 ? '' : 'hidden';                     // une vue pas encore dévoilée ne capte rien
       if (p >= 0.6 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
