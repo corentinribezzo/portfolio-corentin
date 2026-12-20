@@ -16,6 +16,28 @@
   const shown = new WeakSet(), etape = new WeakMap(), defile = new WeakMap();
   const inZone = ([a, b], y, dir) => dir > 0 ? (y >= a * step - 2 && y < b * step - 2) : (y > a * step + 2 && y <= b * step + 2);
   const inFree = (y, dir) => free.some(f => inZone(f, y, dir));
+  // Mobile : défilement « virtuel ». Safari (iOS 26) ne dessine jamais un élément épinglé (fixed / sticky) sous
+  // l'heure ni sous sa barre du bas. Sur mobile, la visite n'utilise donc plus le défilement de la page : les vues
+  // sont posées dans le flux normal, en haut de la page (qui reste à 0), et la position dans la visite (VU, en vues)
+  // est tenue ici ; elles passent alors sous les barres de Safari, comme sur le site d'Apple. Après la dernière vue,
+  // la page défile pour de vrai vers le pied de page, qui passe par-dessus la dernière vue (alors fixée : « cr-pied »).
+  let VU = 0, vueCourante = null;
+  const virt = () => root.classList.contains('cr-virt');
+  const sy = () => !virt() ? scrollY : start + (scrollY > .5 ? (stops - 1) * step + scrollY : VU * step);
+  const pied = on => root.classList.toggle('cr-pied', on);
+  function st(top) {
+    if (!virt()) { scrollTo({ top, behavior: 'instant' }); return; }
+    const last = (stops - 1) * step, y = top - start;
+    if (y <= last + .5) {
+      VU = Math.max(0, Math.min(stops - 1, y / step));
+      if (y < last - .5 && !touching) pied(false);
+      if (scrollY > .5) scrollTo({ top: 0, behavior: 'instant' });
+    } else {
+      VU = stops - 1; pied(true);
+      scrollTo({ top: y - last, behavior: 'instant' });
+    }
+    cancelAnimationFrame(frame); paint();
+  }
 
   // Le carré de la 4e déclinaison devient le fond du t-shirt. Le zoom
   // s'applique au SVG entier pour que les lettres sortent du cadre avec lui.
@@ -89,6 +111,9 @@
   function setup() {
     if (head.parentNode !== panel) panel.prepend(head);                // le carré de marque devient la première vue
     root.classList.add('cr-pin');
+    const wasVirt = virt(), wasY = wasVirt ? VU : null;
+    root.classList.toggle('cr-virt', !desk.matches);
+    if (virt() && !wasVirt) { VU = 0; pied(false); }
     // t-shirt : étapes différentes selon l'écran (ordinateur : présentation des 4 maillots ; mobile : carrousel)
     [shirt, head].forEach(el => {
       if (!el?.dataset.holdsMobile) return;
@@ -124,8 +149,9 @@
       s.style.display = apres ? 'none' : '';
     });
     spacer.style.height = stops * step + 'px';
-    start = panel.getBoundingClientRect().top + scrollY - top;
+    start = panel.getBoundingClientRect().top + scrollY - top;   /* position réelle (document) */
     defile.delete(head); // Recaler le logo et son point après un changement de format.
+    if (wasVirt && !virt()) scrollTo({ top: start + wasY * step, behavior: 'instant' });
     paint();
   }
 
@@ -133,7 +159,7 @@
   function paint() {
     frame = 0;
     if (!layers.length) return;
-    const y = scrollY - start;
+    const y = sy() - start;
     // vue affichée (pour adapter le menu à son fond) : la dernière dévoilée à plus de moitié
     let vue = layers[0];
     layers.forEach((el, j) => {
@@ -142,6 +168,7 @@
       if (j && y - (pos[j] - 1) * step >= step * seuil) vue = el;
     });
     const past = y > (stops - 1) * step + step / 2;              // on est passé au pied de page
+    vueCourante = vue;
     root.dataset.crVue = past ? '' : (vue.id || 'marque');
     updateNav(y / step);
     layers.forEach((el, j) => {
@@ -207,7 +234,7 @@
   let lastDir = 1;
   function settle() {
     if (!layers.length || touching || performance.now() < until || document.body.classList.contains('menu-open')) return;
-    const y = scrollY - start;
+    const y = sy() - start;
     const zone = free.find(([a, b]) => y > a * step + 2 && y < b * step - 2);
     if (zone) {
       const [a, b] = zone;
@@ -228,7 +255,7 @@
     if (y < -step * 0.3 || y > (stops - 1) * step + step * 0.3) return;
     const k = lastDir > 0 ? Math.ceil(y / step - 0.02) : Math.floor(y / step + 0.02);
     const target = start + Math.max(0, Math.min(stops - 1, k)) * step;
-    if (Math.abs(target - scrollY) < 2) return;
+    if (Math.abs(target - sy()) < 2) return;
     until = performance.now() + 800;
     glide(target, 700);
   }
@@ -271,7 +298,7 @@
     introRunning = true;
     introNeedsGesture = true;
     until = Infinity;
-    const from = Math.max(0, Math.min(2, (scrollY - start) / step));
+    const from = Math.max(0, Math.min(2, (sy() - start) / step));
     // Un seul mouvement continu, sans palier : le carré s'étend, puis le logo grandit en changeant
     // de couleur en fondu, jusqu'à la dernière déclinaison, où l'ouverture s'arrête.
     const keyframes = [
@@ -292,29 +319,29 @@
       const elapsed = now - t0;
       const seg = segments.find(s => elapsed < s.at + s.ms + s.hold);
       if (!seg) {
-        scrollTo({ top: start + introEnd() * step, behavior: 'instant' });
+        st(start + introEnd() * step);
         introRunning = false;
         until = now + 150;
         return;
       }
       const p = Math.max(0, Math.min(1, (elapsed - seg.at) / seg.ms));
       const eased = p * p * (3 - 2 * p);
-      scrollTo({ top: start + (seg.from + (seg.to - seg.from) * eased) * step, behavior: 'instant' });
+      st(start + (seg.from + (seg.to - seg.from) * eased) * step);
       anim = requestAnimationFrame(tick);
     };
     anim = requestAnimationFrame(tick);
   }
   function glide(top, dur, zoom = false) {
     cancelAnimationFrame(anim);
-    if (reduce.matches) { scrollTo({ top, behavior: 'instant' }); return; }
-    const from = scrollY, t0 = performance.now();
+    if (reduce.matches) { st(top); return; }
+    const from = sy(), t0 = performance.now();
     root.classList.add('cr-glisse');                          // mobile : l'aimantation natif ne doit pas contrarier le glissement
     // Le glissement et le zoom ont déjà chacun leur accélération dans cr-jersey.js.
     // départ franc (pas de lente mise en route) puis arrivée en douceur : l'animation réagit dès l'appui
     const ease = zoom ? x => x : x => 1 - Math.pow(1 - x, 3);
     const tick = now => {
       const x = Math.min(1, (now - t0) / dur);
-      scrollTo({ top: from + (top - from) * ease(x), behavior: 'instant' });
+      st(from + (top - from) * ease(x));
       if (x < 1) anim = requestAnimationFrame(tick);
       else root.classList.remove('cr-glisse');
     };
@@ -324,12 +351,12 @@
   function go(dir) {
     lastDir = dir;
     clearTimeout(autoNext);
-    const y = (scrollY - start) / step;
+    const y = (sy() - start) / step;
     const next = Math.max(0, Math.min(stops - 1, dir > 0 ? Math.floor(y + 1e-3) + 1 : Math.ceil(y - 1e-3) - 1));
     const dur = duration(Math.round(y), next);
     // ouverture (zoom vers le carré vert) : la visite enchaîne seule sur la suite après 2 s de pause
     if (dir > 0 && next === 1 && Math.round(y) === 0 && stops > 2) {
-      autoNext = setTimeout(() => { if (Math.abs((scrollY - start) / step - 1) < .02) go(1); }, dur + 50 + 2000);
+      autoNext = setTimeout(() => { if (Math.abs((sy() - start) / step - 1) < .02) go(1); }, dur + 50 + 2000);
     }
     until = performance.now() + dur + 50;
     hideNavFor(dur);
@@ -339,7 +366,7 @@
   }
   function inStage(dir) {
     if (!layers.length) return false;
-    const y = scrollY - start, last = (stops - 1) * step;
+    const y = sy() - start, last = (stops - 1) * step;
     if (y < -2 || y > last + 2) return false;                  // au-dessus ou dans le pied de page : défilement normal
     if (dir > 0 && y >= last - 2) return false;                // dernière vue : on laisse descendre vers le pied de page
     if (dir < 0 && y <= 2) return false;
@@ -361,7 +388,7 @@
     if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
     const dir = Math.sign(e.deltaY);
     if (!dir || !layers.length || document.body.classList.contains('menu-open')) return;
-    const y = scrollY - start;
+    const y = sy() - start;
     // Ordinateur : on ne navigue plus à la molette / au pavé tactile dans la mise en scène, seulement avec les boutons
     // flottants (ou les flèches du clavier). Au-delà de la dernière vue, défilement normal vers le pied de page.
     if (desk.matches) {
@@ -427,7 +454,7 @@
       return;
     }
     if (introNeedsGesture) introNeedsGesture = false;
-    if (wantsIntro(scrollY - start, dir)) {
+    if (wantsIntro(sy() - start, dir)) {
       e.preventDefault();
       lastDir = dir;
       playIntro();
@@ -557,7 +584,7 @@
   let bandes = [];
   function teinteBarres(c) {
     bandes.forEach(b => b.remove()); bandes = [];
-    if (!c || !iosSafari) return;
+    if (!c || !iosSafari || virt()) return;    // mobile virtuel : rien de fixé au bord, Safari montre le contenu sous l'heure
     const haut = panel2.classList.contains('is-open') ? getComputedStyle(panel2).backgroundColor : c;   // menu ouvert : sa couleur en haut
     for (const bord of ['top']) {   // en bas, pas de bande (elle se voyait par-dessus le t-shirt) : Safari reprend alors le fond de la page, déjà à la couleur de la vue
       const b = document.createElement('div');
@@ -569,7 +596,7 @@
   function navPress(e) {
     const b = e.target.closest('.cr-nav-btn[data-dir]');
     if (!b || !layers.length) return;
-    const dir = +b.dataset.dir, y = scrollY - start, last = (stops - 1) * step;
+    const dir = +b.dataset.dir, y = sy() - start, last = (stops - 1) * step;
     // boutons toujours visibles : un appui pendant une animation est mis en attente et part dès qu'elle se termine
     if (performance.now() < until) {
       clearTimeout(queued);
@@ -578,6 +605,7 @@
     }
     if (dir > 0 && y >= last - 2) {                              // dernière vue : on descend au pied de page
       const foot = document.querySelector('.project-page .site-footer');
+      if (virt()) pied(true);
       foot ? foot.scrollIntoView({ behavior: reduce.matches ? 'instant' : 'smooth', block: 'end' }) : scrollBy({ top: innerHeight, behavior: 'smooth' });
       return;
     }
@@ -629,7 +657,11 @@
     const barNoire = !desk.matches && u >= .2 && u < tsStart + .43;   // jusqu'à ce que le vert atteigne le haut
     // Safari (iOS 26) peint le haut (sous l'heure) et le bas (sous sa barre) avec la couleur de fond de la page :
     // on lui donne la couleur de la vue affichée (noir pendant l'ouverture, puis le vert), pour que ces bandes se fondent
-    const fondVue = u < .2 || u > last + .5 ? '' : u < tsStart + .43 ? '#000' : (shirt ? getComputedStyle(shirt).backgroundColor : '');
+    let fondVue = u < .2 || u > last + .5 ? '' : u < tsStart + .43 ? '#000' : '';
+    if (fondVue === '' && u >= .2 && u <= last + .5) {
+      const v = vueCourante && vueCourante !== head ? vueCourante : shirt, c = v ? getComputedStyle(v).backgroundColor : '';
+      fondVue = !c || c === 'transparent' || /,\s*0\)$/.test(c) ? lastFond || '' : c;
+    }
     if (fondVue !== lastFond) {
       lastFond = fondVue;
       root.style.backgroundColor = fondVue; document.body.style.backgroundColor = fondVue;
@@ -645,19 +677,30 @@
   addEventListener('touchstart', e => { touchY0 = e.touches?.[0]?.clientY || 0; }, { passive: true });
   addEventListener('touchmove', e => {
     if (desk.matches || !layers.length || e.target.closest?.('.cr-nav, .site-footer, nav, .menu, [role=dialog]')) return;
-    const y = scrollY - start, last = (stops - 1) * step;
+    const y = sy() - start, last = (stops - 1) * step, down = (e.touches?.[0]?.clientY || 0) > touchY0;
     // sur le carré de marque (tout en haut), tirer vers le bas reste possible : actualisation de la page
-    if (y < 2 && (e.touches?.[0]?.clientY || 0) > touchY0) return;
+    if (y < 2 && down) return;
+    if (virt()) {
+      if (scrollY > .5) return;                                  // pied de page : défilement normal
+      if (y >= last - 2 && !down) return;                        // dernière vue : on descend vers le pied de page
+      e.preventDefault();
+      return;
+    }
     if (y > -2 && y < last - 2) e.preventDefault();
   }, { passive: false });
 
   const later = () => { clearTimeout(timer); timer = setTimeout(settle, 170); };
   addEventListener('scroll', () => {
+    if (virt()) { if (scrollY > .5) pied(true); else if (!touching) pied(false); }
     if (!frame) frame = requestAnimationFrame(paint);
     if (performance.now() >= until) later();
   }, { passive: true });
-  addEventListener('touchstart', () => { touching = true; clearTimeout(timer); }, { passive: true });
-  addEventListener('touchend', () => { touching = false; later(); }, { passive: true });
+  addEventListener('touchstart', () => {
+    touching = true; clearTimeout(timer);
+    // dernière vue : elle se fixe avant que le doigt ne fasse défiler la page, pour que le pied de page passe par-dessus
+    if (virt() && layers.length && sy() - start >= (stops - 1) * step - 2) pied(true);
+  }, { passive: true });
+  addEventListener('touchend', () => { touching = false; later(); if (virt() && scrollY <= .5) setTimeout(() => { if (!touching && scrollY <= .5) pied(false); }, 120); }, { passive: true });
   addEventListener('touchcancel', () => { touching = false; later(); }, { passive: true });
   // iPhone : la barre de Safari qui se replie déclenche « resize » (hauteur seulement) ; les vues mobiles
   // ont une hauteur fixe (svh / lvh), donc on ne recalcule que si la largeur change
@@ -672,14 +715,14 @@
   // Actualisation : on revient directement sur l'étape où l'on était, sans rejouer les animations précédentes
   try { history.scrollRestoration = 'manual'; } catch (e) {}
   addEventListener('pagehide', () => {
-    try { if (layers.length) sessionStorage.setItem('cr-etape', String(Math.round((scrollY - start) / step))); } catch (e) {}
+    try { if (layers.length) sessionStorage.setItem('cr-etape', String(Math.round((sy() - start) / step))); } catch (e) {}
   });
   const restore = () => {
     let k = null;
     try { k = sessionStorage.getItem('cr-etape'); sessionStorage.removeItem('cr-etape'); } catch (e) {}
     if (k === null || !layers.length) return;
     const n = Math.max(0, Math.min(stops - 1, +k || 0));
-    if (n > 0) { until = performance.now() + 200; scrollTo({ top: start + n * step, behavior: 'instant' }); }
+    if (n > 0) { until = performance.now() + 200; st(start + n * step); }
   };
   addEventListener('load', () => requestAnimationFrame(restore), { once: true });
   setup();

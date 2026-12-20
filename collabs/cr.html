@@ -404,6 +404,23 @@
     html.cr-pin body.project-page .cr-fit > .cr-info, html.cr-pin body.project-page .cr-fit > .cr-cartel { flex: none; align-self: stretch; width: 100%; max-width: none }
     html.cr-pin .cr-cartel span { margin-bottom: .6em }
   }
+  /* Mobile : défilement virtuel (cr-aimant.js). Les vues ne sont plus épinglées (Safari iOS 26 ne dessine rien d'épinglé
+     sous l'heure ni sous sa barre du bas) : elles sont empilées dans le flux normal, en haut de la page, qui ne défile pas
+     pendant la visite. Même place et même taille qu'avant ; seul le pied de page fait défiler la page, la dernière vue
+     se fixant alors pour qu'il passe par-dessus. */
+  @media (max-width: 820px) {
+    html.cr-virt.cr-pin body.project-page [data-panel="cr"] { position: relative; height: 100lvh; overflow: hidden }
+    html.cr-virt.cr-pin body.project-page [data-panel="cr"] > .cr-head,
+    html.cr-virt.cr-pin body.project-page [data-panel="cr"] > .part,
+    html.cr-virt.cr-pin body.project-page [data-panel="cr"] > #presentation.part,
+    html.cr-virt.cr-pin body.project-page [data-panel="cr"] > #textile.part {
+      position: absolute !important; top: 0 !important; left: 0; right: 0; margin: 0 !important; z-index: 0 }   /* chaque vue = un contexte d'empilement, comme en sticky */
+    html.cr-virt.cr-pin.cr-pied body.project-page [data-panel="cr"] > .cr-head,
+    html.cr-virt.cr-pin.cr-pied body.project-page [data-panel="cr"] > .part,
+    html.cr-virt.cr-pin.cr-pied body.project-page [data-panel="cr"] > #presentation.part,
+    html.cr-virt.cr-pin.cr-pied body.project-page [data-panel="cr"] > #textile.part { position: fixed !important }
+    html.cr-virt.cr-pin .cr-pin-spacer { display: none !important }
+  }
 
   /* ===== T-shirt : le visuel et son fond occupent toute la vue (hauteur et largeur) =====
      Plus de pastilles de couleur : un seul bouton, aux codes du bouton « Charte graphique », passe d'une version à l'autre.
@@ -563,7 +580,7 @@
 
 <script src="/js/main.js?v=20261216"></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220d"></script>
-<script src="/js/cr-aimant.js?v=89" defer></script>
+<script src="/js/cr-aimant.js?v=90" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=32"></script>
 </body>
 </html>
