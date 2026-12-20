@@ -460,6 +460,15 @@
   const charteTxt = document.querySelector('#presentation .cr-texte');
   const lines = charteTxt ? charteTxt.innerHTML.split(/<br\s*\/?>/i).map(h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.trim().replace(/\s+/g, ' '); }).filter(Boolean) : [];
   panel2.innerHTML = '<p>' + lines.map(l => l.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])).join(' ') + '</p>';   // sans retours à la ligne
+  // sous le texte : téléchargement de la charte graphique (PDF), mêmes codes que le bouton Envoyer de la page Contact
+  const srcDl = document.querySelector('#presentation .cr-dl');
+  const panelDl = document.createElement('a');
+  panelDl.className = 'cf-submit cr-panneau-dl';
+  panelDl.href = srcDl?.getAttribute('href') || '/docs/charte-graphique-cr.pdf';
+  panelDl.setAttribute('download', srcDl?.getAttribute('download') || 'Charte graphique cr. - Corentin Ribezzo.pdf');
+  panelDl.setAttribute('aria-label', srcDl?.getAttribute('aria-label') || 'Télécharger la charte graphique (PDF)');
+  panelDl.innerHTML = 'Charte graphique<svg viewBox="0 0 14 22" aria-hidden="true"><path d="M7 1v19.5M1 14.5l6 6 6-6"/></svg>';
+  panel2.append(panelDl);
   panel2.inert = true;
   // cadre fixe qui masque le panneau hors écran (sinon, sur mobile, il élargit la page)
   const panelFrame = document.createElement('div');

@@ -105,6 +105,17 @@
     .cr-panneau p { font-size: 21px }
     html.cr-pousse #tshirt .cr-fit { translate: 0 var(--crPanneauH, 40vh) }
   }
+  /* téléchargement de la charte sous le texte du panneau : bouton plein (codes du bouton Envoyer), flèche vers le bas ;
+     ordinateur : blanc sur le panneau noir ; mobile : noir, pleine largeur, comme les autres boutons pleins */
+  .cr-panneau .cf-submit.cr-panneau-dl { margin-top: clamp(28px, 3vw, 48px); background: #fff; color: #000; text-decoration: none }
+  .cr-panneau .cf-submit.cr-panneau-dl:hover { opacity: 1 }
+  .cr-panneau .cf-submit.cr-panneau-dl:focus-visible { outline-color: #fff }
+  .cr-panneau .cf-submit.cr-panneau-dl svg { width: .65em; height: 1em }
+  @media (min-width: 821px) { .cr-panneau .cf-submit.cr-panneau-dl { font-size: clamp(15px, 1.45vw, 22px); letter-spacing: -.02em } }
+  @media (max-width: 820px) {
+    .cr-panneau .cf-submit.cr-panneau-dl { margin-top: 20px; background: #000; color: #fff }
+    .cr-panneau .cf-submit.cr-panneau-dl:focus-visible { outline-color: #000 }
+  }
   @media (prefers-reduced-motion: reduce) { .cr-panneau { transition: none } }
   .cr-nav[data-ton="sombre"] { color: #fff }
   .cr-nav-btn { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; transition: opacity .2s, background-color .35s, color .35s, border-color .35s, transform .1s }
@@ -487,7 +498,7 @@
       <div class="cr-presentation part" id="presentation" hidden data-holds="1" data-libre="1" data-transition="logo-blanc" data-duree="3600,2000">
         <div class="project-info">
           <p class="cr-texte project-desc">Deux initiales minuscules ponctuées d’un carré, en Inter Medium.<br>Tout tient aux tailles, aux opacités et, parfois, à la couleur.<br><span data-garde>Bref, une signature sobre.</span></p>
-          <p class="project-desc"><a class="cf-submit cr-dl" href="/docs/charte-graphique-cr.pdf" download="Charte graphique cr. — Corentin Ribezzo.pdf" aria-label="Télécharger la charte graphique (PDF)">Charte graphique<svg viewBox="0 0 14 22" aria-hidden="true"><path d="M7 1v19.5M1 14.5l6 6 6-6"/></svg></a></p>
+          <p class="project-desc"><a class="cf-submit cr-dl" href="/docs/charte-graphique-cr.pdf" download="Charte graphique cr. - Corentin Ribezzo.pdf" aria-label="Télécharger la charte graphique (PDF)">Charte graphique<svg viewBox="0 0 14 22" aria-hidden="true"><path d="M7 1v19.5M1 14.5l6 6 6-6"/></svg></a></p>
         </div>
       </div>
 
@@ -522,7 +533,7 @@
 
 <script src="/js/main.js?v=20261216"></script>
 <script type="module" src="/js/cr-jersey.js?v=20261219o"></script>
-<script src="/js/cr-aimant.js?v=76" defer></script>
+<script src="/js/cr-aimant.js?v=78" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=31"></script>
 </body>
 </html>
