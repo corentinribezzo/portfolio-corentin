@@ -10,7 +10,7 @@
 <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("is-loading")</script>
-<link rel="stylesheet" href="/css/style.css?v=20261220d">
+<link rel="stylesheet" href="/css/style.css?v=20261220e">
 <!-- CSS -->
 <style>
   /* carré de marque : noir, logo blanc (mode sombre : déjà un carré sombre au logo blanc, inchangé) */
@@ -66,16 +66,13 @@
     html.cr-barre-noire body:not(.menu-open) .side-nav * { color: #fff !important; stroke: currentColor }
     .sb-tint, body::before { transition: background-color .25s }
   }
-  /* mobile, pendant la visite : la barre du menu (et la zone de l'heure au-dessus) prend la couleur de la vue affichée
-     (noir pendant le zoom, puis le vert…) ; icônes noires sur fond clair, blanches sur fond sombre */
+  /* mobile : la barre du menu, et la zone de l'heure au-dessus, reste toujours blanche avec des icônes noires
+     (écran de départ comme pendant toute la visite) */
   @media (max-width: 820px) {
-    html.cr-visite .sb-tint, html.cr-visite body::before { background-color: var(--crBande, #000) !important; background-image: none !important }
-    html.cr-visite .menu-toggle, html.cr-visite .contact-icon, html.cr-visite .back-link { mix-blend-mode: normal !important; transition: color .25s }
-    html.cr-visite .menu-toggle span { transition: background-color .25s }
-    html.cr-visite[data-cr-bande="clair"] .menu-toggle span { background: #000 !important }
-    html.cr-visite[data-cr-bande="clair"] .contact-icon, html.cr-visite[data-cr-bande="clair"] .back-link { color: #000 !important }
-    html.cr-visite[data-cr-bande="sombre"] .menu-toggle span { background: #fff !important }
-    html.cr-visite[data-cr-bande="sombre"] .contact-icon, html.cr-visite[data-cr-bande="sombre"] .back-link { color: #fff !important }
+    html.cr-pin .sb-tint, html.cr-pin body::before { background-color: #fff !important; background-image: none !important; transition: none }
+    html.cr-pin .menu-toggle, html.cr-pin .contact-icon, html.cr-pin .back-link { mix-blend-mode: normal !important }
+    html.cr-pin .menu-toggle span { background: #000 !important }
+    html.cr-pin .contact-icon, html.cr-pin .back-link { color: #000 !important }
   }
   /* 3) ordinateur : le carré de marque prend toute la hauteur disponible (marges et texte du dessous compris) */
   @media (min-width: 821px) {
