@@ -490,6 +490,10 @@
     root.classList.toggle('cr-pousse', open);                    // les t-shirts sont repoussés (gauche sur ordinateur, bas sur mobile)
   };
   panelBtn.addEventListener('click', () => setPanel(!panel2.classList.contains('is-open')));
+  // un clic (ou un toucher) ailleurs que dans le panneau ou sur sa croix referme la description
+  document.addEventListener('pointerdown', e => {
+    if (panel2.classList.contains('is-open') && !panel2.contains(e.target) && !panelBtn.contains(e.target)) setPanel(false);
+  }, true);
   addEventListener('keydown', e => { if (e.key === 'Escape' && panel2.classList.contains('is-open')) { setPanel(false); panelBtn.focus(); } });
 
   // partie charte graphique : le bouton de téléchargement rejoint les boutons flottants, au milieu
