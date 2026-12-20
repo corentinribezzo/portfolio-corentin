@@ -5,7 +5,7 @@ const bleedPx = () => {
     bleedProbe.style.cssText = 'position:absolute;left:0;top:0;width:0;visibility:hidden;pointer-events:none;height:var(--crBleed, 0px)'; document.body.append(bleedProbe); }
   return bleedProbe.offsetHeight || 0;
 };
-const modelUrl = '/models/cr-jersey.glb';
+const modelUrl = 'images';
 const section = document.querySelector('#tshirt .cr-fit');
 const stage = section?.querySelector('.cr-view');
 const fallback = stage?.querySelector('.cr-art');
@@ -16,9 +16,69 @@ let riseTurn = matchMedia('(min-width: 821px)').matches ? -TURN : 0, zoomAmount 
 const selected = () => section.querySelector('input[name="cr-coloris"]:checked');
 
 
+// T-shirts en images (plus de 3D) : chaque maillot a été rendu une fois pour toutes, en très haute définition
+// (4 500 px par mètre, fond transparent), sous plusieurs angles. Un petit « faux model-viewer » reprend la même
+// interface (caméra, champ, coloris) : tout le cadrage existant est conservé, mais l'écran n'affiche plus que des
+// images déplacées et agrandies (beaucoup plus léger et fluide). Entre deux angles rendus, fondu enchaîné.
+const SHIRTS = {"blancnoir":[{"t":-10.0,"src":"blancnoir_-10.webp","w":2652,"h":3104,"ox":1372.0,"oy":1508.0},{"t":-8.0,"src":"blancnoir_-8.webp","w":2663,"h":3101,"ox":1371.0,"oy":1506.0},{"t":-6.0,"src":"blancnoir_-6.webp","w":2671,"h":3098,"ox":1368.0,"oy":1503.0},{"t":-4.0,"src":"blancnoir_-4.webp","w":2678,"h":3096,"ox":1365.0,"oy":1501.0},{"t":-2.0,"src":"blancnoir_-2.webp","w":2681,"h":3094,"ox":1360.0,"oy":1499.0},{"t":0.0,"src":"blancnoir_0.webp","w":2680,"h":3092,"ox":1353.0,"oy":1497.0},{"t":2.0,"src":"blancnoir_2.webp","w":2677,"h":3088,"ox":1345.0,"oy":1494.0},{"t":4.0,"src":"blancnoir_4.webp","w":2672,"h":3087,"ox":1335.0,"oy":1493.0},{"t":6.0,"src":"blancnoir_6.webp","w":2663,"h":3090,"ox":1324.0,"oy":1496.0},{"t":8.0,"src":"blancnoir_8.webp","w":2652,"h":3092,"ox":1312.0,"oy":1498.0}],"grisnoir":[{"t":0.0,"src":"grisnoir_0.webp","w":2680,"h":3092,"ox":1353.0,"oy":1497.0},{"t":3.0,"src":"grisnoir_3.webp","w":2675,"h":3087,"ox":1340.0,"oy":1493.0},{"t":6.0,"src":"grisnoir_6.webp","w":2663,"h":3090,"ox":1324.0,"oy":1496.0}],"noirblanc":[{"t":0.0,"src":"noirblanc_0.webp","w":2680,"h":3092,"ox":1353.0,"oy":1497.0},{"t":3.4,"src":"noirblanc_3-4.webp","w":2675,"h":3087,"ox":1339.0,"oy":1493.0},{"t":6.8,"src":"noirblanc_6-8.webp","w":2659,"h":3091,"ox":1319.0,"oy":1497.0},{"t":10.2,"src":"noirblanc_10-2.webp","w":2636,"h":3094,"ox":1296.0,"oy":1501.0}]};
+const SHIRT_PPM = 4500, SHIRT_O = [0, 1.3, 0], SHIRT_IDEAL = 0.79;
+const shirtPreload = (() => {
+  let p = null;
+  return () => p || (p = Promise.all(Object.values(SHIRTS).flat().map(e => {
+    const im = new Image(); im.decoding = 'async'; im.src = '/img/tshirts/' + e.src + '?v=1';
+    e.img = im;
+    return (im.decode ? im.decode() : new Promise(r => { im.onload = r; })).catch(() => {});
+  })));
+})();
 function fixedViewer() {
-  const viewer = document.createElement('model-viewer');
-  viewer.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;--progress-bar-height:0px';
+  const el = document.createElement('div');
+  el.className = 'cr-shirt2d';
+  el.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;overflow:hidden;contain:strict';
+  const mk = () => { const i = document.createElement('img'); i.alt = ''; i.decoding = 'async'; i.draggable = false;
+    i.style.cssText = 'position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;will-change:transform,opacity;pointer-events:none'; el.append(i); return i; };
+  const A = mk(), B = mk();
+  const st = { variant: Object.keys(SHIRTS)[0], theta: 0, R: 1.6, T: [0, 1.3, 0], fov: 30, loaded: false, orbit: '', target: '', fovStr: '' };
+  const num = s => (String(s).match(/-?[\d.]+(e-?\d+)?/g) || []).map(Number);
+  const rad = Math.PI / 180;
+  // même élargissement du champ que model-viewer en portrait : le code de cadrage le mesure et le compense
+  const effFov = () => { const w = Math.max(1, el.clientWidth), h = Math.max(1, el.clientHeight);
+    return 2 * Math.atan(Math.tan(st.fov * rad / 2) * Math.max(1, SHIRT_IDEAL / (w / h))) / rad; };
+  const put = (img, e, x, y, k, op) => {
+    if (img.dataset.src !== e.src) { img.dataset.src = e.src; img.src = e.img?.src || ('/img/tshirts/' + e.src + '?v=1'); img.style.width = e.w + 'px'; img.style.height = e.h + 'px'; }
+    img.style.transform = `translate3d(${(x - e.ox * k).toFixed(2)}px,${(y - e.oy * k).toFixed(2)}px,0) scale(${k.toFixed(5)})`;
+    img.style.opacity = op;
+  };
+  const render = () => {
+    if (!st.loaded) return;
+    const list = SHIRTS[st.variant] || Object.values(SHIRTS)[0];
+    const w = Math.max(1, el.clientWidth), h = Math.max(1, el.clientHeight);
+    const ppm = (h / 2) / (st.R * Math.tan(effFov() * rad / 2)), k = ppm / SHIRT_PPM;
+    const t = st.theta * rad, r = [Math.cos(t), 0, -Math.sin(t)];
+    const d = [SHIRT_O[0] - st.T[0], SHIRT_O[1] - st.T[1], SHIRT_O[2] - st.T[2]];
+    const x = w / 2 + (d[0] * r[0] + d[2] * r[2]) * ppm, y = h / 2 - d[1] * ppm;
+    let i = 0; while (i < list.length - 2 && list[i + 1].t <= st.theta) i++;
+    const a = list[i], b = list[Math.min(list.length - 1, i + 1)];
+    const f = b === a ? 0 : Math.max(0, Math.min(1, (st.theta - a.t) / (b.t - a.t)));
+    put(A, f < 1 ? a : b, x, y, k, '1');
+    if (f > 0 && f < 1) put(B, b, x, y, k, f.toFixed(3)); else B.style.opacity = '0';
+  };
+  let raf = 0;
+  const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
+  Object.defineProperties(el, {
+    cameraOrbit: { get: () => st.orbit, set(v) { st.orbit = v; const n = num(v); if (n.length) st.theta = n[0]; if (n.length > 2) st.R = n[2]; later(); } },
+    cameraTarget: { get: () => st.target, set(v) { st.target = v; const n = num(v); if (n.length >= 3) st.T = n.slice(0, 3); later(); } },
+    fieldOfView: { get: () => st.fovStr, set(v) { st.fovStr = v; const n = num(v); if (n.length) st.fov = n[0]; later(); } },
+    variantName: { get: () => st.variant, set(v) { if (SHIRTS[v]) st.variant = v; later(); } },
+    loaded: { get: () => st.loaded },
+    availableVariants: { get: () => Object.keys(SHIRTS) },
+    model: { get: () => ({ materials: [] }) },
+    interpolationDecay: { get: () => 0, set() {} },
+    src: { get: () => '', set() { shirtPreload().then(() => { st.loaded = true; render(); el.dispatchEvent(new Event('load')); }); } },
+  });
+  el.getFieldOfView = () => effFov();
+  el.jumpCameraToGoal = () => render();
+  const viewer = el;
+  viewer.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;overflow:hidden';
   viewer.setAttribute('inert', '');
   viewer.setAttribute('aria-hidden', 'true');
   viewer.setAttribute('min-field-of-view', '0.005deg');
@@ -376,12 +436,7 @@ function onApproach(element, mount) {
   if (!element) return;
   async function start() {
     try {
-      if (!customElements.get('model-viewer')) {
-        // décodeur Draco hébergé sur le site : plus aucune dépendance externe pour afficher les modèles 3D
-        self.ModelViewerElement = { ...(self.ModelViewerElement || {}), dracoDecoderLocation: '/js/draco/' };
-        await import('/js/model-viewer.min.js?v=4.4.0');
-      }
-      mount();
+      mount();                                                 // t-shirts en images : pas de moteur 3D à charger
     } catch (error) {
       fallback.style.removeProperty('display');
       refreshFrame = zoomBackup;
@@ -464,7 +519,7 @@ if (part && section) part.addEventListener('cr:defile', e => {
 document.getElementById('tshirt')?.addEventListener('cr:montee', e => {
   const r = Math.max(0, Math.min(1, e.detail));
   const k = 1 - Math.pow(1 - r, 3);                              // arrivée qui ralentit en se posant
-  document.querySelectorAll('#tshirt model-viewer').forEach(v => {
+  document.querySelectorAll('#tshirt .cr-shirt2d').forEach(v => {
     v.style.translate = k >= 1 ? '' : `0 ${((1 - k) * 75).toFixed(2)}%`;
   });
   // ordinateur : finit légèrement tourné vers le texte ; mobile : finit de face pour la présentation

@@ -608,7 +608,8 @@
     nav.dataset.ton = dark ? 'sombre' : 'clair';
     // mobile : dès que le carré noir a atteint le haut et le bas de l'écran, la barre du haut prend son noir
     // (jusqu'à ce que la vue suivante la recouvre) ; idem pour la couleur de la barre d'état du navigateur
-    const barNoire = !desk.matches && u >= .2 && u < pos[1] - .02;
+    const tsStart = (ti >= 0 ? pos[ti] : pos[1]) - 1;                // début du zoom dans le point vert
+    const barNoire = !desk.matches && u >= .2 && u < tsStart + .43;   // jusqu'à ce que le vert atteigne le haut
     if (root.classList.contains('cr-barre-noire') !== barNoire) {
       root.classList.toggle('cr-barre-noire', barNoire);
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', barNoire ? '#000000' : '#ffffff');

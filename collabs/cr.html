@@ -297,7 +297,8 @@
   .cr-view:not(:has(:checked)) .cr-art { transform: translateY(39%) scale(1.86) }
   .cr-view:has(:checked) .cr-art { transform: scale(3.2) }
   #tshirt .cr-art img { transition: translate .42s var(--ease, ease) }
-  #tshirt .cr-view:has(:checked) img { translate: -9.15% 29.6% }
+  #tshirt .cr-view:has(:checked) .cr-art img { translate: -9.15% 29.6% }
+  #tshirt .cr-shirt2d img { translate: none !important; transition: none !important }
   .cr-fit .cr-zoom {
     position: absolute; bottom: 10px; right: 10px;
     background: transparent; cursor: pointer;
@@ -557,8 +558,8 @@
 
 
 <script src="/js/main.js?v=20261216"></script>
-<script type="module" src="/js/cr-jersey.js?v=20261220b"></script>
-<script src="/js/cr-aimant.js?v=85" defer></script>
+<script type="module" src="/js/cr-jersey.js?v=20261220d"></script>
+<script src="/js/cr-aimant.js?v=86" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=32"></script>
 </body>
 </html>
