@@ -115,7 +115,7 @@
     root.classList.toggle('cr-virt', !desk.matches);
     if (virt() && !wasVirt) { VU = 0; pied(false); }
     // t-shirt : étapes différentes selon l'écran (ordinateur : présentation des 4 maillots ; mobile : carrousel)
-    [shirt, head].forEach(el => {
+    [shirt, head, panel.querySelector('#procede')].forEach(el => {
       if (!el?.dataset.holdsMobile) return;
       const m = !desk.matches;
       el.dataset.holds = m ? el.dataset.holdsMobile : el.dataset.holdsDesk;
@@ -549,6 +549,14 @@
     if (panel2.classList.contains('is-open') && !panel2.contains(e.target) && !panelBtn.contains(e.target)) { setPanel(false); fermeAt = performance.now(); }
   }, true);
   let fermeAt = -1e9;
+  // « Le procédé » sur mobile : une étape par vue (étapes internes)
+  const procede = document.getElementById('procede');
+  if (procede) {
+    const items = [...procede.querySelectorAll('.cr-procede-etapes li')];
+    const show = k => items.forEach((li, i) => li.classList.toggle('is-active', i === k));
+    show(0);
+    procede.addEventListener('cr:etape', e => show(desk.matches ? -1 : Math.max(0, Math.min(items.length - 1, e.detail))));
+  }
   try { if (sessionStorage.getItem('cr-fleches')) root.classList.add('cr-fleches'); } catch (e) {}                                          // ce toucher a refermé la description : il ne fait pas avancer la visite
   addEventListener('keydown', e => { if (e.key === 'Escape' && panel2.classList.contains('is-open')) { setPanel(false); panelBtn.focus(); } });
 
