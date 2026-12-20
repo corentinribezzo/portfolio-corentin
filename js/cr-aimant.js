@@ -499,6 +499,7 @@
       const bar = document.querySelector('.sb-tint');                 // mobile : même fond que la barre du haut (prolongement)
       if (bar) root.style.setProperty('--crBarre', getComputedStyle(bar).backgroundColor);
     }   // mobile : le t-shirt descend d'autant
+    if (lastFond) teinteBarres(lastFond);
     root.classList.toggle('cr-pousse', open);                    // les t-shirts sont repoussés (gauche sur ordinateur, bas sur mobile)
   };
   panelBtn.addEventListener('click', () => setPanel(!panel2.classList.contains('is-open')));
@@ -549,6 +550,22 @@
   });
   nav.addEventListener('click', e => { if (performance.now() - pressedAt > 900) navPress(e); });
   let queued = 0, lastFond = null;
+  // Safari iOS 26 : chaque barre (heure en haut, barre d'adresse en bas) prend la couleur de l'élément fixe
+  // collé à son bord. Deux bandes fixes de 12 px, quasi invisibles (opacité .12, même couleur que la vue),
+  // servent de « donneuses » de couleur ; elles sont recréées à chaque changement pour que Safari relise la couleur.
+  const iosSafari = /iPhone|iPad|iPod/.test(navigator.userAgent) && !(matchMedia('(display-mode: standalone)').matches || navigator.standalone);
+  let bandes = [];
+  function teinteBarres(c) {
+    bandes.forEach(b => b.remove()); bandes = [];
+    if (!c || !iosSafari) return;
+    const haut = panel2.classList.contains('is-open') ? getComputedStyle(panel2).backgroundColor : c;   // menu ouvert : sa couleur en haut
+    for (const bord of ['top', 'bottom']) {
+      const b = document.createElement('div');
+      b.setAttribute('aria-hidden', 'true'); b.className = 'cr-bande';
+      b.style.cssText = `position:fixed;${bord}:0;left:0;right:0;height:12px;pointer-events:none;opacity:.12;z-index:2147483647;background-color:${bord === 'top' ? haut : c}`;
+      document.body.appendChild(b); bandes.push(b);
+    }
+  }
   function navPress(e) {
     const b = e.target.closest('.cr-nav-btn[data-dir]');
     if (!b || !layers.length) return;
@@ -616,6 +633,7 @@
     if (fondVue !== lastFond) {
       lastFond = fondVue;
       root.style.backgroundColor = fondVue; document.body.style.backgroundColor = fondVue;
+      teinteBarres(fondVue);
     }
     if (root.classList.contains('cr-barre-noire') !== barNoire) {
       root.classList.toggle('cr-barre-noire', barNoire);
