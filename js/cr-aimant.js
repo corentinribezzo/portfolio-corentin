@@ -668,6 +668,14 @@
     }
     if (fondVue !== lastFond) {
       lastFond = fondVue;
+      // barre du menu (mobile) : couleur de la vue, icônes contrastées
+      if (fondVue) {
+        root.style.setProperty('--crBande', fondVue);
+        const m = getComputedStyle(document.body).color, probe = document.createElement('i');
+        probe.style.color = fondVue; document.body.append(probe);
+        const [r, g, b] = (getComputedStyle(probe).color.match(/[\d.]+/g) || [0, 0, 0]).map(Number); probe.remove();
+        root.dataset.crBande = (.2126 * r + .7152 * g + .0722 * b) > 140 ? 'clair' : 'sombre';
+      } else { root.style.removeProperty('--crBande'); delete root.dataset.crBande; }
       root.style.backgroundColor = fondVue; document.body.style.backgroundColor = fondVue;
       teinteBarres(fondVue);
     }
