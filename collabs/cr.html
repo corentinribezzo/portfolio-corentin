@@ -10,7 +10,7 @@
 <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("is-loading")</script>
-<link rel="stylesheet" href="/css/style.css?v=20261220e">
+<link rel="stylesheet" href="/css/style.css?v=20261220f">
 <!-- CSS -->
 <style>
   /* carré de marque : noir, logo blanc (mode sombre : déjà un carré sombre au logo blanc, inchangé) */
@@ -515,7 +515,12 @@
   /* sur toute la visite : noir ou blanc selon ce qu'il y a dessous ; plus de boutons de navigation */
   html.cr-pin .cr-start[data-ton="clair"] { color: #000 !important }
   html.cr-pin .cr-start[data-ton="sombre"] { color: #fff !important }
-  .cr-nav { display: none !important }
+  html:not(.cr-fleches) .cr-nav { display: none !important }
+  html.cr-fleches .cr-start { display: none !important }
+  html.cr-au-pied .cr-nav { left: auto; right: var(--pad, 16px); transform: none }
+  @media (min-width: 821px) { html.cr-au-pied .cr-nav { right: calc(var(--pad, 24px) + min(36.2vw, 521px) + 24px) } }
+  @media (max-width: 820px) { html.cr-virt.cr-pin { scroll-padding-top: 0 !important } }
+  .cr-nav-btn:disabled { opacity: .3; cursor: default }
   html.cr-pin [data-panel="cr"] { cursor: pointer }
 </style>
 
@@ -610,6 +615,14 @@
 </main>
 
 <footer class="site-footer">
+  <section class="sf-projet" aria-label="À propos du projet">
+    <h2 class="sf-titre">Le projet</h2>
+    <dl class="sf-blocs">
+      <div><dt>Pourquoi</dt><dd>Une marque qui me représente. Pas un nom écrit en grand, mais une idée : qu’on comprenne tout de suite, qu’on ait plaisir à regarder, et qui reste. Deux initiales et un carré suffisent à la porter.</dd></div>
+      <div><dt>La démarche</dt><dd>Pas de client, une question : comment se représenter sans se mettre en avant ? Rendre une idée lisible par tous, agréable, puis la faire vivre hors de l’écran, sur un t-shirt et une carte de visite.</dd></div>
+      <div><dt>Technologies</dt><dd>Figma, Blender, GitHub, Vercel et IA générative. Derrière, une réflexion UX approfondie, de la charte jusqu’à cette visite.</dd></div>
+    </dl>
+  </section>
   <ul class="sf-contact">
     <li><a href="https://www.instagram.com/corentin.ribezzo/" target="_blank" rel="noopener">@corentin.ribezzo</a></li>
     <li><a href="https://www.linkedin.com/in/corentinribezzo/" target="_blank" rel="noopener">in/corentinribezzo</a></li>
@@ -625,7 +638,7 @@
 
 <script src="/js/main.js?v=20261216"></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220e"></script>
-<script src="/js/cr-aimant.js?v=97" defer></script>
+<script src="/js/cr-aimant.js?v=100" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=32"></script>
 </body>
 </html>

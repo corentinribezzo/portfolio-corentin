@@ -534,7 +534,8 @@
   document.addEventListener('pointerdown', e => {
     if (panel2.classList.contains('is-open') && !panel2.contains(e.target) && !panelBtn.contains(e.target)) { setPanel(false); fermeAt = performance.now(); }
   }, true);
-  let fermeAt = -1e9;                                          // ce toucher a refermé la description : il ne fait pas avancer la visite
+  let fermeAt = -1e9;
+  try { if (sessionStorage.getItem('cr-fleches')) root.classList.add('cr-fleches'); } catch (e) {}                                          // ce toucher a refermé la description : il ne fait pas avancer la visite
   addEventListener('keydown', e => { if (e.key === 'Escape' && panel2.classList.contains('is-open')) { setPanel(false); panelBtn.focus(); } });
 
   // partie charte graphique : le bouton de téléchargement rejoint les boutons flottants, au milieu
@@ -634,7 +635,7 @@
     if (dir > 0 && y >= last - 2) {                              // dernière vue : on descend au pied de page
       const foot = document.querySelector('.project-page .site-footer');
       if (virt()) pied(true);
-      foot ? foot.scrollIntoView({ behavior: reduce.matches ? 'instant' : 'smooth', block: 'end' }) : scrollBy({ top: innerHeight, behavior: 'smooth' });
+      foot ? foot.scrollIntoView({ behavior: reduce.matches ? 'instant' : 'smooth', block: 'start' })   /* le pied de page = la dernière page du projet, lue depuis le haut */ : scrollBy({ top: innerHeight, behavior: 'smooth' });
       return;
     }
     if (dir < 0 && y > last + 2) { glide(start + last, 900); until = performance.now() + 950; return; }
@@ -677,8 +678,14 @@
     // « Cliquer / Toucher pour naviguer » : sur toute la visite, en noir ou en blanc selon ce qu'il y a dessous
     startBtn.style.opacity = ''; startBtn.style.visibility = u > last + .5 ? 'hidden' : '';
     startBtn.dataset.ton = tonSous(startBtn);
-    nav.hidden = !layers.length || atStart || u > last + .6;
+    // une fois le pied de page atteint, des flèches (précédent / suivant) remplacent le texte « pour naviguer »,
+    // sur toute la visite, pour revoir ce qu'on a manqué (mémorisé pour la session)
+    if (u > last + .5 && !root.classList.contains('cr-fleches')) { root.classList.add('cr-fleches'); try { sessionStorage.setItem('cr-fleches', '1'); } catch (e) {} }
+    const fleches = root.classList.contains('cr-fleches');
+    root.classList.toggle('cr-au-pied', u > last + .5);          // au pied de page : flèches en bas à droite, loin des liens
+    nav.hidden = !layers.length || !fleches;
     btnPrev.disabled = u <= .02;
+    btnNext.disabled = u > last + .5;
     // carrousel des t-shirts : flèches gauche / droite ; ailleurs : haut / bas
     const ti = layers.indexOf(shirt), tt = ti >= 0 ? u - pos[ti] : -9, holds = +(shirt?.dataset.holds || 0);
     const carousel = !desk.matches && tt > -.02 && tt < holds + .02;   // mobile : carrousel dès le premier t-shirt
@@ -702,7 +709,7 @@
     if (!expo && panel2.classList.contains('is-open')) setPanel(false);
     // fond sombre : carré noir déployé et logo (ouverture), puis le gros plan du maillot noir avant le zoom blanc
     const dark = u >= .2 && u < pos[1] - .55;
-    nav.dataset.ton = dark ? 'sombre' : 'clair';
+    nav.dataset.ton = nav.hidden ? (dark ? 'sombre' : 'clair') : tonSous(nav);
     // mobile : dès que le carré noir a atteint le haut et le bas de l'écran, la barre du haut prend son noir
     // (jusqu'à ce que la vue suivante la recouvre) ; idem pour la couleur de la barre d'état du navigateur
     const tsStart = (ti >= 0 ? pos[ti] : pos[1]) - 1;                // début du zoom dans le point vert
