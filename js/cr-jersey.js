@@ -10,7 +10,8 @@ const section = document.querySelector('#tshirt .cr-fit');
 const stage = section?.querySelector('.cr-view');
 const fallback = stage?.querySelector('.cr-art');
 const zoom = stage?.querySelector('input[type="checkbox"]');
-const TURN = 10;                                             // amplitude des rotations (degrés)
+const TURN = 10;
+const GROUP_YAW = 6;                                          // inclinaison des t-shirts dans le groupe (degrés)                                             // amplitude des rotations (degrés)
 let pushK = 0;                                               // menu ouvert : maillots resserrés (0 → 1)
 let riseTurn = matchMedia('(min-width: 821px)').matches ? -TURN : 0, zoomAmount = 0, scrubT = 0, whiteZoom = 0, refreshFrame = () => {};
 const selected = () => section.querySelector('input[name="cr-coloris"]:checked');
@@ -226,7 +227,9 @@ function mountShirt() {
     const restOnly = T <= 1;
     if (restOnly) {
       // montée : le t-shirt tourne légèrement vers la droite (riseTurn) ; zoom : il revient vers la gauche, logo de face
-      place(viewer, names[0], 0, true, riseTurn * (1 - e));
+      // ordinateur : le premier t-shirt est incliné comme les autres dès le départ (6°), sans rotation — les images
+      // pré-rendues ne se fondent plus entre plusieurs angles (effet de mirage)
+      place(viewer, names[0], 0, true, desk.matches ? GROUP_YAW : riseTurn * (1 - e));
       shadows.forEach(s => { s.style.opacity = '0'; });
       if (loaded.size < views.length) { views.slice(1).forEach(v => { v.style.opacity = '0'; }); return; }
     }
@@ -258,7 +261,7 @@ function mountShirt() {
       const ppmB = (vh / 2) * Math.min(1, (vw / vh) / idealAspect) / (1.6 * Math.tan(b.fov * rad / 2));
       const ppmNow = Math.exp(Math.log(ppmB) + (Math.log(ppmG) - Math.log(ppmB)) * ez);
       const fovG = 2 * Math.atan((vh / 2) / ppmNow / RG * Math.min(1, (vw / vh) / idealAspect)) / rad;
-      const yaw = 6 * ez; // rotation plus légère vers la gauche pendant le dézoom
+      const yaw = desk.matches ? GROUP_YAW : GROUP_YAW * ez; // ordinateur : même inclinaison du début à la fin
       // dézoom centré sur le logo du premier maillot : le logo reste au centre de l'écran pendant le recul,
       // puis glisse vers sa place dans le bloc (déplacement en pixels lié au recul, surtout en fin de mouvement)
       const LX = 0.102, LY = 1.485;
