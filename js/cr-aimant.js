@@ -314,11 +314,17 @@
     };
     anim = requestAnimationFrame(tick);
   }
+  let autoNext = 0;
   function go(dir) {
     lastDir = dir;
+    clearTimeout(autoNext);
     const y = (scrollY - start) / step;
     const next = Math.max(0, Math.min(stops - 1, dir > 0 ? Math.floor(y + 1e-3) + 1 : Math.ceil(y - 1e-3) - 1));
     const dur = duration(Math.round(y), next);
+    // ouverture (zoom vers le carré vert) : la visite enchaîne seule sur la suite après 2 s de pause
+    if (dir > 0 && next === 1 && Math.round(y) === 0 && stops > 2) {
+      autoNext = setTimeout(() => { if (Math.abs((scrollY - start) / step - 1) < .02) go(1); }, dur + 50 + 2000);
+    }
     until = performance.now() + dur + 50;
     hideNavFor(dur);
     const entering = layers[pos.indexOf(dir > 0 ? next : next + 1)];
@@ -511,17 +517,22 @@
   }
   // bouton « Démarrer la visite » sous le carré de marque
   const tileEl = head?.querySelector('.project-tile--cr');
-  const startBtn = document.createElement('button');
-  startBtn.type = 'button';
-  startBtn.className = 'cf-submit cr-start';
-  startBtn.innerHTML = 'Démarrer la visite' + svg('M2 1.5v11l10-5.5z', '0 0 14 14');
+  // (plus de bouton) : un texte gris sous le carré invite à cliquer sur le carré pour démarrer la visite
+  const startBtn = document.createElement('p');
+  startBtn.className = 'cr-start';
+  startBtn.textContent = matchMedia('(hover: none)').matches ? 'Touchez le carré pour démarrer la visite' : 'Cliquez sur le carré pour démarrer la visite';
   document.body.append(startBtn);                              // au-dessus des couches empilées (clics garantis)
+  // clic sur le carré (ou sur le texte) au départ : la visite démarre
+  document.addEventListener('click', e => {
+    if (!tileEl || startBtn.style.visibility === 'hidden' || performance.now() < until) return;
+    const r = tileEl.getBoundingClientRect();
+    if (e.target === startBtn || (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) { e.preventDefault(); go(1); }
+  }, true);
   const placeStart = () => {
     if (!tileEl || !head) return;
     const r = tileEl.getBoundingClientRect();
     startBtn.style.top = (r.bottom + 28) + 'px';
   };
-  startBtn.addEventListener('click', () => { if (performance.now() >= until) go(1); });
   addEventListener('resize', placeStart);
   nav.addEventListener('click', e => {
     const b = e.target.closest('.cr-nav-btn[data-dir]');
