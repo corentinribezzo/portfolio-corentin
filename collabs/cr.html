@@ -543,6 +543,9 @@
   @media (min-width: 821px) {
     /* la colonne de gauche commence au niveau des filtres de la page Collabs, comme sur les pages projet */
     #procede { padding: 72px var(--pad, 24px) 120px clamp(170px, 13vw, 230px) }
+    /* mêmes deux colonnes que les images de Noctalis / Ely (deux moitiés égales, intercolonne 1,2vw) :
+       carré tout à droite de la colonne de gauche, description à gauche de la colonne de droite */
+    .cr-procede-etapes li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 1.2vw }
   }
   @media (max-width: 820px) {
     .cr-procede-in { --carre: 85.5px }   /* moitié d'un carré de l'accueil (171 px) */
