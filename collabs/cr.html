@@ -523,7 +523,7 @@
   .cr-nav-btn:disabled { opacity: .3; cursor: default }
   html.cr-pin [data-panel="cr"] { cursor: pointer }
   /* Partie « Le procédé » (après les t-shirts) : fond noir, les étapes de fabrication */
-  html.cr-pin [data-panel="cr"] > #procede.part { background: #000; color: #fff }
+  html.cr-pin [data-panel="cr"] > #procede.part { background: #000; color: #fff; will-change: transform }
   #procede { display: grid; place-items: center; box-sizing: border-box; padding: calc(var(--strip, 70px) + var(--sat, 0px) + var(--pad, 16px)) var(--pad, 16px) calc(var(--crBleed, 0px) + 72px) }
   .cr-procede-in { width: 100%; max-width: 1100px; font-size: clamp(15px, 1.45vw, 22px); line-height: 1.22; letter-spacing: -0.56px }
   .cr-procede-titre { margin: 0 0 1.6em; font-weight: 500 }
@@ -620,7 +620,7 @@
         </div>
       </div>
 
-      <div class="cr-procede part" id="procede" data-holds="0" data-duree="1400" role="region" aria-label="Le procédé">
+      <div class="cr-procede part" id="procede" data-entree="glisse" data-holds="0" data-duree="1400" role="region" aria-label="Le procédé">
         <div class="cr-procede-in">
           <p class="cr-procede-titre">Le procédé</p>
           <ol class="cr-procede-etapes">
@@ -672,7 +672,7 @@
 
 <script src="/js/main.js?v=20261216"></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220e"></script>
-<script src="/js/cr-aimant.js?v=101" defer></script>
+<script src="/js/cr-aimant.js?v=102" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=32"></script>
 </body>
 </html>

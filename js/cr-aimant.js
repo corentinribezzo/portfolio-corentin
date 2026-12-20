@@ -215,6 +215,16 @@
         el.dispatchEvent(new CustomEvent('cr:entree', { detail: p }));
         return;
       }
+      if (el.dataset.entree === 'glisse') {
+        // la vue arrive de la droite, en bloc, pendant que les t-shirts sont poussés vers la gauche
+        const e = p * p * (3 - 2 * p);
+        el.style.clipPath = 'none';
+        el.style.transform = e < 1 ? `translate3d(${((1 - e) * 100).toFixed(3)}%,0,0)` : '';
+        el.style.visibility = p > 0 ? '' : 'hidden';
+        if (layers[j - 1] === shirt) shirt.dispatchEvent(new CustomEvent('cr:sortie', { detail: reduce.matches ? 0 : e }));
+        if (p >= .6 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
+        return;
+      }
       if (el.dataset.entree === 'droite') {
         // entrée par la droite, sur un fond continu : seuls les contenus glissent (le contenu précédent part à gauche,
         // celui-ci arrive de la droite) ; pas de panneaux qui se suivent, donc pas de trait de séparation
