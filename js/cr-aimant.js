@@ -548,7 +548,7 @@
     pressedAt = performance.now(); navPress(e);
   });
   nav.addEventListener('click', e => { if (performance.now() - pressedAt > 900) navPress(e); });
-  let queued = 0;
+  let queued = 0, lastFond = null;
   function navPress(e) {
     const b = e.target.closest('.cr-nav-btn[data-dir]');
     if (!b || !layers.length) return;
@@ -610,6 +610,13 @@
     // (jusqu'à ce que la vue suivante la recouvre) ; idem pour la couleur de la barre d'état du navigateur
     const tsStart = (ti >= 0 ? pos[ti] : pos[1]) - 1;                // début du zoom dans le point vert
     const barNoire = !desk.matches && u >= .2 && u < tsStart + .43;   // jusqu'à ce que le vert atteigne le haut
+    // Safari (iOS 26) peint le haut (sous l'heure) et le bas (sous sa barre) avec la couleur de fond de la page :
+    // on lui donne la couleur de la vue affichée (noir pendant l'ouverture, puis le vert), pour que ces bandes se fondent
+    const fondVue = u < .2 || u > last + .5 ? '' : u < tsStart + .43 ? '#000' : (shirt ? getComputedStyle(shirt).backgroundColor : '');
+    if (fondVue !== lastFond) {
+      lastFond = fondVue;
+      root.style.backgroundColor = fondVue; document.body.style.backgroundColor = fondVue;
+    }
     if (root.classList.contains('cr-barre-noire') !== barNoire) {
       root.classList.toggle('cr-barre-noire', barNoire);
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', barNoire ? '#000000' : '#ffffff');
