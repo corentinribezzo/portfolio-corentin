@@ -496,6 +496,19 @@
     html[data-cr-vue="tshirt"][data-cr-menu="blanc"] .side-nav a.active, html[data-cr-vue="tshirt"][data-cr-menu="blanc"] .back-link { color: #fff !important }
     html[data-cr-vue="tshirt"] .side-nav a, html[data-cr-vue="tshirt"] .theme-toggle, html[data-cr-vue="tshirt"] .back-link { transition: color .3s ease }
   }
+  /* Ouverture (mobile et ordinateur) : plus de carré de marque — la première vue est un fond noir plein écran, logo centré
+     (dans la partie visible). Plus d'agrandissement du carré ; les déclinaisons du logo défilent seules (1 s chacune),
+     puis le zoom dans le point vert. Plus de texte invitant à toucher le carré : la visite démarre d'elle-même. */
+  html.cr-pin [data-panel="cr"] > .cr-head { background: #000 !important }
+  html.cr-pin body.project-page .cr-head .project-grid { position: absolute !important; inset: 0 !important; width: auto !important; margin: 0 !important; display: block !important }
+  html.cr-pin body.project-page .cr-head .project-tile--cr { position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important;
+    aspect-ratio: auto !important; translate: none !important; border: 0 !important; background: #000 !important; cursor: default;
+    display: grid !important; place-items: center !important; padding: 0 0 var(--crBleed, 0px) 0 !important; box-sizing: border-box }
+  html.cr-pin body.project-page .cr-head .project-tile--cr img { width: calc((100vw - 2 * var(--pad, 16px)) * .28) }
+  @media (min-width: 821px) {
+    html.cr-pin body.project-page .cr-head .project-tile--cr img { width: calc(min(100vh - 2 * var(--pad, 24px) - var(--crHint, 0px), 100vw - 2 * clamp(170px, 13vw, 230px)) * .28) }
+  }
+  .cr-start { display: none !important }
 </style>
 
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -515,7 +528,7 @@
 </nav>
 
 <main>
-  <header class="project-head cr-head" data-holds="1" data-duree="0,4000" data-holds-desk="1" data-duree-desk="0,2000" data-holds-mobile="1" data-duree-mobile="0,4000">
+  <header class="project-head cr-head" data-holds="1" data-duree="0,3000" data-holds-desk="1" data-duree-desk="0,3000" data-holds-mobile="1" data-duree-mobile="0,3000">
     <div class="project-grid">
       <div class="project-tile project-tile--cr"><h1 class="sr-only">cr. — Corentin Ribezzo</h1><img src="/img/logo-cr.png?v=1796945137" alt="Logo cr."></div>
     </div>
@@ -604,7 +617,7 @@
 
 <script src="/js/main.js?v=20261216"></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220d"></script>
-<script src="/js/cr-aimant.js?v=93" defer></script>
+<script src="/js/cr-aimant.js?v=94" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=32"></script>
 </body>
 </html>

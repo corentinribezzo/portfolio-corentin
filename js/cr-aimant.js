@@ -557,11 +557,20 @@
   startBtn.textContent = matchMedia('(hover: none)').matches ? 'Touchez le carré pour démarrer la visite' : 'Cliquez sur le carré pour démarrer la visite';
   document.body.append(startBtn);                              // au-dessus des couches empilées (clics garantis)
   // clic sur le carré (ou sur le texte) au départ : la visite démarre
+  // au départ, toucher le logo (la vue noire) lance aussi la visite tout de suite
   document.addEventListener('pointerdown', e => {
-    if (e.button || !tileEl || startBtn.style.visibility === 'hidden' || performance.now() < until) return;
+    if (e.button || !tileEl || !layers.length || performance.now() < until || sy() - start > 2) return;
+    if (e.target.closest?.('.cr-nav, .side-nav, .menu-toggle, .back-link, .contact-icon, .site-footer, a, button')) return;
     const r = tileEl.getBoundingClientRect();
-    if (e.target === startBtn || (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) { e.preventDefault(); go(1); }
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { e.preventDefault(); clearTimeout(autoStart); go(1); }
   }, true);
+  // la visite démarre d'elle-même peu après l'arrivée (sauf retour sur une étape après actualisation)
+  let autoStart = 0;
+  addEventListener('load', () => {
+    autoStart = setTimeout(() => {
+      if (layers.length && sy() - start < 2 && performance.now() >= until && !document.body.classList.contains('menu-open')) go(1);
+    }, 900);
+  }, { once: true });
   const placeStart = () => {
     if (!tileEl || !head) return;
     const r = tileEl.getBoundingClientRect();
