@@ -111,7 +111,15 @@
   .cr-panneau .cf-submit.cr-panneau-dl:hover { opacity: 1 }
   .cr-panneau .cf-submit.cr-panneau-dl:focus-visible { outline-color: #fff }
   .cr-panneau .cf-submit.cr-panneau-dl svg { width: .65em; height: 1em }
-  @media (min-width: 821px) { .cr-panneau .cf-submit.cr-panneau-dl { font-size: clamp(15px, 1.45vw, 22px); letter-spacing: -.02em } }
+  /* ordinateur : même bouton que sur mobile (texte 16px, mêmes marges intérieures, pleine largeur du panneau) */
+  @media (min-width: 821px) { .cr-panneau .cf-submit.cr-panneau-dl { font-size: 16px; letter-spacing: -0.56px; line-height: 1.1; width: 100%; justify-content: space-between } }
+  /* pas d'effet au toucher ni au survol (croix du panneau, bouton Charte graphique, boutons flottants) */
+  .cr-panneau-btn, .cr-panneau-dl, .cr-nav-btn, .cr-start { -webkit-tap-highlight-color: transparent }
+  .cr-panneau-btn:focus:not(:focus-visible), .cr-panneau-dl:focus:not(:focus-visible), .cr-nav-btn:focus:not(:focus-visible) { outline: none }
+  @media (hover: none) {
+    .cr-panneau-btn:hover, .cr-panneau-btn:active, .cr-panneau .cf-submit.cr-panneau-dl:hover, .cr-panneau .cf-submit.cr-panneau-dl:active,
+    .cr-nav-btn:hover, .cr-nav-btn:active { opacity: 1 !important }
+  }
   @media (max-width: 820px) {
     .cr-panneau .cf-submit.cr-panneau-dl { margin-top: 20px; background: #000; color: #fff }
     .cr-panneau .cf-submit.cr-panneau-dl:focus-visible { outline-color: #000 }
