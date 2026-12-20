@@ -111,7 +111,7 @@
   /* panneau « charte en quelques mots » (présentation des t-shirts) : glisse depuis la droite ;
      largeur = la moitié de la colonne de droite (celle qui démarre à ~30vw, comme sur Noctalis) */
   .cr-panneau-btn { position: fixed; top: calc(var(--pad, 24px) + env(safe-area-inset-top, 0px)); right: var(--pad, 24px); z-index: 63; width: 46px; height: 44px; padding: 0 !important; justify-content: center; background: #000; color: #fff }
-  .cr-panneau-btn.is-out { transform: translate3d(calc(100% + var(--pad, 24px) + 4px), 0, 0); pointer-events: none }
+  .cr-panneau-btn.is-out { visibility: hidden; pointer-events: none; transition: none !important }   /* disparaît d'un coup, sans partir à droite */
   .cr-panneau-btn { will-change: transform }
   .cr-panneau-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5 }
   .cr-panneau-btn { transition: background-color .3s, color .3s, transform .45s cubic-bezier(.65, 0, .35, 1) }
@@ -542,6 +542,8 @@
   }
   /* les mains (cartes de visite) arrivent ensuite sur le vert, en rideau par-dessus le noir */
   html.cr-pin [data-panel="cr"] > #supports.part.cr-rideau { background: #00e476 !important }
+  /* menu de description : à la fermeture, il disparaît instantanément (plus de glissement vers la droite) */
+  .cr-panneau:not(.is-open) { transition: none !important }
 </style>
 
   <link rel="icon" href="/favicon.ico" sizes="any">
