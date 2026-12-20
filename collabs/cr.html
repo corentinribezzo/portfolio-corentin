@@ -502,13 +502,16 @@
   html.cr-pin [data-panel="cr"] > .cr-head { background: #000 !important }
   html.cr-pin body.project-page .cr-head .project-grid { position: absolute !important; inset: 0 !important; width: auto !important; margin: 0 !important; display: block !important }
   html.cr-pin body.project-page .cr-head .project-tile--cr { position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important;
-    aspect-ratio: auto !important; translate: none !important; border: 0 !important; background: #000 !important; cursor: default;
+    aspect-ratio: auto !important; translate: none !important; border: 0 !important; background: #000 !important; cursor: pointer;
     display: grid !important; place-items: center !important; padding: 0 0 var(--crBleed, 0px) 0 !important; box-sizing: border-box }
   html.cr-pin body.project-page .cr-head .project-tile--cr img { width: calc((100vw - 2 * var(--pad, 16px)) * .28) }
   @media (min-width: 821px) {
     html.cr-pin body.project-page .cr-head .project-tile--cr img { width: calc(min(100vh - 2 * var(--pad, 24px) - var(--crHint, 0px), 100vw - 2 * clamp(170px, 13vw, 230px)) * .28) }
   }
-  .cr-start { display: none !important }
+  /* petit texte en bas de l'écran (mêmes caractéristiques que le compteur de caractères de la page Contact) */
+  html.cr-pin .cr-start { display: block !important; top: auto !important; bottom: calc(var(--pad, 16px) + 12px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
+    width: auto !important; white-space: nowrap !important; text-align: center; color: var(--muted, #6f6f6f); font-variant-numeric: tabular-nums;
+    font-size: 14px !important; line-height: 1 !important; letter-spacing: 0 !important; cursor: pointer }
 </style>
 
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -617,7 +620,7 @@
 
 <script src="/js/main.js?v=20261216"></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220d"></script>
-<script src="/js/cr-aimant.js?v=94" defer></script>
+<script src="/js/cr-aimant.js?v=95" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=32"></script>
 </body>
 </html>

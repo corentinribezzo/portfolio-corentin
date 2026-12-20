@@ -554,27 +554,21 @@
   // (plus de bouton) : un texte gris sous le carré invite à cliquer sur le carré pour démarrer la visite
   const startBtn = document.createElement('p');
   startBtn.className = 'cr-start';
-  startBtn.textContent = matchMedia('(hover: none)').matches ? 'Touchez le carré pour démarrer la visite' : 'Cliquez sur le carré pour démarrer la visite';
+  startBtn.textContent = matchMedia('(hover: none)').matches ? 'Touchez l’écran pour démarrer la visite' : 'Cliquez pour démarrer la visite';
   document.body.append(startBtn);                              // au-dessus des couches empilées (clics garantis)
   // clic sur le carré (ou sur le texte) au départ : la visite démarre
-  // au départ, toucher le logo (la vue noire) lance aussi la visite tout de suite
+  // au départ, un clic / toucher n'importe où sur la vue noire lance la visite
   document.addEventListener('pointerdown', e => {
     if (e.button || !tileEl || !layers.length || performance.now() < until || sy() - start > 2) return;
     if (e.target.closest?.('.cr-nav, .side-nav, .menu-toggle, .back-link, .contact-icon, .site-footer, a, button')) return;
     const r = tileEl.getBoundingClientRect();
-    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { e.preventDefault(); clearTimeout(autoStart); go(1); }
+    if (e.target === startBtn || (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) { e.preventDefault(); clearTimeout(autoStart); go(1); }
   }, true);
-  // la visite démarre d'elle-même peu après l'arrivée (sauf retour sur une étape après actualisation)
-  let autoStart = 0;
-  addEventListener('load', () => {
-    autoStart = setTimeout(() => {
-      if (layers.length && sy() - start < 2 && performance.now() >= until && !document.body.classList.contains('menu-open')) go(1);
-    }, 900);
-  }, { once: true });
+  let autoStart = 0;                                           // (plus de démarrage automatique : un clic / toucher est nécessaire)
   const placeStart = () => {
     if (!tileEl || !head) return;
     const r = tileEl.getBoundingClientRect();
-    startBtn.style.top = (r.bottom + 28) + 'px';
+    startBtn.style.top = '';                                    // petit texte posé en bas de l'écran (CSS)
   };
   addEventListener('resize', placeStart);
   addEventListener('load', placeStart);
@@ -803,7 +797,7 @@
     const i = Math.min(n - 1, Math.floor(v - 1e-9)), f = v - i;
     // chaque déclinaison reste affichée, puis passe à la suivante en fondu sur le dernier quart de son intervalle
     const mm = Math.max(0, Math.min(1, (f - .75) / .25)), m = q >= 1 ? 1 : mm * mm * (3 - 2 * mm);
-    const size = base.lw + (base.tw - base.lw) * (q * q * (3 - 2 * q));
+    const size = base.lw;                                        // plus de zoom : le logo garde sa taille, seules les déclinaisons se succèdent
     imgs.forEach((img, k) => {
       img.style.width = size + 'px';
       img.style.opacity = T <= 0 ? (k ? 0 : 1) : k === i ? (m >= 0.999 ? 0 : 1) : k === i + 1 ? m : 0;   // la suivante se pose par-dessus (pas de creux), puis la précédente est masquée
