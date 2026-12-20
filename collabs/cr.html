@@ -73,7 +73,12 @@
     html.cr-pin .menu-toggle, html.cr-pin .contact-icon, html.cr-pin .back-link { mix-blend-mode: normal !important }
     html.cr-pin .menu-toggle span { background: #000 !important }
     html.cr-pin .contact-icon, html.cr-pin .back-link { color: #000 !important }
+    /* menu déplié : fond blanc aussi */
+    html.cr-pin body.menu-open .side-nav { background-color: #fff !important; background-image: none !important; --bg: #fff }
+    /* zone de l'heure forcée en blanc : un bandeau fixe blanc collé en haut, que Safari (iOS 26) reprend pour la teinter */
+    .cr-heure { position: fixed; top: 0; left: 0; right: 0; height: max(12px, env(safe-area-inset-top, 0px)); background-color: #fff; z-index: 2147483000; pointer-events: none }
   }
+  @media (min-width: 821px) { .cr-heure { display: none } }
   /* 3) ordinateur : le carré de marque prend toute la hauteur disponible (marges et texte du dessous compris) */
   @media (min-width: 821px) {
     html body.project-page .project-head.cr-head { --crHint: calc(28px + 1.3 * clamp(15px, 1.45vw, 22px));
@@ -593,7 +598,7 @@
 
 <script src="/js/main.js?v=20261216"></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220d"></script>
-<script src="/js/cr-aimant.js?v=92" defer></script>
+<script src="/js/cr-aimant.js?v=93" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=32"></script>
 </body>
 </html>

@@ -583,6 +583,7 @@
   // Safari iOS 26 : chaque barre (heure en haut, barre d'adresse en bas) prend la couleur de l'élément fixe
   // collé à son bord. Deux bandes fixes de 12 px, quasi invisibles (opacité .12, même couleur que la vue),
   // servent de « donneuses » de couleur ; elles sont recréées à chaque changement pour que Safari relise la couleur.
+  { const h = document.createElement('div'); h.className = 'cr-heure'; h.setAttribute('aria-hidden', 'true'); document.body.append(h); }
   const iosSafari = /iPhone|iPad|iPod/.test(navigator.userAgent) && !(matchMedia('(display-mode: standalone)').matches || navigator.standalone);
   let bandes = [];
   function teinteBarres(c) {
