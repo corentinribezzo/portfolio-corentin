@@ -544,6 +544,7 @@
   html.cr-pin [data-panel="cr"] > #supports.part.cr-rideau { background: #00e476 !important }
   /* menu de description : à la fermeture, il disparaît instantanément (plus de glissement vers la droite) */
   .cr-panneau:not(.is-open) { transition: none !important }
+  .cr-procede-carre--icone svg { width: 42%; height: auto; display: block }   /* étape Web : icône de code « </> » */
 </style>
 
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -628,7 +629,7 @@
             <li><span class="cr-procede-carre" aria-hidden="true"><span>Édition</span></span><p class="cr-procede-txt"><span class="sr-only">Édition : </span>Le patron passe dans un format éditable : chaque zone devient une couleur réglable. Les trois coloris, blanc, gris et noir, se déclinent sans rien redessiner, en textures prêtes à être appliquées.</p></li>
             <li><span class="cr-procede-carre" aria-hidden="true"><span>Blender</span></span><p class="cr-procede-txt"><span class="sr-only">Blender : </span>Le t-shirt est mis en forme, le patron appliqué en texture grâce aux coordonnées UV, le logo cr. posé côté cœur. Export au format glTF binaire (.glb), le standard 3D lu par les navigateurs.</p></li>
             <li><span class="cr-procede-carre" aria-hidden="true"><span>IA</span></span><p class="cr-procede-txt"><span class="sr-only">IA : </span>Un .glb se calcule en temps réel et pèse lourd : trop lent à charger, surtout sur mobile. Les formes 3D sont détournées en images, angle par angle, exportées en WebP haute définition. En fondu, l’œil y voit encore du volume.</p></li>
-            <li><span class="cr-procede-carre" aria-hidden="true"><span>Web</span></span><p class="cr-procede-txt"><span class="sr-only">Web : </span>HTML, CSS et JavaScript, sans framework. Chaque vue est pilotée en JavaScript, au clic comme au toucher. Le code vit sur GitHub ; chaque modification part en ligne automatiquement avec Vercel.</p></li>
+            <li><span class="cr-procede-carre cr-procede-carre--icone" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M17 14 7 24l10 10M31 14l10 10-10 10M27 10l-6 28"/></svg></span><p class="cr-procede-txt"><span class="sr-only">Web : </span>HTML, CSS et JavaScript, sans framework. Chaque vue est pilotée en JavaScript, au clic comme au toucher. Le code vit sur GitHub ; chaque modification part en ligne automatiquement avec Vercel.</p></li>
           </ol>
         </div>
       </div>
