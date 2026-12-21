@@ -1068,14 +1068,11 @@ html[data-theme=light] .tshirt-stage.fond-carres{box-shadow:inset 0 0 0 1px #d9d
     background-color:#000!important;
     pointer-events:none;
   }
-  html.cr-pin[data-cr-vue="procede"] body.project-page:not(.menu-open) > .sb-tint::after{
-    content:"";
-    position:absolute;
-    inset:100% 0 auto;
-    height:var(--pad,16px);
-    background:linear-gradient(#000,transparent);
-  }
-  html.cr-pin body.project-page #procede{
-    scroll-padding-top:calc(var(--strip,70px) + var(--sat,0px) + var(--pad,16px));
+  /* Le bord reste hors de la zone défilante, même sur Safari. */
+  html.cr-pin body.project-page [data-panel="cr"] > #procede.part.cr-procede{
+    box-sizing:border-box;
+    border-top:calc(var(--strip,70px) + var(--sat,0px)) solid #000;
+    padding-top:var(--pad,16px)!important;
+    scroll-padding-top:var(--pad,16px);
   }
 }
