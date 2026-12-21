@@ -378,26 +378,3 @@ new MutationObserver(() => {
     }
   }));
 })();
-
-/* Sur mobile, prolonger la teinte réelle du menu sous la barre d'état. */
-(() => {
-  const root = document.documentElement;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  const bar = document.querySelector('.sb-tint');
-  const cr = !!document.querySelector('.cr-head');
-  if (!meta || !bar || !(cr || document.body.matches('[data-page="home"],[data-page="collabs"]'))) return;
-  const mobile = matchMedia('(max-width:820px)');
-  const sync = () => {
-    if (!mobile.matches) {
-      meta.content = cr || root.dataset.theme === 'light' ? '#ffffff' : '#000000';
-      return;
-    }
-    const color = cr && root.classList.contains('cr-visite')
-      ? root.style.getPropertyValue('--crBande') || '#000000'
-      : getComputedStyle(bar).backgroundColor;
-    if (color && meta.content !== color) meta.content = color;
-  };
-  mobile.addEventListener('change', sync);
-  new MutationObserver(sync).observe(root, {attributes:true, attributeFilter:cr ? ['class','data-cr-vue','data-cr-bande'] : ['data-theme']});
-  sync();
-})();
