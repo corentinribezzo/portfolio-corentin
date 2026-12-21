@@ -156,6 +156,20 @@
   }
 
   // vue j (j ≥ 1) : se dévoile entre start + (j-1)·step et start + j·step
+  let procedurePhase = 'away';
+  function positionProcedure(el, progress) {
+    if (desk.matches) return;
+    const phase = progress <= 0 || progress >= 1.5 ? 'away'
+      : progress < .999 ? 'entering' : 'reading';
+    if (phase === procedurePhase) return;
+    const previous = procedurePhase;
+    procedurePhase = phase;
+    // Réinitialiser la liste avant le glissement puis à l'arrivée, jamais pendant la lecture.
+    if (phase === 'reading' || (phase === 'entering' && previous === 'away')) {
+      el.scrollTop = 0;
+    }
+  }
+
   function paint() {
     frame = 0;
     if (!layers.length) return;
@@ -216,6 +230,7 @@
         return;
       }
       if (el.dataset.entree === 'glisse') {
+        if (el.id === 'procede') positionProcedure(el, (y - (pos[j] - 1) * step) / step);
         // la vue arrive de la droite, en bloc, pendant que les t-shirts sont poussés vers la gauche
         const e = p * p * (3 - 2 * p);
         el.style.clipPath = 'none';
