@@ -735,7 +735,8 @@ html{background:#000}
 .side-nav, body::before, .sb-tint{background-image:none!important}
 /* Accueil + Collabs (mobile) : plus d'air entre le bas du menu et les mots-clés (+16px), le contenu descend d'autant */
 @media (max-width:820px){
-  body[data-page=home] .audiences, body[data-page=collabs] .audiences{top:calc(var(--top,52px) + var(--pad) + var(--sat,0px) + 16px)!important}
+  body{--first-content-y:calc(var(--top,64px) + var(--pad) + var(--sat,0px) + 16px)}
+  body[data-page=home] .audiences, body[data-page=collabs] .audiences{top:var(--first-content-y)!important}
   body[data-page=home] .hero-content, body[data-page=collabs] .hero-content{padding-top:calc(1.8 * 21px + 16px)!important}
 }
 /* Mobile : le premier élément de chaque page apparaît au même niveau (aligné sur les mots-clés de l'accueil) */
@@ -1071,8 +1072,10 @@ html[data-theme=light] .tshirt-stage.fond-carres{box-shadow:inset 0 0 0 1px #d9d
   /* Le bord reste hors de la zone défilante, même sur Safari. */
   html.cr-pin body.project-page [data-panel="cr"] > #procede.part.cr-procede{
     box-sizing:border-box;
-    border-top:calc(var(--strip,70px) + var(--sat,0px)) solid #000;
-    padding-top:var(--pad,16px)!important;
-    scroll-padding-top:var(--pad,16px);
+    --menu-height:calc(var(--strip,70px) + var(--sat,0px));
+    --first-gap:calc(var(--first-content-y) - var(--menu-height));
+    border-top:var(--menu-height) solid #000;
+    padding-top:var(--first-gap)!important;
+    scroll-padding-top:var(--first-gap);
   }
 }
