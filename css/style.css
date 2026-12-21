@@ -1057,30 +1057,3 @@ html[data-theme=light] .tshirt-stage.fond-carres{box-shadow:inset 0 0 0 1px #d9d
   .sf-projet{font-size:18px;line-height:1.3;letter-spacing:-0.3px}
   .sf-blocs{grid-template-columns:1fr;gap:1.4em}
 }
-
-/* Mobile : même couleur sous l'heure et dans le menu. */
-@media (max-width:820px){
-  html:has(body:is([data-page=home],[data-page=collabs]),.cr-head){
-    --menu-surface:#141414;
-  }
-  html[data-theme=light]:has(body:is([data-page=home],[data-page=collabs])){
-    --menu-surface:#ebebeb;
-  }
-  html:has(body:is([data-page=home],[data-page=collabs])),
-  html.cr-pin:not(.cr-visite):has(.cr-head){
-    background-color:var(--menu-surface);
-  }
-  html.cr-pin:not(.cr-visite) body.project-page :is(.sb-tint,.cr-heure),
-  html.cr-pin:not(.cr-visite) body.project-page::before,
-  html.cr-pin:not(.cr-visite) body.project-page.menu-open .side-nav{
-    background-color:var(--menu-surface)!important;
-  }
-  /* Le logo absolu ignore le padding du header. Aligner son cadre sur Tout public. */
-  html.cr-pin body.project-page [data-panel="cr"] > .cr-head .project-grid{
-    top:calc(var(--top,64px) + var(--pad) + var(--sat,0px) + 16px)!important;
-  }
-  html.cr-pin.cr-visite body.project-page:not(.menu-open) > :is(.sb-tint,.menu-toggle,.contact-icon,.back-link,.cr-heure),
-  html.cr-pin.cr-visite body.project-page:not(.menu-open)::before{
-    display:none!important;
-  }
-}
