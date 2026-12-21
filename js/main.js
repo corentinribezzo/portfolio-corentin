@@ -352,9 +352,17 @@ new MutationObserver(() => {
   const meta = document.querySelector('meta[name="theme-color"]');
   const btns = [...document.querySelectorAll('.theme-toggle')];
   if (!btns.length) return;
+  const mobileMenu = matchMedia('(max-width:820px)');
+  const syncBar = () => {
+    if (!meta) return;
+    const light = root.dataset.theme === 'light';
+    const matchMenu = mobileMenu.matches && ['home','collabs'].includes(document.body.dataset.page);
+    meta.content = matchMenu ? (light ? '#ebebeb' : '#141414') : (light ? '#ffffff' : '#000000');
+  };
+  mobileMenu.addEventListener('change', syncBar);
   const apply = (t) => {
     if (t === 'light') root.dataset.theme = 'light'; else delete root.dataset.theme;
-    if (meta) meta.content = t === 'light' ? '#ffffff' : '#000000';
+    syncBar();
     btns.forEach(b => { b.textContent = t === 'light' ? 'Mode sombre' : 'Mode clair'; });
     document.querySelectorAll('img[data-src-light]').forEach(img => {
       const src = t === 'light' ? img.dataset.srcLight : img.dataset.srcDark;
