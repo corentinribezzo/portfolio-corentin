@@ -207,6 +207,19 @@
         if (p >= .75 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
         return;
       }
+      if (el.id === 'supports' && layers[j - 1].id === 'procede') {
+        // Mouvement miroir de l'entrée du procédé. Les mains suivent la vue verte.
+        const prev = layers[j - 1];
+        const move = reduce.matches ? (p >= .5 ? 100 : 0) : 100 * p * p * (3 - 2 * p);
+        el.classList.add('cr-rideau');
+        el.style.clipPath = 'none';
+        el.style.visibility = move > 0 ? '' : 'hidden';
+        el.style.transform = move >= 100 ? '' : `translate3d(${move - 100}%,0,0)`;
+        prev.style.translate = move > 0 ? `${move}% 0` : '';
+        el.dispatchEvent(new CustomEvent('cr:entree', { detail: move > 0 ? 1 : 0 }));
+        if (p >= .6 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
+        return;
+      }
       if (el.dataset.entree === 'montee') {
         // la carte monte depuis le bas, pendant que « Bref, une signature sobre. » remonte à la place du texte effacé
         // (après une autre vue que les t-shirts, comme « Le procédé » : la vue verte se dévoile en rideau, les mains montent dedans)
