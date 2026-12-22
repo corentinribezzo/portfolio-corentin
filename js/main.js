@@ -409,8 +409,8 @@ new MutationObserver(() => {
     // Obligatoires : Nom et E-mail. Facultatifs : thème, date, message
     const bad = [nom, email].filter(f => !f.value.trim() || (f.type === 'email' && !f.checkValidity()));
     fields.forEach(efface); efface(date); status.textContent = '';
-    if (bad.includes(nom)) erreur(nom, 'Merci d’indiquer votre nom', '');
-    if (bad.includes(email)) erreur(email, 'Merci d’indiquer votre e-mail', 'E-mail non valide');
+    if (bad.includes(nom)) erreur(nom, nom.placeholder, '');           // vide : l'indication reste la même, elle passe en vert
+    if (bad.includes(email)) erreur(email, email.placeholder, 'E-mail non valide');
     if (bad.length) return;
     if (date && date.value) {
       const d = lire(date.value);

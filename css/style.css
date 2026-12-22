@@ -1288,3 +1288,8 @@ body[data-page=contact] .cf-field--date{display:none}
 /* espace phrase → message/calendrier = celui de l'accueil entre « Je suis un designer… » et « Derniers projets » (mesuré sur le texte) */
 .cf-phrase{margin-bottom:calc(var(--gap-proj,1.925em) + .045em)}
 @media (max-width:820px){ .cf-phrase{margin-bottom:calc(var(--gap-proj,1.925em) - 4px)} }
+/* trous à remplir signalés en vert (même texte que l'indication) */
+.cf-phrase{--trou-alerte:#34c759}
+.cf-phrase .cf-ecrit.cf-invalid,.cf-phrase .cf-ecrit.cf-invalid:empty::before,.cf-phrase input.cf-invalid,.cf-phrase input.cf-invalid::placeholder{color:var(--trou-alerte)!important;-webkit-text-fill-color:var(--trou-alerte)}
+/* mobile : même écart entre « Compléter votre message. » et la phrase qu'entre les mots-clés et la phrase de l'accueil */
+@media (max-width:820px){ .cf-intro{margin-bottom:14.7px!important} }
