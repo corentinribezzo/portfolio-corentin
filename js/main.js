@@ -280,6 +280,14 @@ new MutationObserver(() => {
     const upd = () => { count.textContent = msg.value.length + ' / ' + max; count.classList.toggle('is-full', msg.value.length >= max - 10); };
     msg.addEventListener('input', upd); upd();
   }
+  // Date (facultative) : « Date » en gris tant qu'elle est vide ; pas de date passée
+  const date = document.getElementById('cf-date');
+  if (date) {
+    const z = n => String(n).padStart(2, '0'), d = new Date();
+    date.min = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+    const vide = () => date.parentElement.classList.toggle('is-vide', !date.value);
+    ['input', 'change', 'blur'].forEach(t => date.addEventListener(t, vide)); vide();
+  }
   form.addEventListener('submit', e => {
     e.preventDefault();
     const [nom, email, message] = fields;
@@ -300,7 +308,8 @@ new MutationObserver(() => {
     }
     const sujet = form.querySelector('input[name=sujet]:checked').value;
     const subject = sujet + ' — ' + nom.value.trim();
-    const body = message.value.trim() + '\n\n— \n' + nom.value.trim() + '\n' + email.value.trim();
+    const quand = date && date.value ? new Date(date.value + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    const body = (quand ? 'Date : ' + quand + '\n\n' : '') + message.value.trim() + '\n\n— \n' + nom.value.trim() + '\n' + email.value.trim();
     location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     status.textContent = 'Votre messagerie s’ouvre avec le message prêt à partir.';
   });
