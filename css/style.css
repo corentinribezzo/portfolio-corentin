@@ -1151,6 +1151,9 @@ html.cr-pin body.project-page [data-panel="cr"] > #procede.part{background:#fff;
 @media (min-width:821px){
   body[data-page=contact] .contact-form{position:relative;max-width:none;width:calc((100vw - clamp(170px,13vw,230px) - var(--pad) - 1.2vw) / 2)}
   .cf-cal{position:absolute;left:calc(100% + 1.2vw);width:100%;z-index:5}
+  .cf-cal-grille{grid-auto-rows:auto;align-content:space-evenly}
+  .cf-cal-grille button.est-fin{display:none}
+  .cf-cal-grille button{padding:.45em 0}
   /* espace entre les zones de saisie = l'intercolonne (1,2vw) */
   body[data-page=contact] .contact-form{gap:1.2vw}
 }
@@ -1163,4 +1166,5 @@ html.cr-pin body.project-page [data-panel="cr"] > #procede.part{background:#fff;
   /* mobile : hauteur ajustée au contenu (pas de semaine vide en bas) */
   .cf-cal{grid-template-rows:auto}
   .cf-cal-grille button.est-fin{display:none}
+  .cf-cal-grille button{padding:.45em 0}
 }

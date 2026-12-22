@@ -345,6 +345,14 @@ new MutationObserver(() => {
         const r = document.createRange(); r.selectNodeContents(b);
         mois.style.paddingLeft = '0px';
         mois.style.paddingLeft = Math.max(0, r.getBoundingClientRect().left - mois.getBoundingClientRect().left) + 'px';
+        // même espace en haut et en bas qu'à gauche (bord → début des dates) et à droite (flèche → bord)
+        boite.style.paddingTop = boite.style.paddingBottom = '';
+        const C = boite.getBoundingClientRect(), t = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+        const jours = grille.querySelectorAll('button[data-j]'), X = r.getBoundingClientRect().left - C.left;
+        const cs = getComputedStyle(boite), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
+        boite.style.paddingTop = Math.max(0, pt + X - (t(mois).top - C.top)) + 'px';
+        const C2 = boite.getBoundingClientRect();
+        boite.style.paddingBottom = Math.max(0, pb + X - (C2.bottom - t(jours[jours.length - 1]).bottom)) + 'px';
       };
       const dessiner = () => {
         boite.querySelector('.cf-cal-mois').textContent = MOIS[vue.getMonth()] + ' ' + vue.getFullYear();
