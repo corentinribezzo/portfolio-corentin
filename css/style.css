@@ -1181,5 +1181,7 @@ body[data-page=contact] .hero{padding-bottom:0!important;min-height:0!important}
 .cf-themes button{all:unset;cursor:pointer;text-align:left;color:var(--muted);transition:color .3s;-webkit-tap-highlight-color:transparent}
 .cf-themes button.active,.cf-themes button:hover{color:var(--fg)}
 .cf-themes button:focus-visible{outline:1px solid var(--fg);outline-offset:4px}
-@media (max-width:820px){ .cf-intro{font-size:21px} .cf-themes{font-size:56px} }
+@media (max-width:820px){ .cf-intro{font-size:21px} .cf-themes{font-size:56px}
+  /* même hauteur que les mots-clés de l'accueil (--first-content-y = bas du menu + marge + 16 px) */
+  body[data-page=contact] .cf-intro{margin-top:16px} }
 body[data-page=contact] .contact-page{padding-top:0!important;margin-top:0!important}
