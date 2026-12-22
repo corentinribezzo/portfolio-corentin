@@ -1227,11 +1227,11 @@ body[data-page=contact] .cf-field--date{display:none}
 .cf-molette{cursor:grab;-webkit-tap-highlight-color:transparent;align-items:flex-start;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 /* ligne de base de la molette = celle de ses mots (une zone qui défile n'en donne pas d'elle-même) */
 .cf-strut{align-self:baseline;width:0;line-height:1;padding:.04em 0 .08em;overflow:visible}
-.cf-molette-vue{display:block;position:relative;flex:none;align-self:flex-start;touch-action:pan-y;overflow-x:hidden;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+.cf-molette-vue{display:block;position:relative;flex:none;align-self:flex-start;touch-action:pan-y;overflow:hidden;overscroll-behavior-x:contain;
   -webkit-mask-image:linear-gradient(to right,transparent 0,#000 .6em,#000 calc(100% - .6em),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 .6em,#000 calc(100% - .6em),transparent 100%)}
 .cf-molette-vue::-webkit-scrollbar{display:none}
-.cf-molette-piste{display:flex;gap:.32em;width:max-content}
-.cf-molette-piste>span{flex:none;scroll-snap-align:center;color:var(--muted);line-height:1;padding:.04em 0 .08em;white-space:nowrap;cursor:pointer;transition:opacity .2s}
+.cf-molette-piste{display:flex;gap:.32em;width:max-content;will-change:transform}
+.cf-molette-piste>span{flex:none;color:var(--muted);line-height:1;padding:.04em 0 .08em;white-space:nowrap;cursor:pointer;transition:opacity .2s}
 .cf-molette-piste>span[aria-selected=false]{opacity:.4}
 
 /* texte des trous (libellés, saisie, molettes) encore plus discret */

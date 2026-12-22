@@ -584,7 +584,13 @@ document.querySelectorAll('.cf-themes').forEach(g => {
       m.setAttribute('aria-activedescendant', items[i].id);
       if (cible.value !== items[i].dataset.v) { cible.value = items[i].dataset.v; cible.dispatchEvent(new Event('change', { bubbles: true })); }
     };
-    const aller = (i, doux = true) => { actif = Math.max(0, Math.min(items.length - 1, i)); vue.scrollTo({ left: centre(actif), behavior: doux ? 'smooth' : 'auto' }); choisir(actif); };
+    // pas de défilement natif (Safari le recale sur l'ancien mot) : la piste glisse avec une transformation
+    const aller = (i, doux = true) => {
+      actif = Math.max(0, Math.min(items.length - 1, i));
+      piste.style.transition = doux ? 'transform .32s cubic-bezier(.2,.7,.2,1)' : 'none';
+      piste.style.transform = 'translate3d(' + (-centre(actif)) + 'px,0,0)';
+      choisir(actif);
+    };
     const largeur = () => {
       const fs = parseFloat(getComputedStyle(m).fontSize), bord = .55 * fs;
       const ph = m.closest('.cf-phrase'), dispo = ph ? ph.clientWidth - parseFloat(getComputedStyle(ph).paddingRight || 0) : Infinity;
@@ -595,24 +601,20 @@ document.querySelectorAll('.cf-themes').forEach(g => {
       piste.style.paddingRight = (W - items[items.length - 1].offsetWidth) / 2 + 'px';
       aller(actif, false);
     };
-    const proche = () => { const c = vue.scrollLeft + vue.clientWidth / 2; let b = 0, bd = Infinity;
-      items.forEach((it, k) => { const d = Math.abs(it.offsetLeft + it.offsetWidth / 2 - c); if (d < bd) { bd = d; b = k; } }); return b; };
-    vue.addEventListener('scroll', () => {
-      const k = proche(); if (k !== actif) { actif = k; choisir(k); }
-      clearTimeout(fin); fin = setTimeout(() => { if (Math.abs(vue.scrollLeft - centre(actif)) > 1) vue.scrollTo({ left: centre(actif), behavior: 'smooth' }); }, 140);
-    }, { passive: true });
     // ordinateur : la molette de la souris (ou le pavé tactile) fait tourner d'un mot à la fois
     // un geste = un cran, quelle que soit sa vitesse : après un cran, on attend que le geste soit fini (plus d'événement pendant 220 ms)
-    let bloque = false, calme = 0;
+    let bloque = false, calme = 0, sensG = 0;
     m.addEventListener('wheel', e => {
       const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (!d) return;
       e.preventDefault();
-      clearTimeout(calme); calme = setTimeout(() => { bloque = false; acc = 0; }, 220);
+      const s = d > 0 ? 1 : -1;
+      if (bloque && s !== sensG && Math.abs(d) > 4) { bloque = false; acc = 0; }
+      clearTimeout(calme); calme = setTimeout(() => { bloque = false; acc = 0; }, 180);
       if (bloque) return;
       acc += d;
-      if (Math.abs(acc) < 12) return;
-      bloque = true; aller(actif + (acc > 0 ? 1 : -1)); acc = 0;
+      if (Math.abs(acc) < 8) return;
+      bloque = true; sensG = s; aller(actif + s); acc = 0;
     }, { passive: false });
     // doigt : un glissé = un cran, quelle que soit sa longueur ou sa vitesse
     let tx = 0, ty = 0, sens = null;
