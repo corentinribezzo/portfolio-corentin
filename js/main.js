@@ -333,8 +333,8 @@ new MutationObserver(() => {
       date.closest('.cf-field').after(boite);                    // juste sous la date (mobile) ; placé à droite sur ordinateur
       let vue = new Date(today.getFullYear(), today.getMonth(), 1);
       const grille = boite.querySelector('.cf-cal-grille'), prec = boite.querySelector('.cf-cal-prec');
-      const placer = () => {                                     // de la hauteur des champs E-mail → Message
-        const em = document.getElementById('cf-email'), ms = document.getElementById('cf-message'), f = form.getBoundingClientRect();
+      const placer = () => {                                     // du haut de la case Nom au bas de la case Message
+        const em = document.getElementById('cf-nom'), ms = document.getElementById('cf-message'), f = form.getBoundingClientRect();
         const a = em.getBoundingClientRect(), b = ms.getBoundingClientRect();
         boite.style.top = (a.top - f.top) + 'px'; boite.style.height = (b.bottom - a.top) + 'px';
       };
@@ -360,31 +360,22 @@ new MutationObserver(() => {
         grille.innerHTML = h;
         caler();
       };
-      const ouvrir = () => { const c = lire(date.value); vue = c && c >= today ? new Date(c.getFullYear(), c.getMonth(), 1) : new Date(today.getFullYear(), today.getMonth(), 1);
-        dessiner(); if (grand.matches) { placer(); } else { boite.style.top = boite.style.height = ''; } boite.hidden = false; caler(); form.classList.add('cal-ouvert'); cal.setAttribute('aria-expanded', 'true'); };
-      const fermer = () => { boite.hidden = true; form.classList.remove('cal-ouvert'); cal.setAttribute('aria-expanded', 'false'); };
+      // Le calendrier est toujours affiché (colonne de droite sur ordinateur, sous la date sur mobile) ;
+      // la case Date n'est plus une zone de saisie : elle affiche seulement la date choisie
+      date.readOnly = true; date.tabIndex = -1; date.setAttribute('aria-readonly', 'true');
+      boite.setAttribute('role', 'group');
       prec.addEventListener('click', () => { vue = new Date(vue.getFullYear(), vue.getMonth() - 1, 1); dessiner(); });
       boite.querySelector('.cf-cal-suiv').addEventListener('click', () => { vue = new Date(vue.getFullYear(), vue.getMonth() + 1, 1); dessiner(); });
       grille.addEventListener('click', e => {
         const b = e.target.closest('button[data-j]'); if (!b || b.disabled) return;
-        date.value = z(b.dataset.j) + '/' + z(vue.getMonth() + 1) + '/' + vue.getFullYear();
-        efface(date); fermer(); if (grand.matches) date.focus();
+        const v = z(b.dataset.j) + '/' + z(vue.getMonth() + 1) + '/' + vue.getFullYear();
+        date.value = date.value === v ? '' : v;                  // retoucher le jour choisi l'efface
+        efface(date); dessiner();
       });
-      document.addEventListener('pointerdown', e => { if (!boite.hidden && !boite.contains(e.target) && !cal.contains(e.target) && !(!grand.matches && e.target === date)) fermer(); });
-      // mobile : toucher la zone de saisie de la date ouvre le calendrier juste en dessous
-      date.addEventListener('focus', () => { if (!grand.matches && boite.hidden) ouvrir(); });
-      // mobile : pas de clavier sur la zone de date, c'est le calendrier qui s'ouvre dessous
-      const sansClavier = () => { const m = !grand.matches; date.readOnly = m; m ? date.setAttribute('inputmode', 'none') : date.setAttribute('inputmode', 'numeric'); };
-      sansClavier(); grand.addEventListener('change', sansClavier);
-      date.addEventListener('click', () => { if (!grand.matches && boite.hidden) ouvrir(); });
-      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !boite.hidden) { fermer(); cal.focus(); } });
-      addEventListener('resize', () => { if (boite.hidden) return; if (grand.matches) placer(); caler(); });
-      grand.addEventListener('change', fermer);
-      date.addEventListener('input', () => { if (!boite.hidden) { const c = lire(date.value); if (c) vue = new Date(c.getFullYear(), c.getMonth(), 1); dessiner(); } });
-      cal?.setAttribute('aria-expanded', 'false');
-      cal?.addEventListener('click', () => {
-        boite.hidden ? ouvrir() : fermer();
-      });
+      const montrer = () => { if (grand.matches) placer(); else boite.style.top = boite.style.height = ''; caler(); };
+      boite.hidden = false; dessiner(); montrer();
+      addEventListener('resize', montrer); grand.addEventListener('change', montrer);
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(montrer);
     }
   }
   form.addEventListener('submit', e => {

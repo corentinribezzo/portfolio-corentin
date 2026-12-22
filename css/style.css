@@ -875,9 +875,8 @@ html{background:#000}
 .contact-form .cf-field{position:relative}
 .contact-form input.cf-invalid[type],.contact-form input.cf-invalid[type]::placeholder,.contact-form textarea.cf-invalid::placeholder{color:#ff5a4f}
 .cf-err{position:absolute;top:50%;right:.9em;transform:translateY(-50%);color:#ff5a4f;font-size:14px;pointer-events:none;background:#141414;padding-left:.6em}
-.cf-field--date .cf-err{right:3.4em}
+.cf-field--date .cf-err{right:.9em}
 /* saisie en cours : pas de contour ni d'atténuation des autres zones */
-.contact-form.cal-ouvert > .cf-field--date{opacity:1!important}
 .contact-form ::placeholder{color:var(--muted);opacity:1}
 .cf-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
 .cf-submit{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:.7em;
@@ -1120,7 +1119,7 @@ html.cr-pin body.project-page [data-panel="cr"] > #procede.part{background:#fff;
 /* Contact : zone de saisie de la date — on tape les chiffres, les « / » se placent seuls (jj/mm/aaaa) ;
    le petit calendrier à droite ouvre le sélecteur du système */
 .cf-field--date{position:relative}
-.cf-field--date input[type=text]{padding-right:3em}
+.cf-field--date input[type=text]{cursor:default;caret-color:transparent}
 .cf-date-cal{position:absolute;right:.35em;top:50%;transform:translateY(-50%);width:2.2em;height:2.2em;padding:0;border:0;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center}
 .cf-date-cal svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.4}
 @media (hover:hover){ .cf-date-cal:hover{color:var(--fg)} }
@@ -1156,7 +1155,6 @@ html.cr-pin body.project-page [data-panel="cr"] > #procede.part{background:#fff;
   body[data-page=contact] .contact-form{gap:1.2vw}
 }
 /* calendrier ouvert : le reste du formulaire passe en opacité réduite (toujours utilisable), jusqu'au choix de la date */
-.contact-form.cal-ouvert > *:not(.cf-field--date):not(.cf-cal){opacity:.35}
 @media (max-width:820px){
   /* espace zone de date → calendrier = marge du site (var(--pad)), gap du formulaire = 24px */
   .cf-cal{margin-top:calc(var(--pad) - 24px)}
