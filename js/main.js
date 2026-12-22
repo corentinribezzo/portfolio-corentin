@@ -272,7 +272,19 @@ new MutationObserver(() => {
   const TO = 'contact@corentinribezzo.fr';
   const status = form.querySelector('.cf-status');
   const fields = ['cf-nom', 'cf-email', 'cf-message'].map(id => document.getElementById(id));
-  fields.forEach(f => f.addEventListener('input', () => f.classList.remove('cf-invalid')));
+  // Erreur affichée DANS la case, en rouge : vide → le libellé devient le message ; mal rempli → le texte passe en rouge + message à droite
+  const efface = f => {
+    if (!f) return; f.classList.remove('cf-invalid'); f.removeAttribute('aria-invalid');
+    if (f.dataset.ph != null) { f.placeholder = f.dataset.ph; delete f.dataset.ph; }
+    const e = f.parentElement.querySelector('.cf-err'); if (e) e.remove();
+  };
+  const erreur = (f, vide, plein) => {
+    efface(f); f.classList.add('cf-invalid');
+    if (!f.value.trim()) { f.dataset.ph = f.placeholder; f.placeholder = vide; }
+    else { const e = document.createElement('span'); e.className = 'cf-err'; e.setAttribute('aria-hidden', 'true'); e.textContent = plein; f.parentElement.appendChild(e); }
+    f.setAttribute('aria-invalid', 'true');
+  };
+  fields.forEach(f => f.addEventListener('input', () => efface(f)));
   // Bouton Envoyer atténué tant que Nom et E-mail ne sont pas correctement remplis
   const pret = () => { const [n, e] = fields; form.classList.toggle('pret', !!n.value.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.value.trim())); };
   fields.slice(0, 2).forEach(f => f.addEventListener('input', pret)); pret();
@@ -300,12 +312,12 @@ new MutationObserver(() => {
       let v = d.slice(0, 2);
       if (d.length > 2 || (d.length === 2 && !effacement)) v += '/' + d.slice(2, 4);
       if (d.length > 4 || (d.length === 4 && !effacement)) v += '/' + d.slice(4, 8);
-      date.value = v; date.classList.remove('cf-invalid');
+      date.value = v; efface(date);
     });
     if (natif) {
       natif.min = today.getFullYear() + '-' + z(today.getMonth() + 1) + '-' + z(today.getDate());
       natif.addEventListener('change', () => {
-        const [y, m, d] = natif.value.split('-'); if (y) { date.value = d + '/' + m + '/' + y; date.classList.remove('cf-invalid'); }
+        const [y, m, d] = natif.value.split('-'); if (y) { date.value = d + '/' + m + '/' + y; efface(date); }
       });
       // Ordinateur : calendrier maison dans la colonne de droite ; mobile : sélecteur du système
       const grand = matchMedia('(min-width:821px)');
@@ -356,7 +368,7 @@ new MutationObserver(() => {
       grille.addEventListener('click', e => {
         const b = e.target.closest('button[data-j]'); if (!b || b.disabled) return;
         date.value = z(b.dataset.j) + '/' + z(vue.getMonth() + 1) + '/' + vue.getFullYear();
-        date.classList.remove('cf-invalid'); fermer(); if (grand.matches) date.focus();
+        efface(date); fermer(); if (grand.matches) date.focus();
       });
       document.addEventListener('pointerdown', e => { if (!boite.hidden && !boite.contains(e.target) && !cal.contains(e.target) && !(!grand.matches && e.target === date)) fermer(); });
       // mobile : toucher la zone de saisie de la date ouvre le calendrier juste en dessous
@@ -380,16 +392,14 @@ new MutationObserver(() => {
     const [nom, email, message] = fields;
     // Obligatoires : Nom et E-mail. Facultatifs : thème, date, message
     const bad = [nom, email].filter(f => !f.value.trim() || (f.type === 'email' && !f.checkValidity()));
-    fields.forEach(f => f.classList.toggle('cf-invalid', bad.includes(f)));
-    if (bad.length) {
-      status.textContent = bad.includes(email) && email.value.trim() ? 'L’adresse e-mail ne semble pas valide.' : 'Merci de remplir le nom et l’e-mail.';
-      return;
-    }
+    fields.forEach(efface); efface(date); status.textContent = '';
+    if (bad.includes(nom)) erreur(nom, 'Merci d’indiquer votre nom', '');
+    if (bad.includes(email)) erreur(email, 'Merci d’indiquer votre e-mail', 'E-mail non valide');
+    if (bad.length) return;
     if (date && date.value) {
       const d = lire(date.value);
       if (!d || d < today) {
-        date.classList.add('cf-invalid');
-        status.textContent = !d ? 'La date doit s’écrire jj/mm/aaaa.' : 'La date est déjà passée.';
+        erreur(date, '', !d ? 'Format jj/mm/aaaa' : 'Date déjà passée');
         return;
       }
     }

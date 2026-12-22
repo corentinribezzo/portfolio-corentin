@@ -871,6 +871,11 @@ html{background:#000}
 .cf-count{display:block;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px;line-height:1;letter-spacing:0;margin-top:8px}
 .cf-count.is-full{color:#ff5a4f}  /* rouge à partir de 990 caractères */
 .contact-form input:focus,.contact-form textarea:focus{outline:none}
+/* champ manquant ou mal renseigné : le message s'affiche dans la case, en rouge */
+.contact-form .cf-field{position:relative}
+.contact-form input.cf-invalid[type],.contact-form input.cf-invalid[type]::placeholder,.contact-form textarea.cf-invalid::placeholder{color:#ff5a4f}
+.cf-err{position:absolute;top:50%;right:.9em;transform:translateY(-50%);color:#ff5a4f;font-size:14px;pointer-events:none;background:#141414;padding-left:.6em}
+.cf-field--date .cf-err{right:3.4em}
 /* saisie en cours : pas de contour ni d'atténuation des autres zones */
 .contact-form.cal-ouvert > .cf-field--date{opacity:1!important}
 .contact-form ::placeholder{color:var(--muted);opacity:1}
