@@ -1281,3 +1281,6 @@ body[data-page=contact] .cf-field--date{display:none}
 @media (max-width:820px){ .cf-cal--msg .cf-cal-grille{grid-auto-rows:2.2em} }
 .cf-cal--msg .cf-cal-mois{column-gap:.3em}
 @media (min-width:821px){ .cf-cal--msg .cf-cal-grille button{padding:.3em 0} }
+/* texte tapé (nom, e-mail) et date choisie : même gris que l'indication, comme un libellé */
+.cf-phrase .cf-ecrit,.cf-date-txt.est-choisie{color:var(--trou-txt)}
+.cf-phrase .cf-ecrit.cf-invalid{color:#ff5a4f}
