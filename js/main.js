@@ -687,3 +687,69 @@ document.querySelectorAll('.cf-themes').forEach(g => {
     miroir();
   });
 })();
+
+/* Page Contact : calendrier à droite de la case Message ; la date choisie s'écrit dans la phrase (« le JJ/MM/AAAA ») */
+(function(){
+  const form = document.getElementById('contact-form'), champ = document.getElementById('cf-date'), txt = document.getElementById('cf-date-txt');
+  const msg = document.getElementById('cf-message');
+  if (!form || !champ || !txt || !msg) return;
+  const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  const z = n => String(n).padStart(2, '0');
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const boite = document.createElement('div');
+  boite.className = 'cf-cal cf-cal--msg'; boite.setAttribute('role', 'group'); boite.setAttribute('aria-label', 'Date (facultative)');
+  const fl = d => `<svg viewBox="0 0 22 14" aria-hidden="true"><path d="${d}"/></svg>`;
+  boite.innerHTML = '<div class="cf-cal-tete"><span class="cf-cal-mois"></span><span class="cf-cal-nav">'
+    + '<button type="button" class="cf-cal-prec" aria-label="Mois précédent">' + fl('M21 7H1.5M7.5 1l-6 6 6 6') + '</button>'
+    + '<button type="button" class="cf-cal-suiv" aria-label="Mois suivant">' + fl('M1 7h19.5M14.5 1l6 6-6 6') + '</button></span></div>'
+    + '<div class="cf-cal-jours" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>'
+    + '<div class="cf-cal-grille"></div>';
+  const bloc = msg.closest('.cf-field');
+  bloc.before(boite);
+  let vue = new Date(today.getFullYear(), today.getMonth(), 1), choisi = null;
+  const grille = boite.querySelector('.cf-cal-grille'), prec = boite.querySelector('.cf-cal-prec'), mo = boite.querySelector('.cf-cal-mois');
+  const dessiner = () => {
+    mo.innerHTML = '<span>' + MOIS[vue.getMonth()] + '</span><span>' + vue.getFullYear() + '</span>';
+    prec.disabled = vue <= new Date(today.getFullYear(), today.getMonth(), 1);
+    const debut = (vue.getDay() + 6) % 7, n = new Date(vue.getFullYear(), vue.getMonth() + 1, 0).getDate(), fin = Math.ceil((debut + n) / 7) * 7;
+    let s = '';
+    for (let i = 0; i < fin; i++) {
+      const j = i - debut + 1, d = new Date(vue.getFullYear(), vue.getMonth(), j);
+      if (j < 1 || j > n) { s += '<button type="button" class="est-hors" tabindex="-1" aria-hidden="true"></button>'; continue; }
+      const sel = choisi && +choisi === +d;
+      s += `<button type="button" data-j="${j}"${d < today ? ' disabled' : ''}${+d === +today ? ' class="est-auj"' : ''} aria-pressed="${!!sel}" aria-label="${j} ${MOIS[vue.getMonth()]} ${vue.getFullYear()}">${j}</button>`;
+    }
+    grille.innerHTML = s;
+    grille.style.setProperty('--rangs', fin / 7);
+  };
+  const ecrire = () => {
+    if (choisi) { champ.value = z(choisi.getDate()) + '/' + z(choisi.getMonth() + 1) + '/' + choisi.getFullYear(); txt.textContent = champ.value; txt.classList.add('est-choisie'); }
+    else { champ.value = ''; txt.textContent = 'JJ/MM/AAAA'; txt.classList.remove('est-choisie'); }
+    champ.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  prec.addEventListener('click', () => { vue = new Date(vue.getFullYear(), vue.getMonth() - 1, 1); dessiner(); });
+  boite.querySelector('.cf-cal-suiv').addEventListener('click', () => { vue = new Date(vue.getFullYear(), vue.getMonth() + 1, 1); dessiner(); });
+  grille.addEventListener('click', e => {
+    const b = e.target.closest('button[data-j]'); if (!b || b.disabled) return;
+    const d = new Date(vue.getFullYear(), vue.getMonth(), +b.dataset.j);
+    choisi = choisi && +choisi === +d ? null : d;              // retoucher le jour choisi l'efface
+    ecrire(); dessiner();
+  });
+  // toucher la date dans la phrase amène au calendrier
+  txt.addEventListener('click', () => boite.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  // ordinateur : le calendrier a la hauteur de la case Message, juste à sa droite
+  const grand = matchMedia('(min-width:821px)');
+  const placer = () => {
+    if (!grand.matches) { boite.style.top = boite.style.height = boite.style.padding = msg.style.height = ''; return; }
+    const cs = getComputedStyle(msg); boite.style.padding = cs.paddingTop + ' ' + cs.paddingRight;
+    // même hauteur pour les deux : celle du calendrier si la case Message est plus basse
+    boite.style.height = 'auto'; msg.style.height = '';
+    const H = Math.max(boite.getBoundingClientRect().height, msg.getBoundingClientRect().height);
+    msg.style.height = H + 'px'; boite.style.height = H + 'px';
+    const f = form.getBoundingClientRect(), a = msg.getBoundingClientRect();
+    boite.style.top = (a.top - f.top) + 'px';
+  };
+  dessiner(); ecrire(); placer();
+  addEventListener('resize', placer); grand.addEventListener('change', placer);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(placer);
+})();

@@ -1267,3 +1267,17 @@ body[data-page=contact] .cf-field--date{display:none}
 .cf-colle > .cf-err{display:none}
 /* la fenêtre de la molette déborde un peu (à droite, en haut, en bas) sans décaler la phrase : lettres, accents et jambages entiers */
 .cf-phrase .cf-molette-vue{padding:.25em 0 .3em;margin:-.25em -.12em -.3em 0}
+/* date dans la phrase : « le JJ/MM/AAAA », grise tant qu'aucun jour n'est choisi dans le calendrier */
+.cf-date-txt{color:var(--trou-txt);cursor:pointer;font-variant-numeric:tabular-nums}
+.cf-date-txt.est-choisie{color:#fff}
+/* calendrier de la case Message (colonne de droite sur ordinateur) */
+.cf-cal--msg .cf-cal-grille{grid-auto-rows:1fr}
+@media (min-width:821px){
+  .cf-cal--msg{position:absolute;left:calc(100% + 1.2vw);width:100%;margin:0}
+  .cf-cal--msg .cf-cal-grille{grid-template-rows:repeat(var(--rangs,6),1fr);grid-auto-rows:unset;gap:0}
+  .cf-cal--msg .cf-cal-grille button{padding:0}
+  .cf-cal--msg .cf-cal-tete{margin-bottom:.4em}
+}
+@media (max-width:820px){ .cf-cal--msg .cf-cal-grille{grid-auto-rows:2.2em} }
+.cf-cal--msg .cf-cal-mois{column-gap:.3em}
+@media (min-width:821px){ .cf-cal--msg .cf-cal-grille button{padding:.3em 0} }
