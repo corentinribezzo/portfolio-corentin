@@ -734,8 +734,8 @@ document.querySelectorAll('.cf-themes').forEach(g => {
   };
   const ecrire = () => {
     txt.classList.remove('cf-invalid');
-    if (choisi) { champ.value = z(choisi.getDate()) + '/' + z(choisi.getMonth() + 1) + '/' + choisi.getFullYear(); txt.textContent = champ.value; txt.classList.add('est-choisie'); }
-    else { champ.value = ''; txt.textContent = 'JJ/MM/AAAA'; txt.classList.remove('est-choisie'); }
+    if (choisi) { champ.value = z(choisi.getDate()) + '/' + z(choisi.getMonth() + 1) + '/' + choisi.getFullYear(); txt.innerHTML = champ.value.replace(/\//g, '/<wbr>'); txt.classList.add('est-choisie'); }
+    else { champ.value = ''; txt.innerHTML = 'JJ/<wbr>MM/<wbr>AAAA'; txt.classList.remove('est-choisie'); }
     champ.dispatchEvent(new Event('change', { bubbles: true }));
   };
   prec.addEventListener('click', () => { vue = new Date(vue.getFullYear(), vue.getMonth() - 1, 1); dessiner(); });
