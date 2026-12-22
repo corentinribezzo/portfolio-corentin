@@ -434,8 +434,9 @@ new MutationObserver(() => {
     if (form.classList.contains('en-cours')) return;
     form.classList.add('en-cours'); bouton.textContent = 'Envoi…';
     const theme = document.querySelector('.cf-molette:not(.cf-molette--date) [aria-selected=true]')?.textContent || '';
+    const arret = new AbortController(); setTimeout(() => arret.abort(), 20000);   // pas de réponse en 20 s → « Réessayer »
     fetch('https://formsubmit.co/ajax/' + TO, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      method: 'POST', signal: arret.signal, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({ _subject: subject, _template: 'table', _replyto: email.value.trim(), _captcha: 'false',
         Nom: nom.value.trim(), 'E-mail': email.value.trim(), Thème: theme, Date: quand || '—', Message: message.value.trim() || '—' })
     }).then(r => r.ok ? r.json() : Promise.reject()).then(r => {
