@@ -1246,3 +1246,7 @@ body[data-page=contact] .cf-field--date{display:none}
 
 /* trous sans fond : seul le texte gris les signale */
 .cf-phrase .cf-trou{background:none!important;padding-left:0;padding-right:0}
+/* molette camouflée : seul le mot choisi est visible, sans fondu sur les bords */
+.cf-phrase .cf-molette-vue{-webkit-mask-image:none;mask-image:none}
+.cf-phrase .cf-molette-piste>span[aria-selected=false]{opacity:0}
+.cf-phrase .cf-molette-piste{gap:.5em}

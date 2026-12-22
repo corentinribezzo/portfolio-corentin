@@ -578,7 +578,8 @@ document.querySelectorAll('.cf-themes').forEach(g => {
     const items = [...piste.children], cible = document.getElementById(m.dataset.cible);
     items.forEach((it, k) => { it.id = 'cf-mol-' + n + '-' + k; });
     let actif = 0, fin = 0, acc = 0, verrou = 0;
-    const centre = i => items[i].offsetLeft + items[i].offsetWidth / 2 - vue.clientWidth / 2;
+    // la molette prend juste la largeur du mot choisi : la phrase reste une phrase normale (espaces et points collés)
+    const centre = i => items[i].offsetLeft;
     const choisir = i => {
       items.forEach((it, k) => it.setAttribute('aria-selected', String(k === i)));
       m.setAttribute('aria-activedescendant', items[i].id);
@@ -587,18 +588,14 @@ document.querySelectorAll('.cf-themes').forEach(g => {
     // pas de défilement natif (Safari le recale sur l'ancien mot) : la piste glisse avec une transformation
     const aller = (i, doux = true) => {
       actif = Math.max(0, Math.min(items.length - 1, i));
-      piste.style.transition = doux ? 'transform .32s cubic-bezier(.2,.7,.2,1)' : 'none';
+      const tr = doux ? '.32s cubic-bezier(.2,.7,.2,1)' : '0s';
+      piste.style.transition = 'transform ' + tr; vue.style.transition = 'width ' + tr;
+      vue.style.width = items[actif].offsetWidth + 'px';
       piste.style.transform = 'translate3d(' + (-centre(actif)) + 'px,0,0)';
       choisir(actif);
     };
     const largeur = () => {
-      const fs = parseFloat(getComputedStyle(m).fontSize), bord = .55 * fs;
-      const ph = m.closest('.cf-phrase'), dispo = ph ? ph.clientWidth - parseFloat(getComputedStyle(ph).paddingRight || 0) : Infinity;
-      const max = Math.max(...items.map(it => it.offsetWidth));
-      const W = Math.min(max + 2 * bord, dispo - parseFloat(getComputedStyle(m).paddingLeft) * 2);
-      vue.style.width = W + 'px';
-      piste.style.paddingLeft = (W - items[0].offsetWidth) / 2 + 'px';
-      piste.style.paddingRight = (W - items[items.length - 1].offsetWidth) / 2 + 'px';
+      piste.style.paddingLeft = piste.style.paddingRight = '0px';
       aller(actif, false);
     };
     // ordinateur : la molette de la souris (ou le pavé tactile) fait tourner d'un mot à la fois
