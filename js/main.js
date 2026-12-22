@@ -365,7 +365,10 @@ new MutationObserver(() => {
         }
       };
       const dessiner = () => {
-        boite.querySelector('.cf-cal-mois').textContent = MOIS[vue.getMonth()] + ' ' + vue.getFullYear();
+        const mo = boite.querySelector('.cf-cal-mois'), sj = form.querySelector('.cf-subjects');
+        mo.innerHTML = '<span>' + MOIS[vue.getMonth()] + '</span><span>' + vue.getFullYear() + '</span>';
+        mo.setAttribute('aria-label', MOIS[vue.getMonth()] + ' ' + vue.getFullYear());
+        mo.style.columnGap = sj ? getComputedStyle(sj).columnGap : '1em';   // même espace qu'entre Projet / Collab / Autre
         prec.disabled = vue <= new Date(today.getFullYear(), today.getMonth(), 1);
         const choisi = lire(date.value), debut = (vue.getDay() + 6) % 7, n = new Date(vue.getFullYear(), vue.getMonth() + 1, 0).getDate();
         let h = '';

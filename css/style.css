@@ -1133,7 +1133,7 @@ html.cr-pin body.project-page [data-panel="cr"] > #procede.part{background:#fff;
 .cf-cal[hidden]{display:none}
 .cf-cal-tete{display:grid;grid-template-columns:repeat(7,1fr);align-items:center;margin-bottom:.8em}
 /* mois/année calés sur le début des dates de la 1re colonne, flèches centrées sur les colonnes S et D */
-.cf-cal-mois{grid-column:1/6;white-space:nowrap}
+.cf-cal-mois{grid-column:1/6;display:flex;white-space:nowrap}
 .cf-cal-mois{text-transform:capitalize}
 .cf-cal-nav{grid-column:6/8;display:grid;grid-template-columns:1fr 1fr}
 .cf-cal-nav button{width:100%;height:2em;padding:0;border:0;background:none;color:var(--fg);cursor:pointer;display:grid;place-items:center}
