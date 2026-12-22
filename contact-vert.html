@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00e476">
+<meta name="robots" content="noindex">
+<!-- Contact : toujours en mode sombre (la préférence clair / sombre des autres pages ne s'applique pas ici) -->
+<title>Contact (version verte) — Corentin Ribezzo</title>
+<link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("is-loading")</script>
+<link rel="stylesheet" href="/css/style.css?v=20261222t">
+<script>/* Au rechargement : ne pas restaurer l'ancienne position (évite le saut causé par l'aimant) */if("scrollRestoration" in history)history.scrollRestoration="manual";</script>
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+/* Version d'essai : fond vert de la marque, champs blancs, bouton blanc */
+html:has(body.contact-vert),body.contact-vert{background:#00e476;--fg:#000;--muted:rgba(0,0,0,.55);color:#000}
+body.contact-vert .side-nav a{color:rgba(0,0,0,.5)}
+body.contact-vert .side-nav a.active,body.contact-vert .side-nav a:hover{color:#000}
+body.contact-vert .contact-icon,body.contact-vert .side-nav,body.contact-vert .menu-toggle{color:#000;mix-blend-mode:normal!important}
+@media (max-width:820px){ body.contact-vert .side-nav{background:#00e476!important} }
+body.contact-vert .menu-toggle span{background:#000}
+body.contact-vert .sb-tint,body.contact-vert::before{background:#00e476!important}
+body.contact-vert{--sb-heure:#00e476}
+body.contact-vert .cf-subjects legend,body.contact-vert .cf-subjects,body.contact-vert .cf-subjects span{color:#000}
+body.contact-vert .cf-subjects input:not(:checked) + span{color:rgba(0,0,0,.5)}
+body.contact-vert .contact-form input[type=text],body.contact-vert .contact-form input[type=email],body.contact-vert .contact-form textarea{background:#fff;color:#000}
+body.contact-vert .contact-form ::placeholder{color:rgba(0,0,0,.45)}
+body.contact-vert .cf-date-cal{color:#000}
+body.contact-vert .cf-count,body.contact-vert .cf-status{color:rgba(0,0,0,.55)}
+body.contact-vert .cf-submit{background:#fff;color:#000}
+body.contact-vert .cf-cal{background:#fff;color:#000}
+body.contact-vert .cf-cal-nav button,body.contact-vert .cf-cal-grille button{color:#000}
+body.contact-vert .cf-cal-grille button.est-auj{border-color:rgba(0,0,0,.35)}
+body.contact-vert .cf-cal-grille button[aria-pressed=true]{background:#000;color:#fff}
+@media (hover:hover){ body.contact-vert .cf-cal-grille button:not(:disabled):not([aria-pressed=true]):hover{background:#eee} }
+body.contact-vert .cf-err{background:#fff}
+body.contact-vert .contact-form .cf-invalid,body.contact-vert .contact-form input.cf-invalid[type]::placeholder,body.contact-vert .cf-err{color:#d4140a}
+</style>
+</head>
+<body data-page="contact" class="contact-vert">
+
+<a class="contact-icon" href="/contact" aria-label="Contact"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="1.5"/><path d="M1.8 2l10.2 8 10.2-8"/></svg></a>
+<button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="side-nav"><span></span><span></span></button>
+<nav class="side-nav" id="side-nav" aria-label="Menu">
+  <a href="/">Accueil</a>
+  <a href="/collabs">Collabs</a>
+  <a href="/background">Background</a>
+  <a href="/contact" class="active" aria-current="page">Contact</a>
+</nav>
+
+<main>
+  <section class="page-todo contact-page">
+    <h1 class="sr-only">Contact</h1>
+    <form class="contact-form" id="contact-form" action="mailto:contact@corentinribezzo.fr" method="post" enctype="text/plain" novalidate>
+      <fieldset class="cf-subjects" aria-describedby="cf-status">
+        <legend class="cf-prompt">Sélectionner un thème.</legend>
+        <label><input type="radio" name="sujet" value="Projet"><span>Projet</span></label>
+        <label><input type="radio" name="sujet" value="Collab"><span>Collab</span></label>
+        <label><input type="radio" name="sujet" value="Autre"><span>Autre</span></label>
+      </fieldset>
+
+      <div class="cf-field">
+        <label class="sr-only" for="cf-nom">Nom</label>
+        <input id="cf-nom" name="nom" placeholder="Nom" type="text" autocomplete="name" required>
+      </div>
+      <div class="cf-field">
+        <label class="sr-only" for="cf-email">E-mail</label>
+        <input id="cf-email" name="email" placeholder="E-mail" type="email" autocomplete="email" inputmode="email" required>
+      </div>
+      <div class="cf-field cf-field--date">
+        <label class="sr-only" for="cf-date">Date</label>
+        <input id="cf-date" name="date" type="text" inputmode="numeric" autocomplete="off" placeholder="Date" maxlength="10" aria-describedby="cf-status">
+        <button class="cf-date-cal" type="button" aria-label="Choisir dans le calendrier"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="13.5"/><path d="M2.5 8h15M6.5 2v4M13.5 2v4"/></svg></button>
+        <input class="cf-date-natif" type="date" tabindex="-1" aria-hidden="true">
+      </div>
+      <div class="cf-field">
+        <label class="sr-only" for="cf-message">Message</label>
+        <textarea id="cf-message" name="message" placeholder="Message" rows="6" maxlength="1000" aria-describedby="cf-count"></textarea>
+        <span class="cf-count" id="cf-count" aria-live="polite">0 / 1000</span>
+      </div>
+
+      <div class="cf-actions">
+        <button class="cf-submit" type="submit">Envoyer</button>
+        <p class="cf-status" id="cf-status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <ul class="sf-contact">
+    <li><a href="https://www.instagram.com/corentin.ribezzo/" target="_blank" rel="noopener">@corentin.ribezzo</a></li>
+    <li><a href="https://www.linkedin.com/in/corentinribezzo/" target="_blank" rel="noopener">in/corentinribezzo</a></li>
+    <li><a href="mailto:contact@corentinribezzo.fr">contact@corentinribezzo.fr</a></li>
+  </ul>
+  <ul class="sf-legal">
+    <li><a href="/confidentialite">Politique de confidentialité</a></li>
+    <li><a href="/mentions-legales">Mentions légales</a></li>
+  </ul>
+  <div class="sf-logo" aria-hidden="true"><img src="/img/logo-cr.png" alt="" width="700" height="386" loading="lazy" decoding="async"></div>
+</footer>
+
+<script src="/js/main.js?v=20261222t"></script>
+</body>
+</html>
