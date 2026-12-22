@@ -543,12 +543,24 @@ document.querySelectorAll('.cf-themes').forEach(g => {
   miroir.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;padding:0;border:0';
   document.body.appendChild(miroir);
   const ajuste = el => {
+    el.style.fontSize = '';
     const s = getComputedStyle(el);
     ['fontFamily','fontSize','fontWeight','fontStyle','letterSpacing','fontFeatureSettings','fontKerning','textTransform'].forEach(p => miroir.style[p] = s[p]);
     const txt = el.tagName === 'SELECT' ? el.options[el.selectedIndex].text : (el.value || el.placeholder);
     miroir.textContent = txt;
     const curseur = document.activeElement === el ? 2 : 0;
-    el.style.width = Math.ceil(miroir.getBoundingClientRect().width + curseur) + 'px';
+    let w = miroir.getBoundingClientRect().width + curseur;
+    // trop long pour la ligne (une longue adresse sur mobile) : ce mot-là se réduit pour tenir, sans couper
+    const ph = el.closest('.cf-phrase');
+    if (ph) {
+      const dispo = ph.clientWidth - parseFloat(getComputedStyle(ph).paddingRight || 0) - parseFloat(getComputedStyle(ph).fontSize) * .4;
+      if (w > dispo) {
+        el.style.fontSize = parseFloat(s.fontSize) * dispo / w + 'px';
+        const s2 = getComputedStyle(el); miroir.style.fontSize = s2.fontSize; miroir.style.letterSpacing = s2.letterSpacing;
+        w = miroir.getBoundingClientRect().width + curseur;
+      }
+    }
+    el.style.width = Math.ceil(w) + 'px';
     if (document.activeElement !== el) el.scrollLeft = 0;
   };
   window.cfAjuste = ajuste;

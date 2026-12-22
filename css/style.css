@@ -1254,3 +1254,5 @@ body[data-page=contact] .cf-field--date{display:none}
 /* pas d'icône de remplissage automatique (Safari, gestionnaires) dans les trous : ils restent du texte */
 .cf-phrase input::-webkit-contacts-auto-fill-button,.cf-phrase input::-webkit-credentials-auto-fill-button,.cf-phrase input::-webkit-strong-password-auto-fill-button,.cf-phrase input::-webkit-caps-lock-indicator{visibility:hidden!important;display:none!important;pointer-events:none!important;width:0!important;margin:0!important}
 .cf-phrase input:-webkit-autofill,.cf-phrase input:-webkit-autofill:focus{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 100px #000 inset;transition:background-color 9999s}
+/* les trous laissent passer les jambages et l'@ (plus de lettres coupées en haut ou en bas) ; l'interligne ne bouge pas */
+.cf-phrase .cf-trou input{height:auto!important;line-height:1.5!important;padding:.2em 0 .3em!important;margin:-.2em 0 -.3em!important;overflow:visible}
