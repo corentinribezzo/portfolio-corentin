@@ -1243,3 +1243,6 @@ body[data-page=contact] .cf-field--date{display:none}
 .cf-phrase{line-height:1.16}
 .cf-trou{margin-block:-.5em}
 .cf-colle{white-space:nowrap}  /* le point final reste collé à son trou */
+
+/* trous sans fond : seul le texte gris les signale */
+.cf-phrase .cf-trou{background:none!important;padding-left:0;padding-right:0}

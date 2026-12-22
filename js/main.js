@@ -603,18 +603,24 @@ document.querySelectorAll('.cf-themes').forEach(g => {
     };
     // ordinateur : la molette de la souris (ou le pavé tactile) fait tourner d'un mot à la fois
     // un geste = un cran, quelle que soit sa vitesse : après un cran, on attend que le geste soit fini (plus d'événement pendant 220 ms)
-    let bloque = false, calme = 0, sensG = 0;
+    // pavé tactile / souris : les mots suivent le geste tout de suite, puis un cran est validé (un seul par geste)
+    // l'élan qui suit un geste (valeurs qui décroissent) est ignoré ; un nouveau geste (valeurs qui remontent) repart aussitôt
+    let bloque = false, calme = 0, sensG = 0, dernier = 0, descendu = false, quand = 0;
+    const suivre = x => { piste.style.transition = 'none'; piste.style.transform = 'translate3d(' + (-centre(actif) - x) + 'px,0,0)'; };
     m.addEventListener('wheel', e => {
-      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      let d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (!d) return;
       e.preventDefault();
-      const s = d > 0 ? 1 : -1;
-      if (bloque && s !== sensG && Math.abs(d) > 4) { bloque = false; acc = 0; }
-      clearTimeout(calme); calme = setTimeout(() => { bloque = false; acc = 0; }, 180);
+      if (e.deltaMode === 1) d *= 33;
+      const s = d > 0 ? 1 : -1, a = Math.abs(d);
+      if (bloque && a < dernier) descendu = true;
+      if (bloque && (s !== sensG || (descendu && a > dernier * 1.3 + 1 && performance.now() - quand > 120))) { bloque = false; acc = 0; }
+      dernier = a;
+      clearTimeout(calme); calme = setTimeout(() => { bloque = false; dernier = 0; if (acc) { acc = 0; aller(actif); } }, 140);
       if (bloque) return;
       acc += d;
-      if (Math.abs(acc) < 8) return;
-      bloque = true; sensG = s; aller(actif + s); acc = 0;
+      if (Math.abs(acc) >= 10 || a >= 30) { bloque = true; descendu = false; quand = performance.now(); sensG = s; acc = 0; aller(actif + s); return; }
+      suivre(acc * 1.2);
     }, { passive: false });
     // doigt : un glissé = un cran, quelle que soit sa longueur ou sa vitesse
     let tx = 0, ty = 0, sens = null;
