@@ -411,7 +411,8 @@ new MutationObserver(() => {
     fields.forEach(efface); efface(date); status.textContent = '';
     if (bad.includes(nom)) erreur(nom, nom.placeholder, '');           // vide : l'indication reste la même, elle passe en vert
     if (bad.includes(email)) erreur(email, email.placeholder, 'E-mail non valide');
-    if (bad.length) return;
+    // une erreur : on remonte à la phrase pour la voir (en haut de page, comme à l'arrivée)
+    if (bad.length) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if (date && date.value) {
       const d = lire(date.value);
       if (!d || d < today) {
