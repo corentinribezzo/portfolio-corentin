@@ -9,7 +9,7 @@
 <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("is-loading")</script>
-<link rel="stylesheet" href="/css/style.css?v=20261222zl">
+<link rel="stylesheet" href="/css/style.css?v=20261222zm">
 <script>/* Au rechargement : ne pas restaurer l'ancienne position (évite le saut causé par l'aimant) */if("scrollRestoration" in history)history.scrollRestoration="manual";</script>
 
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -50,13 +50,20 @@
         <label><input type="radio" name="sujet" value="Autre"><span>Autre</span></label>
       </fieldset>
 
-      <div class="cf-field">
-        <label class="sr-only" for="cf-nom">Nom</label>
-        <input id="cf-nom" name="nom" placeholder="Nom" type="text" autocomplete="name" required>
+      <div class="cf-field cf-field--requis">
+        <p class="cf-legende" id="cf-legende"><i class="cf-carre" aria-hidden="true"></i>Champs obligatoires</p>
+        <span class="cf-saisie">
+          <label class="sr-only" for="cf-nom">Nom</label>
+          <input id="cf-nom" name="nom" placeholder=" " type="text" autocomplete="name" required aria-describedby="cf-legende">
+          <span class="cf-ph" aria-hidden="true"><span><span class="cf-ph-txt">Nom</span><i class="cf-carre"></i></span></span>
+        </span>
       </div>
-      <div class="cf-field">
-        <label class="sr-only" for="cf-email">E-mail</label>
-        <input id="cf-email" name="email" placeholder="E-mail" type="email" autocomplete="email" inputmode="email" required>
+      <div class="cf-field cf-field--requis">
+        <span class="cf-saisie">
+          <label class="sr-only" for="cf-email">E-mail</label>
+          <input id="cf-email" name="email" placeholder=" " type="email" autocomplete="email" inputmode="email" required aria-describedby="cf-legende">
+          <span class="cf-ph" aria-hidden="true"><span><span class="cf-ph-txt">E-mail</span><i class="cf-carre"></i></span></span>
+        </span>
       </div>
       <div class="cf-field cf-field--date">
         <label class="sr-only" for="cf-date">Date</label>
@@ -90,6 +97,6 @@
   <div class="sf-logo" aria-hidden="true"><img src="/img/logo-cr.png" alt="" width="700" height="386" loading="lazy" decoding="async"></div>
 </footer>
 
-<script src="/js/main.js?v=20261222zf"></script>
+<script src="/js/main.js?v=20261222zm"></script>
 </body>
 </html>

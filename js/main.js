@@ -273,14 +273,15 @@ new MutationObserver(() => {
   const status = form.querySelector('.cf-status');
   const fields = ['cf-nom', 'cf-email', 'cf-message'].map(id => document.getElementById(id));
   // Erreur affichée DANS la case, en rouge : vide → le libellé devient le message ; mal rempli → le texte passe en rouge + message à droite
+  const libelle = f => f.parentElement.querySelector('.cf-ph-txt');   // libellé affiché par-dessus la case (avec le petit carré des champs obligatoires)
   const efface = f => {
     if (!f) return; f.classList.remove('cf-invalid'); f.removeAttribute('aria-invalid');
-    if (f.dataset.ph != null) { f.placeholder = f.dataset.ph; delete f.dataset.ph; }
+    if (f.dataset.ph != null) { const t = libelle(f); if (t) t.textContent = f.dataset.ph; else f.placeholder = f.dataset.ph; delete f.dataset.ph; }
     const e = f.parentElement.querySelector('.cf-err'); if (e) e.remove();
   };
   const erreur = (f, vide, plein) => {
     efface(f); f.classList.add('cf-invalid');
-    if (!f.value.trim()) { f.dataset.ph = f.placeholder; f.placeholder = vide; }
+    if (!f.value.trim()) { f.value = ''; const t = libelle(f); if (t) { f.dataset.ph = t.textContent; t.textContent = vide; } else { f.dataset.ph = f.placeholder; f.placeholder = vide; } }
     else { const e = document.createElement('span'); e.className = 'cf-err'; e.setAttribute('aria-hidden', 'true'); e.textContent = plein; f.parentElement.appendChild(e); }
     f.setAttribute('aria-invalid', 'true');
   };
