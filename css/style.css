@@ -1185,3 +1185,6 @@ body[data-page=contact] .hero{padding-bottom:0!important;min-height:0!important}
   /* même hauteur que les mots-clés de l'accueil (--first-content-y = bas du menu + marge + 16 px) */
   body[data-page=contact] .cf-intro{margin-top:16px;margin-bottom:26px} /* même espace dessous qu'au-dessus (bas du menu → phrase = 26 px) */ }
 body[data-page=contact] .contact-page{padding-top:0!important;margin-top:0!important}
+
+/* Contact : plus de case Date visible, le jour choisi se voit dans le calendrier (la valeur reste dans le formulaire) */
+body[data-page=contact] .cf-field--date{display:none}
