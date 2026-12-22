@@ -378,18 +378,11 @@ new MutationObserver(() => {
   form.addEventListener('submit', e => {
     e.preventDefault();
     const [nom, email, message] = fields;
-    if (!form.querySelector('input[name=sujet]:checked')) {
-      const g = form.querySelector('.cf-subjects');
-      g.classList.add('is-missing');
-      status.textContent = 'Choisissez d’abord un thème.';
-      g.querySelector('input').focus({preventScroll: true});
-      g.scrollIntoView({block: 'center', behavior: 'smooth'});
-      return;
-    }
-    const bad = fields.filter(f => !f.value.trim() || (f.type === 'email' && !f.checkValidity()));
+    // Obligatoires : Nom et E-mail. Facultatifs : thème, date, message
+    const bad = [nom, email].filter(f => !f.value.trim() || (f.type === 'email' && !f.checkValidity()));
     fields.forEach(f => f.classList.toggle('cf-invalid', bad.includes(f)));
     if (bad.length) {
-      status.textContent = bad.includes(email) && email.value.trim() ? 'L’adresse e-mail ne semble pas valide.' : 'Merci de remplir tous les champs.';
+      status.textContent = bad.includes(email) && email.value.trim() ? 'L’adresse e-mail ne semble pas valide.' : 'Merci de remplir le nom et l’e-mail.';
       bad[0].focus();
       return;
     }
@@ -401,10 +394,10 @@ new MutationObserver(() => {
         date.focus(); return;
       }
     }
-    const sujet = form.querySelector('input[name=sujet]:checked').value;
-    const subject = sujet + ' — ' + nom.value.trim();
+    const coche = form.querySelector('input[name=sujet]:checked');
+    const subject = (coche ? coche.value + ' — ' : 'Contact — ') + nom.value.trim();
     const quand = date && lire(date.value) ? lire(date.value).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
-    const body = (quand ? 'Date : ' + quand + '\n\n' : '') + message.value.trim() + '\n\n— \n' + nom.value.trim() + '\n' + email.value.trim();
+    const body = (quand ? 'Date : ' + quand + '\n\n' : '') + (message.value.trim() ? message.value.trim() + '\n\n' : '') + '— \n' + nom.value.trim() + '\n' + email.value.trim();
     location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     status.textContent = 'Votre messagerie s’ouvre avec le message prêt à partir.';
   });
@@ -448,7 +441,6 @@ new MutationObserver(() => {
     });
   });
   // Si on tente d'envoyer sans thème, le passage se rejoue une fois pour montrer où choisir
-  document.getElementById('contact-form').addEventListener('submit', () => { if (!checked()) run(); });
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(run, 400));
 })();
 
