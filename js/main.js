@@ -550,3 +550,73 @@ document.querySelectorAll('.cf-themes').forEach(g => {
   const tout = () => trous.forEach(ajuste);
   tout(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(tout); addEventListener('resize', tout);
 })();
+
+/* Page Contact : molettes dans la phrase à trous (thème, date) — même logique que les mots-clés de l'accueil :
+   on fait défiler, le mot calé au centre est choisi ; bords gauche et droit en fondu pour l'effet de molette */
+(function(){
+  const molettes = [...document.querySelectorAll('.cf-molette')];
+  if (!molettes.length) return;
+  // dates proposées : « bientôt » (sans date), puis les jours ouvrés des trois prochaines semaines
+  const dm = document.querySelector('.cf-molette--date .cf-molette-piste');
+  if (dm) {
+    const JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+    const FERIES = ['1/1','1/5','8/5','14/7','15/8','1/11','11/11','25/12'];
+    const z = n => String(n).padStart(2, '0');
+    const auj = new Date(); auj.setHours(0, 0, 0, 0);
+    let html = '<span role="option" data-v="">bientôt</span>';
+    for (let k = 1; k <= 21; k++) {
+      const d = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + k), w = d.getDay();
+      if (w === 0 || w === 6 || FERIES.includes(d.getDate() + '/' + (d.getMonth() + 1))) continue;
+      const lib = k === 1 ? 'demain' : JOURS[w] + ' ' + (d.getDate() === 1 ? '1er' : d.getDate());
+      html += `<span role="option" data-v="${z(d.getDate())}/${z(d.getMonth() + 1)}/${d.getFullYear()}">${lib}</span>`;
+    }
+    dm.innerHTML = html;
+  }
+  molettes.forEach((m, n) => {
+    const vue = m.querySelector('.cf-molette-vue'), piste = m.querySelector('.cf-molette-piste');
+    if (!m.querySelector('.cf-strut')) { const s = document.createElement('span'); s.className = 'cf-strut'; s.setAttribute('aria-hidden', 'true'); s.textContent = '\u200b'; m.prepend(s); }
+    const items = [...piste.children], cible = document.getElementById(m.dataset.cible);
+    items.forEach((it, k) => { it.id = 'cf-mol-' + n + '-' + k; });
+    let actif = 0, fin = 0, acc = 0, verrou = 0;
+    const centre = i => items[i].offsetLeft + items[i].offsetWidth / 2 - vue.clientWidth / 2;
+    const choisir = i => {
+      items.forEach((it, k) => it.setAttribute('aria-selected', String(k === i)));
+      m.setAttribute('aria-activedescendant', items[i].id);
+      if (cible.value !== items[i].dataset.v) { cible.value = items[i].dataset.v; cible.dispatchEvent(new Event('change', { bubbles: true })); }
+    };
+    const aller = (i, doux = true) => { actif = Math.max(0, Math.min(items.length - 1, i)); vue.scrollTo({ left: centre(actif), behavior: doux ? 'smooth' : 'auto' }); choisir(actif); };
+    const largeur = () => {
+      const fs = parseFloat(getComputedStyle(m).fontSize), bord = .55 * fs;
+      const ph = m.closest('.cf-phrase'), dispo = ph ? ph.clientWidth - parseFloat(getComputedStyle(ph).paddingRight || 0) : Infinity;
+      const max = Math.max(...items.map(it => it.offsetWidth));
+      const W = Math.min(max + 2 * bord, dispo - parseFloat(getComputedStyle(m).paddingLeft) * 2);
+      vue.style.width = W + 'px';
+      piste.style.paddingLeft = (W - items[0].offsetWidth) / 2 + 'px';
+      piste.style.paddingRight = (W - items[items.length - 1].offsetWidth) / 2 + 'px';
+      aller(actif, false);
+    };
+    const proche = () => { const c = vue.scrollLeft + vue.clientWidth / 2; let b = 0, bd = Infinity;
+      items.forEach((it, k) => { const d = Math.abs(it.offsetLeft + it.offsetWidth / 2 - c); if (d < bd) { bd = d; b = k; } }); return b; };
+    vue.addEventListener('scroll', () => {
+      const k = proche(); if (k !== actif) { actif = k; choisir(k); }
+      clearTimeout(fin); fin = setTimeout(() => { if (Math.abs(vue.scrollLeft - centre(actif)) > 1) vue.scrollTo({ left: centre(actif), behavior: 'smooth' }); }, 140);
+    }, { passive: true });
+    // ordinateur : la molette de la souris (ou le pavé tactile) fait tourner d'un mot à la fois
+    m.addEventListener('wheel', e => {
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!d) return;
+      e.preventDefault();
+      acc += d; const now = performance.now();
+      if (Math.abs(acc) < 30 || now < verrou) return;
+      verrou = now + 160; aller(actif + (acc > 0 ? 1 : -1)); acc = 0;
+    }, { passive: false });
+    items.forEach((it, k) => it.addEventListener('click', () => aller(k)));
+    m.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); aller(actif + 1); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); aller(actif - 1); }
+    });
+    largeur();
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(largeur);
+    let lw = innerWidth; addEventListener('resize', () => { if (innerWidth !== lw) { lw = innerWidth; largeur(); } });
+  });
+})();

@@ -1209,15 +1209,27 @@ body[data-page=contact] .cf-field--date{display:none}
 /* ===== Contact : phrase à trous (à la place des grands thèmes) ===== */
 .cf-phrase{font-weight:500;font-size:clamp(34px,4.9vw,84px);line-height:1.2;letter-spacing:-.06em;color:var(--fg);margin:0 0 var(--gap-proj,1.925em);padding-right:var(--pad)}
 .cf-trou{display:inline-flex;align-items:baseline;background:#141414;padding:0 .14em;line-height:1;vertical-align:baseline;cursor:text}
-.cf-trou input,.cf-trou select{all:unset;font:inherit;letter-spacing:inherit;color:var(--fg);line-height:1;height:1em;padding:.04em 0 .08em;min-width:1ch;caret-color:var(--fg)}
+.cf-trou input,.cf-trou select{all:unset;font:inherit;letter-spacing:inherit;color:var(--muted);line-height:1;height:1em;padding:.04em 0 .08em;min-width:1ch;caret-color:var(--fg)}
 .cf-trou input::placeholder{color:var(--muted);opacity:1}
 .cf-trou--choix,.cf-trou--date,.cf-trou select,.cf-trou--date input{cursor:pointer}
 .cf-trou select option{font-size:16px;letter-spacing:0;color:#000}
 .cf-trou .cf-carre{color:var(--muted);margin-left:.14em}
-.cf-trou:focus-within{outline:1px solid var(--muted);outline-offset:0}
 .cf-phrase input.cf-invalid,.cf-phrase input.cf-invalid::placeholder{color:#ff5a4f}
 .cf-trou .cf-err{display:none}
 @media (max-width:820px){ .cf-phrase{font-size:56px} }
 /* calendrier sous la phrase, à la taille du texte du formulaire */
 .hero .cf-cal{position:static;width:min(100%,606px);font-size:clamp(15px,1.45vw,22px);font-weight:400;line-height:1.1;letter-spacing:-0.56px;margin:calc(-1 * var(--gap-proj,1.925em) * .55) 0 var(--gap-proj,1.925em)}
 @media (max-width:820px){ .hero .cf-cal{font-size:21px;width:calc(100% - var(--pad));margin:-40px 0 56px} }
+
+/* texte des trous : même gris que les libellés ; pas de contour au focus */
+.cf-trou input:focus,.cf-molette:focus,.cf-molette:focus-visible{outline:none}
+/* molettes (thème, date) : défilement horizontal, mot choisi au centre, bords en fondu */
+.cf-molette{cursor:grab;-webkit-tap-highlight-color:transparent;align-items:flex-start}
+/* ligne de base de la molette = celle de ses mots (une zone qui défile n'en donne pas d'elle-même) */
+.cf-strut{align-self:baseline;width:0;line-height:1;padding:.04em 0 .08em;overflow:visible}
+.cf-molette-vue{display:block;position:relative;flex:none;align-self:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 .6em,#000 calc(100% - .6em),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 .6em,#000 calc(100% - .6em),transparent 100%)}
+.cf-molette-vue::-webkit-scrollbar{display:none}
+.cf-molette-piste{display:flex;gap:.32em;width:max-content}
+.cf-molette-piste>span{flex:none;scroll-snap-align:center;color:var(--muted);line-height:1;padding:.04em 0 .08em;white-space:nowrap;cursor:pointer;transition:opacity .2s}
+.cf-molette-piste>span[aria-selected=false]{opacity:.4}
