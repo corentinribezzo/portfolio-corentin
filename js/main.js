@@ -442,6 +442,7 @@ new MutationObserver(() => {
     }).then(r => r.ok ? r.json() : Promise.reject()).then(r => {
       if (r && String(r.success) === 'false') throw 0;
       bouton.textContent = 'Envoyé'; status.textContent = 'Message envoyé.';
+      window.cfConfirme?.();
     }).catch(() => {
       bouton.textContent = 'Réessayer'; status.textContent = 'L’envoi n’a pas abouti, réessayez.';
     }).finally(() => { form.classList.remove('en-cours'); });
@@ -777,4 +778,21 @@ document.querySelectorAll('.cf-themes').forEach(g => {
   dessiner(); ecrire(); placer();
   addEventListener('resize', placer); grand.addEventListener('change', placer);
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(placer);
+})();
+
+/* Page Contact : fenêtre de confirmation après l'envoi ; en la fermant, le formulaire repart à zéro */
+(function(){
+  const form = document.getElementById('contact-form');
+  if (!form) return;
+  const d = document.createElement('dialog');
+  d.className = 'cf-ok'; d.setAttribute('aria-labelledby', 'cf-ok-titre');
+  d.innerHTML = '<p class="cf-ok-titre" id="cf-ok-titre">Message envoyé.</p>'
+    + '<p class="cf-ok-txt">Merci, je vous réponds au plus vite.</p>'
+    + '<button type="button" class="cf-ok-fermer">Fermer</button>';
+  document.body.appendChild(d);
+  const fermer = () => { d.classList.remove('est-ouverte'); setTimeout(() => { d.close(); location.reload(); }, 250); };
+  d.querySelector('.cf-ok-fermer').addEventListener('click', fermer);
+  d.addEventListener('click', e => { if (e.target === d) fermer(); });       // clic à côté
+  d.addEventListener('cancel', e => { e.preventDefault(); fermer(); });       // touche Échap
+  window.cfConfirme = () => { d.showModal(); requestAnimationFrame(() => d.classList.add('est-ouverte')); d.querySelector('.cf-ok-fermer').focus(); };
 })();
