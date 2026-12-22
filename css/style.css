@@ -1159,8 +1159,8 @@ html.cr-pin body.project-page [data-panel="cr"] > #procede.part{background:#fff;
 }
 /* calendrier ouvert : le reste du formulaire passe en opacité réduite (toujours utilisable), jusqu'au choix de la date */
 @media (max-width:820px){
-  /* espace zone de date → calendrier = marge du site (var(--pad)), gap du formulaire = 24px */
-  .cf-cal{margin-top:calc(var(--pad) - 24px)}
+  /* espace date → calendrier = celui entre les autres zones de saisie */
+  .cf-cal{margin-top:0}
   #cf-date{cursor:pointer;caret-color:transparent}
   .cf-cal-grille{grid-auto-rows:2.2em}
   /* mobile : hauteur ajustée au contenu (pas de semaine vide en bas) */
