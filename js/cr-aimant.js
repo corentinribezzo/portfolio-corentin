@@ -1,3 +1,17 @@
+/* Revenir sur la page projet (lien, bouton retour, nouvel onglet) = comme une première visite : la visite repart
+   du début et les flèches de navigation ne sont plus affichées. Seule une actualisation reprend où l'on était. */
+(() => {
+  let reload = false;
+  try { reload = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch (e) {}
+  if (!reload) try { sessionStorage.removeItem('cr-etape'); sessionStorage.removeItem('cr-fleches'); } catch (e) {}
+  // retour par le bouton « précédent » depuis le cache du navigateur : la page reviendrait telle quelle, on la recharge à neuf
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    try { sessionStorage.removeItem('cr-etape'); sessionStorage.removeItem('cr-fleches'); } catch (err) {}
+    location.replace(location.href);
+  });
+})();
+
 /* cr. — mécanique de « rideau » inspirée de vincentdelhaye.fr, sur ordinateur comme sur mobile :
    toutes les vues (le carré de marque puis chaque partie) sont épinglées au même endroit de l'écran ;
    au fil du défilement, la vue suivante se dévoile du bas vers le haut (clip-path) par-dessus la précédente,
