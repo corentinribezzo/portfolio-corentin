@@ -227,6 +227,22 @@ new MutationObserver(() => {
   document.body.prepend(d);
 })();
 
+/* --- Mobile : zone de l'heure de la même couleur que la barre du menu (bandeau fixe .sb-heure, voir style.css).
+   Sur la page cr., la page a son propre bandeau (cr-aimant.js). --- */
+(function(){
+  if (document.getElementById('cr-heure') || document.querySelector('[data-panel="cr"]')) return;
+  const h = document.createElement('div'); h.className = 'sb-heure'; h.setAttribute('aria-hidden','true');
+  document.body.append(h);
+  const tint = document.querySelector('.sb-tint');
+  const maj = () => {
+    let c = tint ? getComputedStyle(tint).backgroundColor : '';
+    if (!c || /rgba\(.*,\s*0\)$/.test(c) || c === 'transparent') c = getComputedStyle(document.body, '::before').backgroundColor;
+    if (c) document.documentElement.style.setProperty('--sb-heure', c);
+  };
+  maj(); addEventListener('load', maj);
+  new MutationObserver(() => requestAnimationFrame(maj)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+})();
+
 /* Accueil mobile : flèches du carrousel des derniers projets
    (la flèche de gauche est désactivée au départ, celle de droite à la fin) */
 (function(){
