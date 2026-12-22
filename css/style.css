@@ -1183,7 +1183,8 @@ body[data-page=contact] .hero{padding-bottom:0!important;min-height:0!important}
 .cf-themes button:focus-visible{outline:1px solid var(--fg);outline-offset:4px}
 @media (max-width:820px){ .cf-intro{font-size:21px} .cf-themes{font-size:56px}
   /* même hauteur que les mots-clés de l'accueil (--first-content-y = bas du menu + marge + 16 px) */
-  body[data-page=contact] .cf-intro{margin-top:16px;margin-bottom:26px} /* même espace dessous qu'au-dessus (bas du menu → phrase = 26 px) */ }
+  /* même espace VISIBLE dessous qu'au-dessus : bas du menu → haut des lettres = haut des lettres de « Parler de tout. » → bas de la phrase (≈ 29 px). 17 px compense l'interligne du grand texte. */
+  body[data-page=contact] .cf-intro{margin-top:16px;margin-bottom:17px} }
 body[data-page=contact] .contact-page{padding-top:0!important;margin-top:0!important}
 
 /* Contact : plus de case Date visible, le jour choisi se voit dans le calendrier (la valeur reste dans le formulaire) */
