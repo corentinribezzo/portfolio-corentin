@@ -383,7 +383,6 @@ new MutationObserver(() => {
     fields.forEach(f => f.classList.toggle('cf-invalid', bad.includes(f)));
     if (bad.length) {
       status.textContent = bad.includes(email) && email.value.trim() ? 'L’adresse e-mail ne semble pas valide.' : 'Merci de remplir le nom et l’e-mail.';
-      bad[0].focus();
       return;
     }
     if (date && date.value) {
@@ -391,7 +390,7 @@ new MutationObserver(() => {
       if (!d || d < today) {
         date.classList.add('cf-invalid');
         status.textContent = !d ? 'La date doit s’écrire jj/mm/aaaa.' : 'La date est déjà passée.';
-        date.focus(); return;
+        return;
       }
     }
     const coche = form.querySelector('input[name=sujet]:checked');

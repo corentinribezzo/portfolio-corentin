@@ -871,11 +871,9 @@ html{background:#000}
 .cf-count{display:block;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px;line-height:1;letter-spacing:0;margin-top:8px}
 .cf-count.is-full{color:#ff5a4f}  /* rouge à partir de 990 caractères */
 .contact-form input:focus,.contact-form textarea:focus{outline:none}
-/* saisie en cours : plus de contour blanc, les autres zones passent en opacité réduite (comme avec le calendrier) */
-.contact-form:has(input[type=text]:focus,input[type=email]:focus,input:not([type]):focus,textarea:focus) > *:not(:focus-within):not(.cf-cal){opacity:.35}
+/* saisie en cours : pas de contour ni d'atténuation des autres zones */
 .contact-form.cal-ouvert > .cf-field--date{opacity:1!important}
 .contact-form ::placeholder{color:var(--muted);opacity:1}
-.contact-form .cf-invalid,.contact-form .cf-invalid:focus{border-color:#ff5a4f}
 .cf-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
 .cf-submit{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:.7em;
   padding:.8em 1.1em;background:#fff;color:#000;font:inherit;letter-spacing:inherit;transition:opacity .2s}
