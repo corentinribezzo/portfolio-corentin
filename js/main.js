@@ -338,21 +338,31 @@ new MutationObserver(() => {
         const a = em.getBoundingClientRect(), b = ms.getBoundingClientRect();
         boite.style.top = (a.top - f.top) + 'px'; boite.style.height = (b.bottom - a.top) + 'px';
       };
-      const caler = () => {                                      // mois/année calé sur le début des dates de la colonne L
-        if (boite.hidden && !boite.isConnected) return;
+      const caler = () => {                                      // espace intérieur = celui de la case Nom, sur les 4 côtés
         const mois = boite.querySelector('.cf-cal-mois'), b = [...grille.children].find((x, i) => i % 7 === 0 && +x.dataset.j >= 10);
         if (!b || !b.offsetParent) return;
-        const r = document.createRange(); r.selectNodeContents(b);
+        const t = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+        const nom = document.getElementById('cf-nom'), cn = getComputedStyle(nom);
+        const X = parseFloat(cn.paddingLeft) + parseFloat(cn.borderLeftWidth);
+        const rangs = [boite.querySelector('.cf-cal-tete'), boite.querySelector('.cf-cal-jours'), grille];
+        rangs.forEach(e => e.style.marginLeft = e.style.marginRight = '');
         mois.style.paddingLeft = '0px';
-        mois.style.paddingLeft = Math.max(0, r.getBoundingClientRect().left - mois.getBoundingClientRect().left) + 'px';
-        // même espace en haut et en bas qu'à gauche (bord → début des dates) et à droite (flèche → bord)
-        boite.style.paddingTop = boite.style.paddingBottom = '';
-        const C = boite.getBoundingClientRect(), t = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
-        const jours = grille.querySelectorAll('button[data-j]'), X = r.getBoundingClientRect().left - C.left;
-        const cs = getComputedStyle(boite), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
-        boite.style.paddingTop = Math.max(0, pt + X - (t(mois).top - C.top)) + 'px';
-        const C2 = boite.getBoundingClientRect();
-        boite.style.paddingBottom = Math.max(0, pb + X - (C2.bottom - t(jours[jours.length - 1]).bottom)) + 'px';
+        boite.style.padding = X + 'px';
+        // colonnes élargies sous les marges pour que les chiffres de L et D tombent pile sur l'espace intérieur
+        const W = grille.getBoundingClientRect().width, w = t(b).width, m = Math.max(0, (W - 7 * w) / 12);
+        rangs.forEach(e => { e.style.marginLeft = e.style.marginRight = -m + 'px'; });
+        mois.style.paddingLeft = Math.max(0, t(b).left - mois.getBoundingClientRect().left) + 'px';
+        // haut et bas : du bord au texte, même valeur
+        const C = boite.getBoundingClientRect(), jours = grille.querySelectorAll('button[data-j]');
+        boite.style.paddingTop = Math.max(0, X + X - (t(mois).top - C.top)) + 'px';
+        const der = jours[jours.length - 1], fond = der.getBoundingClientRect().bottom - t(der).bottom;   // marge du bouton sous le chiffre
+        boite.style.paddingBottom = Math.max(0, X - fond) + 'px';
+        grille.style.rowGap = grille.style.paddingTop = '';
+        if (grand.matches) {                                     // ordinateur : hauteur fixe → rangées réparties, la dernière en bas
+          const n = Math.ceil(grille.querySelectorAll('button:not(.est-fin)').length / 7), h = der.getBoundingClientRect().height;
+          const g = Math.max(2, (grille.getBoundingClientRect().height - n * h) / n);
+          grille.style.rowGap = grille.style.paddingTop = g + 'px';
+        }
       };
       const dessiner = () => {
         boite.querySelector('.cf-cal-mois').textContent = MOIS[vue.getMonth()] + ' ' + vue.getFullYear();
