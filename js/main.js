@@ -435,11 +435,11 @@ new MutationObserver(() => {
     if (form.classList.contains('en-cours')) return;
     form.classList.add('en-cours');
     const theme = document.querySelector('.cf-molette:not(.cf-molette--date) [aria-selected=true]')?.textContent || '';
-    const donnees = new FormData();
-    Object.entries({ _subject: subject, _template: 'table', _replyto: email.value.trim(), _captcha: 'false',
-      Nom: nom.value.trim(), 'E-mail': email.value.trim(), Thème: theme, Date: quand || '—', Message: message.value.trim() || '—' })
-      .forEach(([k, v]) => donnees.append(k, v));
-    fetch('https://formsubmit.co/ajax/' + TO, { method: 'POST', body: donnees, mode: 'no-cors', keepalive: true }).catch(() => {});
+    fetch('https://formsubmit.co/ajax/' + TO, {
+      method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ _subject: subject, _template: 'table', _replyto: email.value.trim(), _captcha: 'false',
+        Nom: nom.value.trim(), 'E-mail': email.value.trim(), Thème: theme, Date: quand || '—', Message: message.value.trim() || '—' })
+    }).catch(() => {});
     status.textContent = 'Message envoyé.';
     window.cfConfirme?.();
   });
