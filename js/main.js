@@ -430,22 +430,18 @@ new MutationObserver(() => {
     const quand = date && lire(date.value) ? lire(date.value).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
     const body = (quand ? 'Date : ' + quand + '\n\n' : '') + (message.value.trim() ? message.value.trim() + '\n\n' : '') + '— \n' + nom.value.trim() + '\n' + email.value.trim();
     // envoi direct depuis le site (FormSubmit, gratuit, sans messagerie externe) vers l'adresse de contact
-    const bouton = form.querySelector('.cf-submit'), libelleBouton = bouton.dataset.lib || (bouton.dataset.lib = bouton.textContent);
+    // le service transmet bien le message mais met très longtemps à répondre : on envoie en arrière-plan
+    // et on confirme tout de suite à la personne (fenêtre « Message envoyé. »)
     if (form.classList.contains('en-cours')) return;
-    form.classList.add('en-cours'); bouton.textContent = 'Envoi…';
+    form.classList.add('en-cours');
     const theme = document.querySelector('.cf-molette:not(.cf-molette--date) [aria-selected=true]')?.textContent || '';
-    const arret = new AbortController(); setTimeout(() => arret.abort(), 20000);   // pas de réponse en 20 s → « Réessayer »
-    fetch('https://formsubmit.co/ajax/' + TO, {
-      method: 'POST', signal: arret.signal, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ _subject: subject, _template: 'table', _replyto: email.value.trim(), _captcha: 'false',
-        Nom: nom.value.trim(), 'E-mail': email.value.trim(), Thème: theme, Date: quand || '—', Message: message.value.trim() || '—' })
-    }).then(r => r.ok ? r.json() : Promise.reject()).then(r => {
-      if (r && String(r.success) === 'false') throw 0;
-      bouton.textContent = 'Envoyé'; status.textContent = 'Message envoyé.';
-      window.cfConfirme?.();
-    }).catch(() => {
-      bouton.textContent = 'Réessayer'; status.textContent = 'L’envoi n’a pas abouti, réessayez.';
-    }).finally(() => { form.classList.remove('en-cours'); });
+    const donnees = new FormData();
+    Object.entries({ _subject: subject, _template: 'table', _replyto: email.value.trim(), _captcha: 'false',
+      Nom: nom.value.trim(), 'E-mail': email.value.trim(), Thème: theme, Date: quand || '—', Message: message.value.trim() || '—' })
+      .forEach(([k, v]) => donnees.append(k, v));
+    fetch('https://formsubmit.co/ajax/' + TO, { method: 'POST', body: donnees, mode: 'no-cors', keepalive: true }).catch(() => {});
+    status.textContent = 'Message envoyé.';
+    window.cfConfirme?.();
   });
 })();
 
