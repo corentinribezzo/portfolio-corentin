@@ -602,14 +602,32 @@ document.querySelectorAll('.cf-themes').forEach(g => {
       clearTimeout(fin); fin = setTimeout(() => { if (Math.abs(vue.scrollLeft - centre(actif)) > 1) vue.scrollTo({ left: centre(actif), behavior: 'smooth' }); }, 140);
     }, { passive: true });
     // ordinateur : la molette de la souris (ou le pavé tactile) fait tourner d'un mot à la fois
+    // un geste = un cran, quelle que soit sa vitesse : après un cran, on attend que le geste soit fini (plus d'événement pendant 220 ms)
+    let bloque = false, calme = 0;
     m.addEventListener('wheel', e => {
       const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (!d) return;
       e.preventDefault();
-      acc += d; const now = performance.now();
-      if (Math.abs(acc) < 30 || now < verrou) return;
-      verrou = now + 160; aller(actif + (acc > 0 ? 1 : -1)); acc = 0;
+      clearTimeout(calme); calme = setTimeout(() => { bloque = false; acc = 0; }, 220);
+      if (bloque) return;
+      acc += d;
+      if (Math.abs(acc) < 12) return;
+      bloque = true; aller(actif + (acc > 0 ? 1 : -1)); acc = 0;
     }, { passive: false });
+    // doigt : un glissé = un cran, quelle que soit sa longueur ou sa vitesse
+    let tx = 0, ty = 0, sens = null;
+    vue.addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; sens = null; }, { passive: true });
+    vue.addEventListener('touchmove', e => {
+      const t = e.touches[0], dx = t.clientX - tx, dy = t.clientY - ty;
+      if (!sens && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) sens = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (sens === 'x') e.preventDefault();
+    }, { passive: false });
+    vue.addEventListener('touchend', e => {
+      if (sens !== 'x') return;
+      const dx = e.changedTouches[0].clientX - tx;
+      if (Math.abs(dx) > 15) aller(actif + (dx < 0 ? 1 : -1));
+      sens = null;
+    });
     items.forEach((it, k) => it.addEventListener('click', () => aller(k)));
     m.addEventListener('keydown', e => {
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); aller(actif + 1); }
