@@ -358,6 +358,10 @@ new MutationObserver(() => {
       document.addEventListener('pointerdown', e => { if (!boite.hidden && !boite.contains(e.target) && !cal.contains(e.target) && !(!grand.matches && e.target === date)) fermer(); });
       // mobile : toucher la zone de saisie de la date ouvre le calendrier juste en dessous
       date.addEventListener('focus', () => { if (!grand.matches && boite.hidden) ouvrir(); });
+      // mobile : pas de clavier sur la zone de date, c'est le calendrier qui s'ouvre dessous
+      const sansClavier = () => { const m = !grand.matches; date.readOnly = m; m ? date.setAttribute('inputmode', 'none') : date.setAttribute('inputmode', 'numeric'); };
+      sansClavier(); grand.addEventListener('change', sansClavier);
+      date.addEventListener('click', () => { if (!grand.matches && boite.hidden) ouvrir(); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !boite.hidden) { fermer(); cal.focus(); } });
       addEventListener('resize', () => { if (boite.hidden) return; if (grand.matches) placer(); caler(); });
       grand.addEventListener('change', fermer);

@@ -1150,7 +1150,9 @@ html.cr-pin body.project-page [data-panel="cr"] > #procede.part{background:#fff;
 .contact-form > *{transition:opacity .25s ease}
 .contact-form.cal-ouvert > *:not(.cf-field--date):not(.cf-cal){opacity:.35}
 @media (max-width:820px){
-  .cf-cal{margin-top:-12px}
+  /* espace zone de date → calendrier = marge du site (var(--pad)), gap du formulaire = 24px */
+  .cf-cal{margin-top:calc(var(--pad) - 24px)}
+  #cf-date{cursor:pointer;caret-color:transparent}
   .cf-cal-grille{grid-auto-rows:2.2em}
   /* mobile : hauteur ajustée au contenu (pas de semaine vide en bas) */
   .cf-cal{grid-template-rows:auto}
