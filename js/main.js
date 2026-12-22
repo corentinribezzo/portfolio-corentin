@@ -323,6 +323,14 @@ new MutationObserver(() => {
         const a = em.getBoundingClientRect(), b = ms.getBoundingClientRect();
         boite.style.top = (a.top - f.top) + 'px'; boite.style.height = (b.bottom - a.top) + 'px';
       };
+      const caler = () => {                                      // mois/année calé sur le début des dates de la colonne L
+        if (boite.hidden && !boite.isConnected) return;
+        const mois = boite.querySelector('.cf-cal-mois'), b = [...grille.children].find((x, i) => i % 7 === 0 && +x.dataset.j >= 10);
+        if (!b || !b.offsetParent) return;
+        const r = document.createRange(); r.selectNodeContents(b);
+        mois.style.paddingLeft = '0px';
+        mois.style.paddingLeft = Math.max(0, r.getBoundingClientRect().left - mois.getBoundingClientRect().left) + 'px';
+      };
       const dessiner = () => {
         boite.querySelector('.cf-cal-mois').textContent = MOIS[vue.getMonth()] + ' ' + vue.getFullYear();
         prec.disabled = vue <= new Date(today.getFullYear(), today.getMonth(), 1);
@@ -335,9 +343,10 @@ new MutationObserver(() => {
           h += `<button type="button" data-j="${j}"${d < today ? ' disabled' : ''}${auj ? ' class="est-auj"' : ''} aria-pressed="${!!sel}" aria-label="${j} ${MOIS[vue.getMonth()]} ${vue.getFullYear()}">${j}</button>`;
         }
         grille.innerHTML = h;
+        caler();
       };
       const ouvrir = () => { const c = lire(date.value); vue = c && c >= today ? new Date(c.getFullYear(), c.getMonth(), 1) : new Date(today.getFullYear(), today.getMonth(), 1);
-        dessiner(); if (grand.matches) { placer(); } else { boite.style.top = boite.style.height = ''; } boite.hidden = false; form.classList.add('cal-ouvert'); cal.setAttribute('aria-expanded', 'true'); };
+        dessiner(); if (grand.matches) { placer(); } else { boite.style.top = boite.style.height = ''; } boite.hidden = false; caler(); form.classList.add('cal-ouvert'); cal.setAttribute('aria-expanded', 'true'); };
       const fermer = () => { boite.hidden = true; form.classList.remove('cal-ouvert'); cal.setAttribute('aria-expanded', 'false'); };
       prec.addEventListener('click', () => { vue = new Date(vue.getFullYear(), vue.getMonth() - 1, 1); dessiner(); });
       boite.querySelector('.cf-cal-suiv').addEventListener('click', () => { vue = new Date(vue.getFullYear(), vue.getMonth() + 1, 1); dessiner(); });
@@ -350,7 +359,7 @@ new MutationObserver(() => {
       // mobile : toucher la zone de saisie de la date ouvre le calendrier juste en dessous
       date.addEventListener('focus', () => { if (!grand.matches && boite.hidden) ouvrir(); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !boite.hidden) { fermer(); cal.focus(); } });
-      addEventListener('resize', () => { if (!boite.hidden) placer(); });
+      addEventListener('resize', () => { if (boite.hidden) return; if (grand.matches) placer(); caler(); });
       grand.addEventListener('change', fermer);
       date.addEventListener('input', () => { if (!boite.hidden) { const c = lire(date.value); if (c) vue = new Date(c.getFullYear(), c.getMonth(), 1); dessiner(); } });
       cal?.setAttribute('aria-expanded', 'false');

@@ -1123,10 +1123,12 @@ html.cr-pin body.project-page [data-panel="cr"] > #procede.part{background:#fff;
    Mobile : il s'ouvre juste sous la zone de saisie de la date quand on la touche. */
 .cf-cal{box-sizing:border-box;background:#141414;color:var(--fg);display:grid;grid-template-rows:auto auto 1fr;padding:.8em .9em}
 .cf-cal[hidden]{display:none}
-.cf-cal-tete{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8em}
+.cf-cal-tete{display:grid;grid-template-columns:repeat(7,1fr);align-items:center;margin-bottom:.8em}
+/* mois/année calés sur le début des dates de la 1re colonne, flèches centrées sur les colonnes S et D */
+.cf-cal-mois{grid-column:1/6;white-space:nowrap}
 .cf-cal-mois{text-transform:capitalize}
-.cf-cal-nav{display:flex;gap:.4em}
-.cf-cal-nav button{width:2em;height:2em;padding:0;border:0;background:none;color:var(--fg);cursor:pointer;display:grid;place-items:center}
+.cf-cal-nav{grid-column:6/8;display:grid;grid-template-columns:1fr 1fr}
+.cf-cal-nav button{width:100%;height:2em;padding:0;border:0;background:none;color:var(--fg);cursor:pointer;display:grid;place-items:center}
 .cf-cal-nav button:disabled{opacity:.25;cursor:default}
 .cf-cal-nav svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.5}
 .cf-cal-jours,.cf-cal-grille{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
