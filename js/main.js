@@ -537,16 +537,22 @@ document.querySelectorAll('.cf-themes').forEach(g => {
 (function(){
   const trous = [...document.querySelectorAll('.cf-trou input, .cf-trou select')];
   if (!trous.length) return;
-  const c = document.createElement('canvas').getContext('2d');
+  // mesure avec un vrai texte caché (même police, même approche) : exact dans tous les navigateurs, Safari compris
+  const miroir = document.createElement('span');
+  miroir.setAttribute('aria-hidden', 'true');
+  miroir.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;padding:0;border:0';
+  document.body.appendChild(miroir);
   const ajuste = el => {
     const s = getComputedStyle(el);
-    c.font = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
-    if ('letterSpacing' in c) c.letterSpacing = s.letterSpacing;
+    ['fontFamily','fontSize','fontWeight','fontStyle','letterSpacing','fontFeatureSettings','fontKerning','textTransform'].forEach(p => miroir.style[p] = s[p]);
     const txt = el.tagName === 'SELECT' ? el.options[el.selectedIndex].text : (el.value || el.placeholder);
-    el.style.width = Math.ceil(c.measureText(txt).width + 2) + 'px';
+    miroir.textContent = txt;
+    const curseur = document.activeElement === el ? 2 : 0;
+    el.style.width = Math.ceil(miroir.getBoundingClientRect().width + curseur) + 'px';
+    if (document.activeElement !== el) el.scrollLeft = 0;
   };
   window.cfAjuste = ajuste;
-  trous.forEach(el => { ['input', 'change'].forEach(t => el.addEventListener(t, () => ajuste(el))); new MutationObserver(() => ajuste(el)).observe(el, { attributes: true, attributeFilter: ['placeholder', 'class'] }); });
+  trous.forEach(el => { ['input', 'change', 'focus', 'blur'].forEach(t => el.addEventListener(t, () => ajuste(el))); new MutationObserver(() => ajuste(el)).observe(el, { attributes: true, attributeFilter: ['placeholder', 'class'] }); });
   const tout = () => trous.forEach(ajuste);
   tout(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(tout); addEventListener('resize', tout);
 })();
