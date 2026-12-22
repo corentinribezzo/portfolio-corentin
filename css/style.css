@@ -868,7 +868,7 @@ html{background:#000}
   padding:.8em .9em;transition:border-color .2s}
 .contact-form textarea{resize:none;height:9em;overflow-y:auto;line-height:1.25;scrollbar-width:none;-ms-overflow-style:none}
 .contact-form textarea::-webkit-scrollbar{display:none;width:0;height:0}  /* le texte défile toujours, sans barre visible */
-.cf-count{display:block;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px;line-height:1;letter-spacing:0;margin-top:8px}
+.cf-count{display:block;text-align:left;color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px;line-height:1;letter-spacing:0;margin-top:8px}
 .cf-count.is-full{color:#ff5a4f}  /* rouge à partir de 990 caractères */
 .contact-form input:focus,.contact-form textarea:focus{outline:none}
 /* champ manquant ou mal renseigné : le message s'affiche dans la case, en rouge */
@@ -1195,8 +1195,8 @@ body[data-page=contact] .cf-field--date{display:none}
 .cf-ph{position:absolute;inset:0;display:flex;align-items:center;padding:1px calc(.9em + 1px) 0;color:var(--muted);pointer-events:none;white-space:nowrap;overflow:hidden}
 .cf-saisie input:not(:placeholder-shown) ~ .cf-ph{display:none}
 .cf-saisie input.cf-invalid ~ .cf-ph{color:#ff5a4f}
-.cf-carre{display:inline-block;width:.2em;height:.2em;margin-left:.08em;background:#00e476;vertical-align:baseline}
+.cf-carre{display:inline-block;width:.2em;height:.2em;margin-left:.22em;background:currentColor;vertical-align:baseline}
 @media (max-width:820px){ .cf-ph{font-size:max(16px,1em)} }
-/* légende au-dessus du Nom : mêmes caractéristiques que le compteur de caractères du message */
-.contact-form .cf-legende{display:block;margin:0 0 8px;text-align:right;color:var(--muted);font-size:14px;line-height:1;letter-spacing:0}
+/* légende sous le compteur de caractères du message, mêmes caractéristiques, alignées à gauche */
+.contact-form .cf-legende{display:block;margin:8px 0 0;text-align:left;color:var(--muted);font-size:14px;line-height:1;letter-spacing:0}
 .contact-form .cf-legende .cf-carre{width:.3em;height:.3em;margin:0 .4em 0 0}
