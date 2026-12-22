@@ -1,0 +1,17 @@
+# Fichiers de travail que le site n'utilise pas : ils restent dans le dépôt Git,
+# mais ne sont plus envoyés à Vercel (chaque déploiement passe d'environ 38 Mo à environ 10 Mo).
+_test
+models/cr-jersey.glb
+img/tshirt-cr-coton-*.png
+img/cr-etiquette-*
+img/cr-palette.svg
+img/cr-palette-clair.svg
+img/cr-declinaisons.svg
+img/cr-declinaisons-clair.svg
+img/cr-carte-h-recto.jpg
+img/cr-carte-h-verso.jpg
+img/cr-carte-v-recto.jpg
+img/cr-carte-v-verso.jpg
+img/cr-declinaison-2-clair.svg
+img/cr-declinaison-3-clair.svg
+img/cr-declinaison-4-clair.svg
