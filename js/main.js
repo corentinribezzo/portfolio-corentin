@@ -330,7 +330,7 @@ new MutationObserver(() => {
         let h = '';
         for (let i = 0; i < 42; i++) {
           const j = i - debut + 1, d = new Date(vue.getFullYear(), vue.getMonth(), j);
-          if (j < 1 || j > n) { h += '<button type="button" class="est-hors" tabindex="-1" aria-hidden="true"></button>'; continue; }
+          if (j < 1 || j > n) { h += `<button type="button" class="est-hors${i >= Math.ceil((debut + n) / 7) * 7 ? ' est-fin' : ''}" tabindex="-1" aria-hidden="true"></button>`; continue; }
           const sel = choisi && +choisi === +d, auj = +d === +today;
           h += `<button type="button" data-j="${j}"${d < today ? ' disabled' : ''}${auj ? ' class="est-auj"' : ''} aria-pressed="${!!sel}" aria-label="${j} ${MOIS[vue.getMonth()]} ${vue.getFullYear()}">${j}</button>`;
         }
