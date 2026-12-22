@@ -606,6 +606,7 @@ document.querySelectorAll('.cf-themes').forEach(g => {
     // pas de défilement natif (Safari le recale sur l'ancien mot) : la piste glisse avec une transformation
     const aller = (i, doux = true) => {
       actif = Math.max(0, Math.min(items.length - 1, i));
+      if (doux) m.classList.add('est-touchee');
       const tr = doux ? '.32s cubic-bezier(.2,.7,.2,1)' : '0s';
       piste.style.transition = 'transform ' + tr; vue.style.transition = 'width ' + tr;
       vue.style.width = items[actif].offsetWidth + parseFloat(getComputedStyle(m).fontSize) * .12 + 'px';  // marge invisible : la dernière lettre n'est plus rognée
