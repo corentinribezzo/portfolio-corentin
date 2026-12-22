@@ -9,7 +9,7 @@
 <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("is-loading")</script>
-<link rel="stylesheet" href="/css/style.css?v=20261222zq">
+<link rel="stylesheet" href="/css/style.css?v=20261222zr">
 <script>/* Au rechargement : ne pas restaurer l'ancienne position (évite le saut causé par l'aimant) */if("scrollRestoration" in history)history.scrollRestoration="manual";</script>
 
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -31,44 +31,14 @@
   <section id="intro" class="hero">
     <div class="hero-content">
       <h1 class="sr-only">Contact</h1>
-      <p class="cf-intro" id="cf-intro">Sélectionner un thème.</p>
-      <div class="cf-themes" role="radiogroup" aria-labelledby="cf-intro">
-        <button type="button" role="radio" aria-checked="true" class="active" data-sujet="">Parler de tout.</button>
-        <button type="button" role="radio" aria-checked="false" data-sujet="Projet">Lancer un projet.</button>
-        <button type="button" role="radio" aria-checked="false" data-sujet="Collab">Proposer une collab.</button>
-        <button type="button" role="radio" aria-checked="false" data-sujet="Autre">Demander autre chose.</button>
-      </div>
+      <p class="cf-intro" id="cf-intro">Complétez la phrase.</p>
+      <p class="cf-phrase" id="cf-phrase">Bonjour, vous êtes <label class="cf-trou"><span class="sr-only">Prénom et nom</span><input form="contact-form" id="cf-nom" name="nom" type="text" autocomplete="name" placeholder="prénom et nom" required aria-describedby="cf-legende"><i class="cf-carre" aria-hidden="true"></i></label> et vous souhaitez <label class="cf-trou cf-trou--choix"><span class="sr-only">Thème</span><select form="contact-form" id="cf-sujet" name="sujet"><option value="">parler de tout</option><option value="Projet">lancer un projet</option><option value="Collab">proposer une collab</option><option value="Autre">demander autre chose</option></select></label>. Je vous propose d’en discuter le <label class="cf-trou cf-trou--date"><span class="sr-only">Date (facultative)</span><input form="contact-form" id="cf-date" name="date" type="text" autocomplete="off" placeholder="jj/mm/aaaa" readonly aria-haspopup="dialog"></label>. Je vous répondrai à <label class="cf-trou"><span class="sr-only">E-mail</span><input form="contact-form" id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="votre e-mail" required aria-describedby="cf-legende"><i class="cf-carre" aria-hidden="true"></i></label>.</p>
     </div>
   </section>
   <section class="page-todo contact-page">
     <h2 class="sr-only">Formulaire de contact</h2>
     <form class="contact-form" id="contact-form" action="mailto:contact@corentinribezzo.fr" method="post" enctype="text/plain" novalidate>
-      <fieldset class="cf-subjects" aria-describedby="cf-status">
-        <legend class="cf-prompt">Sélectionner un thème.</legend>
-        <label><input type="radio" name="sujet" value="Projet"><span>Projet</span></label>
-        <label><input type="radio" name="sujet" value="Collab"><span>Collab</span></label>
-        <label><input type="radio" name="sujet" value="Autre"><span>Autre</span></label>
-      </fieldset>
-
-      <div class="cf-field cf-field--requis">
-        <span class="cf-saisie">
-          <label class="sr-only" for="cf-nom">Nom</label>
-          <input id="cf-nom" name="nom" placeholder=" " type="text" autocomplete="name" required aria-describedby="cf-legende">
-          <span class="cf-ph" aria-hidden="true"><span><span class="cf-ph-txt">Nom</span><i class="cf-carre"></i></span></span>
-        </span>
-      </div>
-      <div class="cf-field cf-field--requis">
-        <span class="cf-saisie">
-          <label class="sr-only" for="cf-email">E-mail</label>
-          <input id="cf-email" name="email" placeholder=" " type="email" autocomplete="email" inputmode="email" required aria-describedby="cf-legende">
-          <span class="cf-ph" aria-hidden="true"><span><span class="cf-ph-txt">E-mail</span><i class="cf-carre"></i></span></span>
-        </span>
-      </div>
-      <div class="cf-field cf-field--date">
-        <label class="sr-only" for="cf-date">Date</label>
-        <input id="cf-date" name="date" type="text" autocomplete="off" placeholder="Date" readonly aria-describedby="cf-status">
-        <input class="cf-date-natif" type="date" tabindex="-1" aria-hidden="true">
-      </div>
+      <input class="cf-date-natif" type="date" tabindex="-1" aria-hidden="true" hidden>
       <div class="cf-field">
         <label class="sr-only" for="cf-message">Message</label>
         <textarea id="cf-message" name="message" placeholder="Message" rows="6" maxlength="1000" aria-describedby="cf-count"></textarea>
@@ -97,6 +67,6 @@
   <div class="sf-logo" aria-hidden="true"><img src="/img/logo-cr.png" alt="" width="700" height="386" loading="lazy" decoding="async"></div>
 </footer>
 
-<script src="/js/main.js?v=20261222zp"></script>
+<script src="/js/main.js?v=20261222zr"></script>
 </body>
 </html>

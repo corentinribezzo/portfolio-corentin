@@ -331,23 +331,19 @@ new MutationObserver(() => {
         + '<button type="button" class="cf-cal-suiv" aria-label="Mois suivant">' + fl('M1 7h19.5M14.5 1l6 6-6 6') + '</button></span></div>'
         + '<div class="cf-cal-jours" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>'
         + '<div class="cf-cal-grille"></div>';
-      date.closest('.cf-field').after(boite);                    // juste sous la date (mobile) ; placé à droite sur ordinateur
-      const titre = document.createElement('p');                  // « Sélectionner une date. » au-dessus du calendrier
-      titre.className = 'cf-date-titre'; titre.id = 'cf-date-titre'; titre.textContent = 'Sélectionner une date.';
-      boite.before(titre); boite.setAttribute('aria-labelledby', 'cf-date-titre');
+      document.getElementById('cf-phrase').after(boite);          // sous la phrase à trous, ouvert par le trou de la date
       let vue = new Date(today.getFullYear(), today.getMonth(), 1);
       const grille = boite.querySelector('.cf-cal-grille'), prec = boite.querySelector('.cf-cal-prec');
       const placer = () => {                                     // du haut de la case Nom au bas de la case Message
         const em = document.getElementById('cf-nom'), ms = document.getElementById('cf-message'), f = form.getBoundingClientRect();
         const a = em.getBoundingClientRect(), b = ms.getBoundingClientRect();
         boite.style.top = (a.top - f.top) + 'px'; boite.style.height = (b.bottom - a.top) + 'px';
-        titre.style.top = (a.top - f.top - titre.offsetHeight - parseFloat(getComputedStyle(titre).marginBottom)) + 'px';
       };
       const caler = () => {                                      // espace intérieur = celui de la case Nom, sur les 4 côtés
         const mois = boite.querySelector('.cf-cal-mois'), b = [...grille.children].find((x, i) => i % 7 === 0 && +x.dataset.j >= 10);
         if (!b || !b.offsetParent) return;
         const t = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
-        const nom = document.getElementById('cf-nom'), cn = getComputedStyle(nom);
+        const nom = document.getElementById('cf-message'), cn = getComputedStyle(nom);
         const X = parseFloat(cn.paddingLeft) + parseFloat(cn.borderLeftWidth);
         const rangs = [boite.querySelector('.cf-cal-tete'), boite.querySelector('.cf-cal-jours'), grille];
         rangs.forEach(e => e.style.marginLeft = e.style.marginRight = '');
@@ -396,10 +392,13 @@ new MutationObserver(() => {
         const b = e.target.closest('button[data-j]'); if (!b || b.disabled) return;
         const v = z(b.dataset.j) + '/' + z(vue.getMonth() + 1) + '/' + vue.getFullYear();
         date.value = date.value === v ? '' : v;                  // retoucher le jour choisi l'efface
-        efface(date); dessiner();
+        efface(date); dessiner(); window.cfAjuste?.(date); if (date.value) basculer(false);
       });
-      const montrer = () => { if (grand.matches) placer(); else boite.style.top = boite.style.height = titre.style.top = ''; caler(); };
-      boite.hidden = false; dessiner(); montrer();
+      const montrer = () => { if (!boite.hidden) caler(); };
+      boite.hidden = true; dessiner();
+      const basculer = ouvrir => { boite.hidden = !ouvrir; date.setAttribute('aria-expanded', String(ouvrir)); if (ouvrir) { dessiner(); caler(); } };
+      date.addEventListener('click', () => basculer(boite.hidden));
+      date.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculer(boite.hidden); } });
       addEventListener('resize', montrer); grand.addEventListener('change', montrer);
       (document.fonts ? document.fonts.ready : Promise.resolve()).then(montrer);
     }
@@ -420,8 +419,8 @@ new MutationObserver(() => {
         return;
       }
     }
-    const coche = form.querySelector('input[name=sujet]:checked');
-    const subject = (coche ? coche.value + ' — ' : 'Contact — ') + nom.value.trim();
+    const sujet = document.getElementById('cf-sujet')?.value || '';
+    const subject = (sujet ? sujet + ' — ' : 'Contact — ') + nom.value.trim();
     const quand = date && lire(date.value) ? lire(date.value).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
     const body = (quand ? 'Date : ' + quand + '\n\n' : '') + (message.value.trim() ? message.value.trim() + '\n\n' : '') + '— \n' + nom.value.trim() + '\n' + email.value.trim();
     location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
@@ -533,3 +532,21 @@ document.querySelectorAll('.cf-themes').forEach(g => {
     document.querySelectorAll('input[name=sujet]').forEach(r => { r.checked = r.value === btn.dataset.sujet; });
   }));
 });
+
+/* Page Contact : les trous de la phrase s'élargissent à la taille de leur texte (ou de leur indication) */
+(function(){
+  const trous = [...document.querySelectorAll('.cf-trou input, .cf-trou select')];
+  if (!trous.length) return;
+  const c = document.createElement('canvas').getContext('2d');
+  const ajuste = el => {
+    const s = getComputedStyle(el);
+    c.font = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
+    if ('letterSpacing' in c) c.letterSpacing = s.letterSpacing;
+    const txt = el.tagName === 'SELECT' ? el.options[el.selectedIndex].text : (el.value || el.placeholder);
+    el.style.width = Math.ceil(c.measureText(txt).width + 2) + 'px';
+  };
+  window.cfAjuste = ajuste;
+  trous.forEach(el => { ['input', 'change'].forEach(t => el.addEventListener(t, () => ajuste(el))); new MutationObserver(() => ajuste(el)).observe(el, { attributes: true, attributeFilter: ['placeholder', 'class'] }); });
+  const tout = () => trous.forEach(ajuste);
+  tout(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(tout); addEventListener('resize', tout);
+})();
