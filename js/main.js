@@ -407,7 +407,7 @@ new MutationObserver(() => {
     e.preventDefault();
     const [nom, email, message] = fields;
     // Obligatoires : Nom et E-mail. Facultatifs : thème, date, message
-    const bad = [nom, email].filter(f => !f.value.trim() || (f.type === 'email' && !f.checkValidity()));
+    const bad = [nom, email].filter(f => !f.value.trim() || (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.value.trim())));
     fields.forEach(efface); efface(date); status.textContent = '';
     if (bad.includes(nom)) erreur(nom, nom.placeholder, '');           // vide : l'indication reste la même, elle passe en vert
     if (bad.includes(email)) erreur(email, email.placeholder, 'E-mail non valide');
