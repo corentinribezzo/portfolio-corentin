@@ -1251,3 +1251,6 @@ body[data-page=contact] .cf-field--date{display:none}
 .cf-phrase .cf-molette-vue{-webkit-mask-image:none;mask-image:none}
 .cf-phrase .cf-molette-piste>span[aria-selected=false]{opacity:0}
 .cf-phrase .cf-molette-piste{gap:.5em}
+/* pas d'icône de remplissage automatique (Safari, gestionnaires) dans les trous : ils restent du texte */
+.cf-phrase input::-webkit-contacts-auto-fill-button,.cf-phrase input::-webkit-credentials-auto-fill-button,.cf-phrase input::-webkit-strong-password-auto-fill-button,.cf-phrase input::-webkit-caps-lock-indicator{visibility:hidden!important;display:none!important;pointer-events:none!important;width:0!important;margin:0!important}
+.cf-phrase input:-webkit-autofill,.cf-phrase input:-webkit-autofill:focus{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 100px #000 inset;transition:background-color 9999s}
