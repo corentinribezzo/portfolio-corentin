@@ -1265,3 +1265,5 @@ body[data-page=contact] .cf-field--date{display:none}
 .cf-colle:has(.cf-ecrit){white-space:normal}
 .cf-phrase .cf-ecrit .cf-err,.cf-phrase .cf-trou .cf-err{display:none}
 .cf-colle > .cf-err{display:none}
+/* la fenêtre de la molette déborde un peu (à droite, en haut, en bas) sans décaler la phrase : lettres, accents et jambages entiers */
+.cf-phrase .cf-molette-vue{padding:.25em 0 .3em;margin:-.25em -.12em -.3em 0}

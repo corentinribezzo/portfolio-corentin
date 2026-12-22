@@ -608,7 +608,7 @@ document.querySelectorAll('.cf-themes').forEach(g => {
       actif = Math.max(0, Math.min(items.length - 1, i));
       const tr = doux ? '.32s cubic-bezier(.2,.7,.2,1)' : '0s';
       piste.style.transition = 'transform ' + tr; vue.style.transition = 'width ' + tr;
-      vue.style.width = items[actif].offsetWidth + 'px';
+      vue.style.width = items[actif].offsetWidth + parseFloat(getComputedStyle(m).fontSize) * .12 + 'px';  // marge invisible : la dernière lettre n'est plus rognée
       piste.style.transform = 'translate3d(' + (-centre(actif)) + 'px,0,0)';
       choisir(actif);
     };
