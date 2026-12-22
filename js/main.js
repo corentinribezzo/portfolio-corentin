@@ -273,6 +273,9 @@ new MutationObserver(() => {
   const status = form.querySelector('.cf-status');
   const fields = ['cf-nom', 'cf-email', 'cf-message'].map(id => document.getElementById(id));
   fields.forEach(f => f.addEventListener('input', () => f.classList.remove('cf-invalid')));
+  // Bouton Envoyer atténué tant que Nom et E-mail ne sont pas correctement remplis
+  const pret = () => { const [n, e] = fields; form.classList.toggle('pret', !!n.value.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.value.trim())); };
+  fields.slice(0, 2).forEach(f => f.addEventListener('input', pret)); pret();
   // Compteur de caractères du message (limite fixée par maxlength)
   const msg = document.getElementById('cf-message'), count = document.getElementById('cf-count');
   if (msg && count) {

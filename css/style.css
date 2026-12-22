@@ -880,6 +880,10 @@ html{background:#000}
 .cf-submit{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:.7em;
   padding:.8em 1.1em;background:#fff;color:#000;font:inherit;letter-spacing:inherit;transition:opacity .2s}
 .cf-submit:hover{opacity:.8}
+/* Nom ou E-mail pas encore valides : bouton à la même opacité que les zones inactives */
+.contact-form .cf-submit{transition:opacity .25s ease}
+.contact-form:not(.pret) .cf-submit{opacity:.35}
+.contact-form:not(.pret) > .cf-actions{opacity:1!important}
 .cf-submit:focus-visible{outline:1px solid #fff;outline-offset:3px}
 .cf-submit svg{width:1em;height:.65em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .cf-status{margin:0;color:var(--muted)}
