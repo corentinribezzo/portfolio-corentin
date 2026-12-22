@@ -337,8 +337,8 @@ new MutationObserver(() => {
         grille.innerHTML = h;
       };
       const ouvrir = () => { const c = lire(date.value); vue = c && c >= today ? new Date(c.getFullYear(), c.getMonth(), 1) : new Date(today.getFullYear(), today.getMonth(), 1);
-        dessiner(); if (grand.matches) { placer(); } else { boite.style.top = boite.style.height = ''; } boite.hidden = false; cal.setAttribute('aria-expanded', 'true'); };
-      const fermer = () => { boite.hidden = true; cal.setAttribute('aria-expanded', 'false'); };
+        dessiner(); if (grand.matches) { placer(); } else { boite.style.top = boite.style.height = ''; } boite.hidden = false; form.classList.add('cal-ouvert'); cal.setAttribute('aria-expanded', 'true'); };
+      const fermer = () => { boite.hidden = true; form.classList.remove('cal-ouvert'); cal.setAttribute('aria-expanded', 'false'); };
       prec.addEventListener('click', () => { vue = new Date(vue.getFullYear(), vue.getMonth() - 1, 1); dessiner(); });
       boite.querySelector('.cf-cal-suiv').addEventListener('click', () => { vue = new Date(vue.getFullYear(), vue.getMonth() + 1, 1); dessiner(); });
       grille.addEventListener('click', e => {
