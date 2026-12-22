@@ -683,7 +683,10 @@ document.querySelectorAll('.cf-themes').forEach(g => {
     ed.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ed.blur(); } });
     ed.addEventListener('paste', e => { e.preventDefault(); const t = net((e.clipboardData || window.clipboardData).getData('text')); document.execCommand('insertText', false, t); });
     ed.addEventListener('drop', e => e.preventDefault());
-    ed.addEventListener('blur', () => { const v = net(ed.textContent).replace(/\s+/g, ' ').trim(); if (ed.textContent !== v) ed.textContent = v; vers(); });
+    ed.addEventListener('blur', () => { const v = net(ed.textContent).replace(/\s+/g, ' ').trim(); if (ed.textContent !== v) ed.textContent = v; vers();
+      // e-mail : en quittant la case, une adresse mal formée passe en vert tout de suite (sans attendre l'envoi)
+      if (f.type === 'email' && f.value && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.value)) { f.classList.add('cf-invalid'); f.setAttribute('aria-invalid', 'true'); }
+    });
     // le champ caché reçoit le focus (erreur) → on le donne au texte
     f.addEventListener('focus', () => ed.focus());
     const miroir = () => { ed.dataset.ph = f.placeholder; ed.classList.toggle('cf-invalid', f.classList.contains('cf-invalid'));
