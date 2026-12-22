@@ -269,7 +269,7 @@ new MutationObserver(() => {
 (function(){
   const form = document.getElementById('contact-form');
   if (!form) return;
-  const TO = 'contact@corentinribezzo.fr';
+  const TO = 'corentinjpribezzo@gmail.com';   // destinataire des messages du formulaire
   const status = form.querySelector('.cf-status');
   const fields = ['cf-nom', 'cf-email', 'cf-message'].map(id => document.getElementById(id));
   // Erreur affichée DANS la case, en rouge : vide → le libellé devient le message ; mal rempli → le texte passe en rouge + message à droite
