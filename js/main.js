@@ -411,6 +411,11 @@ new MutationObserver(() => {
     fields.forEach(efface); efface(date); status.textContent = '';
     if (bad.includes(nom)) erreur(nom, nom.placeholder, '');           // vide : l'indication reste la même, elle passe en vert
     if (bad.includes(email)) erreur(email, email.placeholder, 'E-mail non valide');
+    // thème et date : à choisir aussi ; pas encore touchés → en vert
+    const mt = document.querySelector('.cf-molette:not(.cf-molette--date)'), dt = document.getElementById('cf-date-txt');
+    const sansTheme = mt && !mt.classList.contains('est-touchee'), sansDate = dt && !document.getElementById('cf-date').value;
+    mt?.classList.toggle('cf-invalid', !!sansTheme); dt?.classList.toggle('cf-invalid', !!sansDate);
+    if (sansTheme) bad.push(mt); if (sansDate) bad.push(dt);
     // une erreur : on remonte à la phrase pour la voir (en haut de page, comme à l'arrivée)
     if (bad.length) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if (date && date.value) {
@@ -607,7 +612,7 @@ document.querySelectorAll('.cf-themes').forEach(g => {
     // pas de défilement natif (Safari le recale sur l'ancien mot) : la piste glisse avec une transformation
     const aller = (i, doux = true) => {
       actif = Math.max(0, Math.min(items.length - 1, i));
-      if (doux) m.classList.add('est-touchee');
+      if (doux) { m.classList.add('est-touchee'); m.classList.remove('cf-invalid'); }
       const tr = doux ? '.32s cubic-bezier(.2,.7,.2,1)' : '0s';
       piste.style.transition = 'transform ' + tr; vue.style.transition = 'width ' + tr;
       vue.style.width = items[actif].offsetWidth + parseFloat(getComputedStyle(m).fontSize) * .12 + 'px';  // marge invisible : la dernière lettre n'est plus rognée
@@ -725,6 +730,7 @@ document.querySelectorAll('.cf-themes').forEach(g => {
     grille.style.setProperty('--rangs', fin / 7);
   };
   const ecrire = () => {
+    txt.classList.remove('cf-invalid');
     if (choisi) { champ.value = z(choisi.getDate()) + '/' + z(choisi.getMonth() + 1) + '/' + choisi.getFullYear(); txt.textContent = champ.value; txt.classList.add('est-choisie'); }
     else { champ.value = ''; txt.textContent = 'JJ/MM/AAAA'; txt.classList.remove('est-choisie'); }
     champ.dispatchEvent(new Event('change', { bubbles: true }));
