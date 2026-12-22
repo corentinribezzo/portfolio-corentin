@@ -616,19 +616,21 @@ document.querySelectorAll('.cf-themes').forEach(g => {
     }, { passive: false });
     // doigt : un glissé = un cran, quelle que soit sa longueur ou sa vitesse
     let tx = 0, ty = 0, sens = null;
-    vue.addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; sens = null; }, { passive: true });
-    vue.addEventListener('touchmove', e => {
+    m.addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; sens = null; }, { passive: true });
+    m.addEventListener('touchmove', e => {
       const t = e.touches[0], dx = t.clientX - tx, dy = t.clientY - ty;
       if (!sens && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) sens = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
       if (sens === 'x') e.preventDefault();
     }, { passive: false });
-    vue.addEventListener('touchend', e => {
+    m.addEventListener('touchend', e => {
       if (sens !== 'x') return;
       const dx = e.changedTouches[0].clientX - tx;
-      if (Math.abs(dx) > 15) aller(actif + (dx < 0 ? 1 : -1));
+      if (Math.abs(dx) > 15) { aller(actif + (dx < 0 ? 1 : -1)); glisse = performance.now(); }
       sens = null;
     });
-    items.forEach((it, k) => it.addEventListener('click', () => aller(k)));
+    // toucher / cliquer : un voisin vient au centre ; le mot du centre passe au suivant (et repart au début après le dernier)
+    let glisse = 0;
+    items.forEach((it, k) => it.addEventListener('click', () => { if (performance.now() - glisse < 400) return; aller(k === actif ? (actif + 1) % items.length : k); }));
     m.addEventListener('keydown', e => {
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); aller(actif + 1); }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); aller(actif - 1); }

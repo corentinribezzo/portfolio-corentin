@@ -1224,7 +1224,7 @@ body[data-page=contact] .cf-field--date{display:none}
 /* texte des trous : même gris que les libellés ; pas de contour au focus */
 .cf-trou input:focus,.cf-molette:focus,.cf-molette:focus-visible{outline:none}
 /* molettes (thème, date) : défilement horizontal, mot choisi au centre, bords en fondu */
-.cf-molette{cursor:grab;-webkit-tap-highlight-color:transparent;align-items:flex-start}
+.cf-molette{cursor:grab;-webkit-tap-highlight-color:transparent;align-items:flex-start;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 /* ligne de base de la molette = celle de ses mots (une zone qui défile n'en donne pas d'elle-même) */
 .cf-strut{align-self:baseline;width:0;line-height:1;padding:.04em 0 .08em;overflow:visible}
 .cf-molette-vue{display:block;position:relative;flex:none;align-self:flex-start;touch-action:pan-y;overflow-x:hidden;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
@@ -1238,3 +1238,8 @@ body[data-page=contact] .cf-field--date{display:none}
 .cf-phrase{--trou-txt:#4d4d4d}
 .cf-trou input,.cf-trou input::placeholder,.cf-molette-piste>span{color:var(--trou-txt)!important}
 .cf-phrase input.cf-invalid,.cf-phrase input.cf-invalid::placeholder{color:#ff5a4f!important}
+
+/* interlignes réglés sur le texte : les rectangles des trous n'écartent plus les lignes */
+.cf-phrase{line-height:1.16}
+.cf-trou{margin-block:-.5em}
+.cf-colle{white-space:nowrap}  /* le point final reste collé à son trou */
