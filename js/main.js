@@ -535,7 +535,7 @@ document.querySelectorAll('.cf-themes').forEach(g => {
 
 /* Page Contact : les trous de la phrase s'élargissent à la taille de leur texte (ou de leur indication) */
 (function(){
-  const trous = [...document.querySelectorAll('.cf-trou input, .cf-trou select')];
+  const trous = [...document.querySelectorAll('.cf-trou input:not(.cf-cache), .cf-trou select')];
   if (!trous.length) return;
   // mesure avec un vrai texte caché (même police, même approche) : exact dans tous les navigateurs, Safari compris
   const miroir = document.createElement('span');
@@ -661,5 +661,29 @@ document.querySelectorAll('.cf-themes').forEach(g => {
     largeur();
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(largeur);
     let lw = innerWidth; addEventListener('resize', () => { if (innerWidth !== lw) { lw = innerWidth; largeur(); } });
+  });
+})();
+
+/* Page Contact : nom et e-mail tapés directement dans la phrase (texte modifiable qui revient à la ligne comme le reste),
+   recopiés dans les vrais champs cachés ; l'indication grise, le rouge d'erreur et les messages suivent ces champs */
+(function(){
+  document.querySelectorAll('.cf-ecrit').forEach(ed => {
+    const f = document.getElementById(ed.dataset.cible);
+    if (!f) return;
+    const net = t => t.replace(/[\r\n\t]+/g, ' ').replace(/\u00a0/g, ' ');
+    const vers = () => { const v = net(ed.textContent); if (!v.trim() && ed.innerHTML) ed.innerHTML = ''; if (f.value !== v.trim()) { f.value = v.trim(); f.dispatchEvent(new Event('input', { bubbles: true })); } };
+    ed.addEventListener('input', vers);
+    ed.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ed.blur(); } });
+    ed.addEventListener('paste', e => { e.preventDefault(); const t = net((e.clipboardData || window.clipboardData).getData('text')); document.execCommand('insertText', false, t); });
+    ed.addEventListener('drop', e => e.preventDefault());
+    ed.addEventListener('blur', () => { const v = net(ed.textContent).replace(/\s+/g, ' ').trim(); if (ed.textContent !== v) ed.textContent = v; vers(); });
+    // le champ caché reçoit le focus (erreur) → on le donne au texte
+    f.addEventListener('focus', () => ed.focus());
+    const miroir = () => { ed.dataset.ph = f.placeholder; ed.classList.toggle('cf-invalid', f.classList.contains('cf-invalid'));
+      if (!f.value && ed.textContent) ed.textContent = ''; };
+    new MutationObserver(miroir).observe(f, { attributes: true, attributeFilter: ['placeholder', 'class'] });
+    // un remplissage par programme (retour arrière du navigateur, etc.)
+    if (f.value) ed.textContent = f.value;
+    miroir();
   });
 })();

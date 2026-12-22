@@ -1256,3 +1256,12 @@ body[data-page=contact] .cf-field--date{display:none}
 .cf-phrase input:-webkit-autofill,.cf-phrase input:-webkit-autofill:focus{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 100px #000 inset;transition:background-color 9999s}
 /* les trous laissent passer les jambages et l'@ (plus de lettres coupées en haut ou en bas) ; l'interligne ne bouge pas */
 .cf-phrase .cf-trou input{height:auto!important;line-height:1.5!important;padding:.2em 0 .3em!important;margin:-.2em 0 -.3em!important;overflow:visible}
+/* nom et e-mail : du vrai texte qui revient à la ligne, le point final reste collé au dernier mot */
+.cf-cache{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden;clip-path:inset(50%)}
+.cf-phrase .cf-ecrit{display:inline;background:none;padding:0;margin:0;line-height:inherit;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;outline:none;caret-color:#fff;cursor:text;-webkit-user-modify:read-write-plaintext-only}
+.cf-phrase .cf-ecrit:empty{display:inline-block;min-width:.1em}
+.cf-phrase .cf-ecrit:empty::before{content:attr(data-ph);color:var(--trou-txt)}
+.cf-phrase .cf-ecrit.cf-invalid,.cf-phrase .cf-ecrit.cf-invalid:empty::before{color:#ff5a4f}
+.cf-colle:has(.cf-ecrit){white-space:normal}
+.cf-phrase .cf-ecrit .cf-err,.cf-phrase .cf-trou .cf-err{display:none}
+.cf-colle > .cf-err{display:none}
