@@ -429,8 +429,21 @@ new MutationObserver(() => {
     const subject = (sujet ? sujet + ' — ' : 'Contact — ') + nom.value.trim();
     const quand = date && lire(date.value) ? lire(date.value).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
     const body = (quand ? 'Date : ' + quand + '\n\n' : '') + (message.value.trim() ? message.value.trim() + '\n\n' : '') + '— \n' + nom.value.trim() + '\n' + email.value.trim();
-    location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-    status.textContent = 'Votre messagerie s’ouvre avec le message prêt à partir.';
+    // envoi direct depuis le site (FormSubmit, gratuit, sans messagerie externe) vers l'adresse de contact
+    const bouton = form.querySelector('.cf-submit'), libelleBouton = bouton.dataset.lib || (bouton.dataset.lib = bouton.textContent);
+    if (form.classList.contains('en-cours')) return;
+    form.classList.add('en-cours'); bouton.textContent = 'Envoi…';
+    const theme = document.querySelector('.cf-molette:not(.cf-molette--date) [aria-selected=true]')?.textContent || '';
+    fetch('https://formsubmit.co/ajax/' + TO, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ _subject: subject, _template: 'table', _replyto: email.value.trim(), _captcha: 'false',
+        Nom: nom.value.trim(), 'E-mail': email.value.trim(), Thème: theme, Date: quand || '—', Message: message.value.trim() || '—' })
+    }).then(r => r.ok ? r.json() : Promise.reject()).then(r => {
+      if (r && String(r.success) === 'false') throw 0;
+      bouton.textContent = 'Envoyé'; status.textContent = 'Message envoyé.';
+    }).catch(() => {
+      bouton.textContent = 'Réessayer'; status.textContent = 'L’envoi n’a pas abouti, réessayez.';
+    }).finally(() => { form.classList.remove('en-cours'); });
   });
 })();
 
