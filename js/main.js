@@ -332,12 +332,16 @@ new MutationObserver(() => {
         + '<div class="cf-cal-jours" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>'
         + '<div class="cf-cal-grille"></div>';
       date.closest('.cf-field').after(boite);                    // juste sous la date (mobile) ; placé à droite sur ordinateur
+      const titre = document.createElement('p');                  // « Sélectionner une date. » au-dessus du calendrier
+      titre.className = 'cf-date-titre'; titre.id = 'cf-date-titre'; titre.textContent = 'Sélectionner une date.';
+      boite.before(titre); boite.setAttribute('aria-labelledby', 'cf-date-titre');
       let vue = new Date(today.getFullYear(), today.getMonth(), 1);
       const grille = boite.querySelector('.cf-cal-grille'), prec = boite.querySelector('.cf-cal-prec');
       const placer = () => {                                     // du haut de la case Nom au bas de la case Message
         const em = document.getElementById('cf-nom'), ms = document.getElementById('cf-message'), f = form.getBoundingClientRect();
         const a = em.getBoundingClientRect(), b = ms.getBoundingClientRect();
         boite.style.top = (a.top - f.top) + 'px'; boite.style.height = (b.bottom - a.top) + 'px';
+        titre.style.top = (a.top - f.top - titre.offsetHeight - parseFloat(getComputedStyle(titre).marginBottom)) + 'px';
       };
       const caler = () => {                                      // espace intérieur = celui de la case Nom, sur les 4 côtés
         const mois = boite.querySelector('.cf-cal-mois'), b = [...grille.children].find((x, i) => i % 7 === 0 && +x.dataset.j >= 10);
@@ -394,7 +398,7 @@ new MutationObserver(() => {
         date.value = date.value === v ? '' : v;                  // retoucher le jour choisi l'efface
         efface(date); dessiner();
       });
-      const montrer = () => { if (grand.matches) placer(); else boite.style.top = boite.style.height = ''; caler(); };
+      const montrer = () => { if (grand.matches) placer(); else boite.style.top = boite.style.height = titre.style.top = ''; caler(); };
       boite.hidden = false; dessiner(); montrer();
       addEventListener('resize', montrer); grand.addEventListener('change', montrer);
       (document.fonts ? document.fonts.ready : Promise.resolve()).then(montrer);
