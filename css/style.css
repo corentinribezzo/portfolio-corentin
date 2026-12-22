@@ -1237,7 +1237,8 @@ body[data-page=contact] .cf-field--date{display:none}
 /* texte des trous (libellés, saisie, molettes) encore plus discret */
 .cf-phrase{--trou-txt:#4d4d4d}
 .cf-trou input,.cf-trou input::placeholder,.cf-molette-piste>span{color:var(--trou-txt)!important}
-.cf-phrase input.cf-invalid,.cf-phrase input.cf-invalid::placeholder{color:#ff5a4f!important}
+.cf-phrase .cf-trou input:not(:placeholder-shown){color:#fff!important;-webkit-text-fill-color:#fff}  /* texte saisi en blanc, indication en gris */
+.cf-phrase input.cf-invalid,.cf-phrase input.cf-invalid::placeholder{color:#ff5a4f!important;-webkit-text-fill-color:#ff5a4f}
 
 /* interlignes réglés sur le texte : les rectangles des trous n'écartent plus les lignes */
 .cf-phrase{line-height:1.16}
