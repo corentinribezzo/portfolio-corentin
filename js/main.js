@@ -23,6 +23,8 @@ if (document.querySelector('.audiences')) {
         b.setAttribute('aria-selected', b === btn);
       });
       if (pitch) pitch.textContent = btn.dataset.pitch || pitches[btn.dataset.aud];
+      /* Page Contact : le filtre choisit le thème du formulaire (« Tout » = aucun thème) */
+      if (btn.dataset.sujet !== undefined) document.querySelectorAll('input[name=sujet]').forEach(r => { r.checked = r.value === btn.dataset.sujet; });
       /* Page Collabs : n'afficher que les projets du filtre choisi */
       document.querySelectorAll('.project-tile[data-cat]').forEach(t => { t.hidden = btn.dataset.aud !== 'tout' && t.dataset.cat !== btn.dataset.aud; });
       if (pitch) { pitch.classList.remove('pitch-in'); void pitch.offsetWidth; pitch.classList.add('pitch-in'); }

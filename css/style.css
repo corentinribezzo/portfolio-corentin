@@ -1168,3 +1168,12 @@ html.cr-pin body.project-page [data-panel="cr"] > #procede.part{background:#fff;
   .cf-cal-grille button.est-fin{display:none}
   .cf-cal-grille button{padding:.45em 0}
 }
+
+/* Page Contact : filtres + phrase en haut (comme l'accueil et Collabs) ; ils remplacent « Sélectionner un thème » */
+body[data-page=contact] .cf-subjects{display:none}
+@media (min-width:821px){
+  body[data-page=contact] .hero{min-height:0;padding:27vh 0 0}
+}
+body[data-page=contact] .hero{padding-bottom:0!important;min-height:0!important}
+body[data-page=contact] .hero h1{margin-bottom:var(--gap-proj,1.925em)}
+body[data-page=contact] .contact-page{padding-top:0!important;margin-top:0!important}

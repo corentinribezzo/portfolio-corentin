@@ -9,7 +9,7 @@
 <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("is-loading")</script>
-<link rel="stylesheet" href="/css/style.css?v=20261222zc">
+<link rel="stylesheet" href="/css/style.css?v=20261222ze">
 <script>/* Au rechargement : ne pas restaurer l'ancienne position (évite le saut causé par l'aimant) */if("scrollRestoration" in history)history.scrollRestoration="manual";</script>
 
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -28,8 +28,19 @@
 </nav>
 
 <main>
+  <section id="intro" class="hero">
+    <div class="hero-content">
+      <div class="audiences" role="tablist" aria-label="Choisissez un thème">
+        <button class="active" role="tab" aria-selected="true" data-aud="tout" data-sujet="" data-pitch="Une idée, un projet ou une simple question ? Écrivez-moi.">Tout</button>
+        <button role="tab" aria-selected="false" data-aud="projet" data-sujet="Projet" data-pitch="Un projet en tête ? Racontez-moi le besoin et le contexte.">Projet</button>
+        <button role="tab" aria-selected="false" data-aud="collab" data-sujet="Collab" data-pitch="Envie de créer ensemble ? Dites-moi ce que vous imaginez.">Collab</button>
+        <button role="tab" aria-selected="false" data-aud="autre" data-sujet="Autre" data-pitch="Une question, un retour ou l’envie d’échanger ? Je vous lis.">Autre</button>
+      </div>
+      <h1 id="pitch" aria-live="polite">Une idée, un projet ou une simple question ? Écrivez-moi.</h1>
+    </div>
+  </section>
   <section class="page-todo contact-page">
-    <h1 class="sr-only">Contact</h1>
+    <h2 class="sr-only">Formulaire de contact</h2>
     <form class="contact-form" id="contact-form" action="mailto:contact@corentinribezzo.fr" method="post" enctype="text/plain" novalidate>
       <fieldset class="cf-subjects" aria-describedby="cf-status">
         <legend class="cf-prompt">Sélectionner un thème.</legend>
@@ -78,6 +89,6 @@
   <div class="sf-logo" aria-hidden="true"><img src="/img/logo-cr.png" alt="" width="700" height="386" loading="lazy" decoding="async"></div>
 </footer>
 
-<script src="/js/main.js?v=20261222zc"></script>
+<script src="/js/main.js?v=20261222zd"></script>
 </body>
 </html>
