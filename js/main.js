@@ -280,13 +280,35 @@ new MutationObserver(() => {
     const upd = () => { count.textContent = msg.value.length + ' / ' + max; count.classList.toggle('is-full', msg.value.length >= max - 10); };
     msg.addEventListener('input', upd); upd();
   }
-  // Date (facultative) : « Date » en gris tant qu'elle est vide ; pas de date passée
+  // Date (facultative) : on tape les chiffres, les « / » se placent seuls (jj/mm/aaaa : après 2 chiffres on passe au
+  // mois, puis à l'année) ; le calendrier à droite ouvre le sélecteur du système ; pas de date passée
   const date = document.getElementById('cf-date');
+  const natif = form.querySelector('.cf-date-natif'), cal = form.querySelector('.cf-date-cal');
+  const z = n => String(n).padStart(2, '0');
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const lire = v => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v); if (!m) return null;
+    const d = new Date(+m[3], +m[2] - 1, +m[1]); return d.getDate() === +m[1] && d.getMonth() === +m[2] - 1 ? d : null; };
   if (date) {
-    const z = n => String(n).padStart(2, '0'), d = new Date();
-    date.min = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
-    const vide = () => date.parentElement.classList.toggle('is-vide', !date.value);
-    ['input', 'change', 'blur'].forEach(t => date.addEventListener(t, vide)); vide();
+    date.addEventListener('input', e => {
+      const effacement = e.inputType && e.inputType.startsWith('delete');
+      let d = date.value.replace(/\D/g, '').slice(0, 8);
+      if (d.length === 1 && +d > 3) d = '0' + d;                          // « 5 » → « 05 »
+      if (d.length === 3 && +d[2] > 1) d = d.slice(0, 2) + '0' + d[2];    // mois « 7 » → « 07 »
+      let v = d.slice(0, 2);
+      if (d.length > 2 || (d.length === 2 && !effacement)) v += '/' + d.slice(2, 4);
+      if (d.length > 4 || (d.length === 4 && !effacement)) v += '/' + d.slice(4, 8);
+      date.value = v; date.classList.remove('cf-invalid');
+    });
+    if (natif) {
+      natif.min = today.getFullYear() + '-' + z(today.getMonth() + 1) + '-' + z(today.getDate());
+      natif.addEventListener('change', () => {
+        const [y, m, d] = natif.value.split('-'); if (y) { date.value = d + '/' + m + '/' + y; date.classList.remove('cf-invalid'); }
+      });
+      cal?.addEventListener('click', () => {
+        const d = lire(date.value); if (d) natif.value = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+        try { natif.showPicker(); } catch (err) { natif.focus(); natif.click(); }
+      });
+    }
   }
   form.addEventListener('submit', e => {
     e.preventDefault();
@@ -306,9 +328,17 @@ new MutationObserver(() => {
       bad[0].focus();
       return;
     }
+    if (date && date.value) {
+      const d = lire(date.value);
+      if (!d || d < today) {
+        date.classList.add('cf-invalid');
+        status.textContent = !d ? 'La date doit s’écrire jj/mm/aaaa.' : 'La date est déjà passée.';
+        date.focus(); return;
+      }
+    }
     const sujet = form.querySelector('input[name=sujet]:checked').value;
     const subject = sujet + ' — ' + nom.value.trim();
-    const quand = date && date.value ? new Date(date.value + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    const quand = date && lire(date.value) ? lire(date.value).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
     const body = (quand ? 'Date : ' + quand + '\n\n' : '') + message.value.trim() + '\n\n— \n' + nom.value.trim() + '\n' + email.value.trim();
     location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     status.textContent = 'Votre messagerie s’ouvre avec le message prêt à partir.';
