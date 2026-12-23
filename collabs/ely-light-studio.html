@@ -9,7 +9,7 @@
 <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("is-loading")</script>
-<link rel="stylesheet" href="/css/style.css?v=20261223zi">
+<link rel="stylesheet" href="/css/style.css?v=20261223zj">
 
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/favicon-32.png">
@@ -19,6 +19,7 @@
 
 <a class="back-link" href="/collabs" aria-label="Retour aux collabs"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M21 7H1.5M7.5 1L1.5 7l6 6"/></svg></a>
 <a class="contact-icon" href="/contact" aria-label="Contact"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="1.5"/><path d="M1.8 2l10.2 8 10.2-8"/></svg></a>
+<button class="search-toggle" type="button" aria-label="Rechercher" aria-expanded="false" aria-controls="search-panel"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.6" cy="7.6" r="6.6"/><path d="M12.4 12.4l4.7 4.7"/></svg></button>
 <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="side-nav"><span></span><span></span></button>
 <nav class="side-nav" id="side-nav" aria-label="Menu">
   <a href="/">Accueil</a>
@@ -28,17 +29,17 @@
   <button class="theme-toggle" type="button">Mode clair</button>
 </nav>
 
-<main>
+<main data-recherche="Ely Light Studio" data-lieu="Collabs" data-mots="elise photographe photographie photo photos studio portrait portraits musée galerie client">
   <header class="project-head">
     <div class="project-logo"><h1 class="sr-only">Ely Light Studio</h1><img src="/img/logo-els.svg" alt="Logo Ely Light Studio"></div>
     <div class="project-info">
-      <p class="project-desc">Photographe d’exception, Elise Rouget pense la photographie comme une exposition. Sur le site comme sur la carte de visite, l’espace est laissé libre pour que chaque image respire. Le blanc devient un mur de galerie, la mise en page un accrochage. C’est le vide qui donne au contenu sa valeur.<br><a class="project-link" href="https://elylightstudio.fr" target="_blank" rel="noopener">elylightstudio.fr</a></p>
+      <p class="project-desc">Photographe d’exception, Elise Rouget pense la photographie comme une exposition. Sur le site comme sur la carte de visite, l’espace est laissé libre pour que chaque image respire. Le blanc devient un mur de galerie, la mise en page un accrochage. C’est le vide qui donne au contenu sa valeur.<br><a class="project-link" href="https://elylightstudio.fr" target="_blank" rel="noopener" data-recherche="elylightstudio.fr" data-extrait="Voir le site en ligne." data-mots="site web internet url lien visiter ely">elylightstudio.fr</a></p>
     </div>
   </header>
 
   <section class="projects">
     <div class="project-panel" data-panel="ely">
-      <div class="case-row part" id="site">
+      <div class="case-row part" id="site" data-recherche="Site web" data-extrait="Présentation, Boudoir, Espaces, Portraits, Rencontres et Sport." data-alias="site internet" data-mots="webdesign maquette interface ui page photos">
         <img decoding="async" class="reveal" src="/img/ely-presentation.jpg" alt="Ely Light Studio — page Présentation">
         <img decoding="async" class="reveal" src="/img/ely-boudoir.jpg" alt="Ely Light Studio — page Boudoir, avec le témoignage de Charlène">
         <img decoding="async" class="reveal" src="/img/ely-espaces.jpg" alt="Ely Light Studio — page Espaces, Architecture">
@@ -46,7 +47,7 @@
         <img decoding="async" class="reveal" src="/img/ely-rencontres.jpg" alt="Ely Light Studio — page Rencontres, Beauté">
         <img decoding="async" class="reveal" src="/img/ely-sport.jpg" alt="Ely Light Studio — page Sport">
       </div>
-      <div class="ely-cards part" id="mockups">
+      <div class="ely-cards part" id="mockups" data-recherche="Cartes de visite" data-mots="mockup mockups impression imprimé print papier supports">
         <img decoding="async" class="card-img reveal" src="/img/ely-carte-recto.jpg" alt="Carte de visite Ely Light Studio, recto : Photographie professionnelle élégante premium">
         <img decoding="async" class="card-img reveal" src="/img/ely-carte-verso.jpg" alt="Carte de visite Ely Light Studio, verso : site, Instagram, téléphone et e-mail">
       </div>
@@ -55,7 +56,7 @@
 </main>
 
 <footer class="site-footer">
-  <section class="sf-projet" aria-label="À propos du projet">
+  <section class="sf-projet" id="projet" aria-label="À propos du projet" data-recherche="Le projet" data-mots="figma brief contexte outils logiciels">
     <h2 class="sf-titre">Le projet</h2>
     <dl class="sf-blocs">
       <div><dt>Pourquoi</dt><dd>Elise Rouget pense la photographie comme une exposition. Son site et sa carte de visite devaient le dire avant même la première image.</dd></div>
@@ -76,6 +77,7 @@
 </footer>
 
 
-<script src="/js/main.js?v=20261223zh"></script>
+<script src="/js/main.js?v=20261223zi"></script>
+<script src="/js/recherche.js?v=1" defer></script>
 </body>
 </html>

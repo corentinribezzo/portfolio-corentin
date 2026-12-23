@@ -9,7 +9,7 @@
 <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("is-loading")</script>
-<link rel="stylesheet" href="/css/style.css?v=20261223zi">
+<link rel="stylesheet" href="/css/style.css?v=20261223zj">
 
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/favicon-32.png">
@@ -19,6 +19,7 @@
 
 <a class="back-link" href="/collabs" aria-label="Retour aux collabs"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M21 7H1.5M7.5 1L1.5 7l6 6"/></svg></a>
 <a class="contact-icon" href="/contact" aria-label="Contact"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="1.5"/><path d="M1.8 2l10.2 8 10.2-8"/></svg></a>
+<button class="search-toggle" type="button" aria-label="Rechercher" aria-expanded="false" aria-controls="search-panel"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.6" cy="7.6" r="6.6"/><path d="M12.4 12.4l4.7 4.7"/></svg></button>
 <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="side-nav"><span></span><span></span></button>
 <nav class="side-nav" id="side-nav" aria-label="Menu">
   <a href="/">Accueil</a>
@@ -28,17 +29,17 @@
   <button class="theme-toggle" type="button">Mode clair</button>
 </nav>
 
-<main>
+<main data-recherche="Noctalis" data-lieu="Collabs" data-mots="agence digitale narbonne identité visuelle branding stage client">
   <header class="project-head">
     <div class="project-logo"><h1 class="sr-only">Noctalis</h1><img src="/img/logo-noctalis.svg" alt="Logo Noctalis"></div>
     <div class="project-info">
-      <p class="project-desc">Dès le premier regard, Noctalis affirme son caractère. Les contrastes sont francs, la composition précise. Au fil de la visite, les détails du studio laissent place aux portraits de l’équipe. C’est cette présence humaine qui reste en mémoire.<br><a class="project-link" href="https://noctalis.digital" target="_blank" rel="noopener">noctalis.digital</a></p>
+      <p class="project-desc">Dès le premier regard, Noctalis affirme son caractère. Les contrastes sont francs, la composition précise. Au fil de la visite, les détails du studio laissent place aux portraits de l’équipe. C’est cette présence humaine qui reste en mémoire.<br><a class="project-link" href="https://noctalis.digital" target="_blank" rel="noopener" data-recherche="noctalis.digital" data-extrait="Voir le site en ligne." data-mots="site web internet url lien visiter">noctalis.digital</a></p>
     </div>
   </header>
 
   <section class="projects">
     <div class="project-panel" data-panel="noctalis">
-      <div class="part" id="identite">
+      <div class="part" id="identite" data-recherche="Logo" data-mots="identité visuelle monogramme symbole marque quadrillage grille construction zone de protection déclinaisons">
       <figure class="logo-analysis reveal">
         <img class="logo-variations" src="/img/variations-fond-noctalis.svg" alt="Zone de protection du logo Noctalis et ses déclinaisons sur fond blanc, vert, gris et noir">
         <div class="logo-col">
@@ -51,19 +52,19 @@
         </div>
       </figure>
 
-      <div class="type-part">
+      <div class="type-part" id="typographies" data-recherche="Typographies" data-alias="police, polices, typo" data-mots=" fonte fontes font caractère caractères lettres">
         <img decoding="async" class="type-specimen reveal" src="/img/typographie-noctalis.svg" data-src-dark="/img/typographie-noctalis.svg" data-src-light="/img/typographie-noctalis-clair.svg?v=1797014588" alt="Typographies Noctalis : Poppins (Light, Regular, SemiBold) pour les textes, Funnel Display (Regular, Bold, ExtraBold) pour les titres">
       </div>
       </div>
 
-      <div class="case-row part" id="site">
+      <div class="case-row part" id="site" data-recherche="Site web" data-extrait="Accueil, services, matériel et équipe." data-alias="site internet" data-mots="webdesign maquette interface ui page équipe">
         <img decoding="async" class="reveal" src="/img/noctalis-hero.jpg" alt="Noctalis — accueil « Propulser vos projet. »">
         <img decoding="async" class="reveal" src="/img/noctalis-services.jpg" alt="Noctalis à votre service : cadrage, conception, visibilité, pilotage">
         <img decoding="async" class="reveal" src="/img/noctalis-materiel.jpg" alt="Matériel de pro : caméras 4K, set éclairage, micro">
         <img decoding="async" class="reveal" src="/img/noctalis-leaders.jpg" alt="Leaders innovants : Thomas Milhau, co-fondateur">
       </div>
 
-      <div class="card-study part" id="mockups">
+      <div class="card-study part" id="mockups" data-recherche="Cartes de visite" data-mots="mockup mockups impression imprimé print papier supports qr-code">
         <div class="diag-pair reveal">
           <img decoding="async" class="card-diagram" src="/img/explication-recto.svg" alt="Schéma annoté du recto : rayon ergonomique, zone de marque, bloc de coordonnées, zone de préhension">
           <img decoding="async" class="card-diagram" src="/img/explication-verso.svg" alt="Schéma annoté du verso : zone de respiration, ancrage inférieur, accès direct, URL contextualisé">
@@ -85,7 +86,7 @@
 </main>
 
 <footer class="site-footer">
-  <section class="sf-projet" aria-label="À propos du projet">
+  <section class="sf-projet" id="projet" aria-label="À propos du projet" data-recherche="Le projet" data-mots="figma brief contexte outils logiciels couleurs couleur palette">
     <h2 class="sf-titre">Le projet</h2>
     <dl class="sf-blocs">
       <div><dt>Pourquoi</dt><dd>Noctalis est l’agence digitale de Narbonne où j’ai passé six mois de stage. Une agence qui construit l’image des autres devait d’abord affirmer la sienne.</dd></div>
@@ -106,6 +107,7 @@
 </footer>
 
 
-<script src="/js/main.js?v=20261223zh"></script>
+<script src="/js/main.js?v=20261223zi"></script>
+<script src="/js/recherche.js?v=1" defer></script>
 </body>
 </html>

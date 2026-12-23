@@ -1,0 +1,345 @@
+/* Recherche sur tout le site : la loupe de la barre du haut.
+   1) le moteur : compare ce qui est tapé (même incomplet, mal accentué ou mal orthographié) à l'index du site ;
+   2) le panneau : se déroule comme le menu, avec le champ puis les suggestions, la plus proche en premier.
+   L'index (js/recherche-index.json) est tiré des pages elles-mêmes à chaque mise en ligne : voir tools/index-recherche.mjs.
+   Tout se passe dans le navigateur : rien de ce qui est tapé n'est envoyé. */
+
+/* ============================== 1) Le moteur ============================== */
+const RechercheMoteur = (() => {
+  /* minuscules, sans accents */
+  const plat = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/æ/g, 'ae');
+  /* mots d'un texte ; un mot composé compte aussi en un seul morceau (t-shirt → t, shirt, tshirt) */
+  const mots = s => {
+    const out = [];
+    for (const [m] of plat(s).matchAll(/[a-z0-9]+(?:[-./@][a-z0-9]+)*/g)) {
+      const p = m.split(/[^a-z0-9]+/);
+      out.push(...p);
+      if (p.length > 1) out.push(p.join(''));
+    }
+    return out;
+  };
+  const colle = s => plat(s).replace(/[^a-z0-9]+/g, '');
+  /* petits mots qui n'aident pas à trouver (« comment te contacter » → contacter) */
+  const VIDES = new Set(('a au aux avec c ce ces cet cette comment d dans de des du elle en es est et eu il ils j je l la le les leur lui m ma mais me mes moi mon n ne nos notre nous on ou par pas pour qu que quel quelle quels quelles qui quoi s sa se ses son sont sur t ta te tes toi ton tu un une vos votre vous y '
+    + 'ai as avoir faire fait peut peux puis dois cherche chercher trouver trouve voir veux voudrais aimerais savoir montre montrer the of and to my').split(' '));
+  /* le son d'un mot, à la française : fotografe ~ photographe, kolab ~ collabs, noktalis ~ noctalis */
+  const son = m => m.replace(/ph/g, 'f').replace(/eau|au/g, 'o').replace(/ai|ei/g, 'e').replace(/qu|q|ck/g, 'k').replace(/c(?=[eiy])/g, 's')
+    .replace(/ch/g, '#').replace(/c/g, 'k').replace(/y/g, 'i').replace(/z/g, 's').replace(/h/g, '').replace(/(.)\1+/g, '$1');
+
+  /* fautes de frappe : nombre d'erreurs entre ce qui est tapé et le début d'un mot (lettre en trop, oubliée, changée,
+     ou deux lettres inversées). Renvoie 9 au-delà de la tolérance. */
+  const ecart = (q, w, max) => {
+    const n = q.length, L = Math.min(w.length, n + max);
+    if (L < n - max) return 9;
+    let a = null, b = Array.from({ length: L + 1 }, (_, j) => j);
+    for (let i = 1; i <= n; i++) {
+      const c = [i]; let mini = i;
+      for (let j = 1; j <= L; j++) {
+        let v = Math.min(b[j] + 1, c[j - 1] + 1, b[j - 1] + (q[i - 1] === w[j - 1] ? 0 : 1));
+        if (a && j > 1 && q[i - 1] === w[j - 2] && q[i - 2] === w[j - 1]) v = Math.min(v, a[j - 2] + 1);
+        c.push(v); if (v < mini) mini = v;
+      }
+      if (mini > max) return 9;
+      a = b; b = c;
+    }
+    let m = 9;
+    for (let j = Math.max(0, n - max); j <= L; j++) m = Math.min(m, b[j]);
+    return m <= max ? m : 9;
+  };
+  const tolerance = q => q.length < 4 ? 0 : q.length < 8 ? 1 : 2;
+
+  /* à quel point un mot de l'index répond à un mot tapé : 1 = le même, 0 = rien à voir */
+  const accord = (q, w, souple) => {
+    if (w === q) return 1;
+    if (w.startsWith(q)) return .82 + .13 * q.length / w.length;                              // frappe en cours : noct… → noctalis
+    if (w.length > 3 && q.length === w.length + 1 && q.startsWith(w)) return .8;               // pluriel : logos → logo
+    if (q.length > 3 && w.includes(q)) return .45;
+    if (!souple || q.length < 4 || w.length < 3) return 0;
+    if (w.length > 3 && q.startsWith(w) && q.length - w.length < 5) return .72;               // photographies → photographie, blenders…
+    const sq = son(q);
+    if (sq.length > 2 && son(w).startsWith(sq)) return .62;
+    const max = tolerance(q), d = w[0] === q[0] || w[1] === q[0] || w[0] === q[1] || son(w)[0] === sq[0] ? ecart(q, w, max) : 9;
+    return d === 1 ? .56 : d === 2 ? .4 : 0;
+  };
+
+  const POIDS = { t: 10, a: 10, m: 7, l: 5, g: 3, x: 2.6 };                                  // titre, autres noms, mots proches, lieu, mots du lieu, texte
+  const prepare = index => index.map((e, i) => {
+    const lieu = !e.p && index.find(p => p.p && p.t === e.l);
+    return {
+      ...e, i, dehors: /^https?:/.test(e.u),
+      c: { t: mots(e.t), a: (e.a || []).flatMap(mots).filter(w => !VIDES.has(w) || w.length > 3), m: mots(e.m || ''), l: mots(e.l), g: lieu ? mots(lieu.m || '') : [], x: mots(e.x + ' ' + (e.y || '')) },
+      noms: [e.t, ...(e.a || [])].map(n => ({ entier: colle(n), utile: mots(n).filter(m => !VIDES.has(m)).join('') || colle(n) }))
+    };
+  });
+
+  /* ce qui est tapé → [{ entrée, score }], du plus proche au plus lointain */
+  const classer = (prets, saisie) => {
+    const tout = mots(saisie), serre = colle(saisie);
+    if (!serre) return [];
+    let q = [...new Set(plat(saisie).split(/[^a-z0-9]+/).filter(Boolean))];
+    const utiles = q.filter(m => !VIDES.has(m) && (m.length > 1 || q.length === 1));
+    // « t shirt », « e mail » : une lettre seule se recolle au mot suivant
+    const paires = q.flatMap((m, k) => m.length === 1 && q[k + 1] ? [m + q[k + 1]] : []);
+    if (utiles.length) q = utiles.filter(m => !paires.some(p => p.slice(1) === m)).concat(paires);
+    if (!q.length) q = [serre];
+    // un mot qui existe tel quel (ou dont c'est le début) quelque part sur le site n'est pas une faute de frappe
+    const juste = new Set(q.filter(m => prets.some(e => Object.keys(POIDS).some(k => e.c[k].some(w => w === m || (m.length > 2 && w.startsWith(m)))))));
+    const res = [];
+    for (const e of prets) {
+      let somme = 0, vus = 0, precis = 0;
+      for (const m of q) {
+        let best = 0, champ = '';
+        for (const k in POIDS) {
+          if (k === 'x' && m.length < 3) continue;                                             // une ou deux lettres : pas dans les textes,
+          const p = POIDS[k] * (m.length < 3 && (k === 'a' || k === 'm' || k === 'g') ? .5 : 1); // et peu dans les mots qui ne se voient pas
+          for (let n = 0; n < e.c[k].length; n++) {
+            const v = accord(m, e.c[k][n], k !== 'x' && !juste.has(m)) * p * (k === 't' && n > 1 ? .94 : 1);
+            if (v > best) { best = v; champ = k; }
+          }
+        }
+        if (best) { somme += best; vus++; if (champ !== 'x') precis++; }
+      }
+      // nom entier tapé d'une traite, avec ou sans espaces : elylight → Ely Light Studio, mentionsle → Mentions légales
+      let nom = 0;
+      for (const { entier, utile } of e.noms) {
+        if (entier === serre || utile === q.join('')) nom = Math.max(nom, 9);
+        else if (serre.length > 1 && (entier.startsWith(serre) || utile.startsWith(q.join('')))) nom = Math.max(nom, 4);
+      }
+      if (nom && !vus) { somme = 6; vus = q.length; precis = q.length; }
+      if (!vus) continue;
+      const part = vus / q.length;
+      let score = somme / q.length * part + nom * (part === 1 ? 1 : .3) + (e.p && q.length === 1 ? 1.4 : 0) * part - (e.dehors && nom < 9 ? 1.6 : 0);
+      if (part < 1) score *= .55;                                                              // une partie seulement des mots tapés
+      res.push({ e, score, complet: part === 1, precis: precis > 0 });
+    }
+    return res.sort((a, b) => b.score - a.score || a.e.i - b.e.i);
+  };
+
+  /* la meilleure réponse, puis de quoi compléter : autres correspondances, puis ce qui l'entoure sur la même page */
+  const chercher = (prets, saisie, max = 5) => {
+    const r = classer(prets, saisie);
+    if (!r.length) return [];
+    const haut = r[0].score, pris = [];
+    const ajoute = e => {
+      if (pris.length < max && !pris.some(p => p.u === e.u || (p.t === e.t && p.l === e.l))) pris.push(e);
+    };
+    r.filter(x => x.score >= haut * .24).forEach(x => ajoute(x.e));
+    const un = r[0].e, groupe = un.p ? un.t : un.l, page = un.u.split('#')[0];
+    if (groupe) prets.filter(e => e !== un && ((e.p && e.t === groupe) || e.l === groupe || e.u.split('#')[0] === page)).forEach(ajoute);
+    return pris;
+  };
+
+  /* le passage qui répond à la recherche, avec les mots trouvés repérés : [[texte, trouvé ?], …]
+     Pour une page, on le cherche aussi dans ses parties (« stage » → la phrase de « Le projet » qui en parle). */
+  const extrait = (prets, e, saisie, long = 118) => {
+    const tapes = plat(saisie).split(/[^a-z0-9]+/).filter(Boolean), q = tapes.filter(m => m.length > 1 && !VIDES.has(m));
+    const reperes = (x, souple) => {
+      // (seuls œ et æ changent la longueur d'un texte une fois sans accents : on compare alors tel quel)
+      const p = plat(x), calque = p.length === x.length ? p : x.toLowerCase();
+      const repond = mot => q.some(k => k.length < 3 ? k === plat(mot) : accord(k, plat(mot), souple) >= .56), out = [];   // (deux lettres : le mot exact)
+      for (const m of calque.matchAll(/[a-z0-9\u00c0-\u024f]+(?:-[a-z0-9\u00c0-\u024f]+)*/g)) {
+        if (repond(m[0].replace(/-/g, ''))) { out.push([m.index, m.index + m[0].length]); continue; }                    // « tshirt » → T-shirt, en entier
+        for (const n of m[0].matchAll(/[^-]+/g)) if (repond(n[0])) out.push([m.index + n.index, m.index + n.index + n[0].length]);
+      }
+      // « mise en page » : deux mots trouvés, séparés seulement par un petit mot tapé lui aussi, ne font qu'un
+      return out.reduce((l, r) => {
+        const d = l[l.length - 1];
+        if (d && plat(x.slice(d[1], r[0])).split(/[^a-z0-9]+/).filter(Boolean).every(m => tapes.includes(m)) && !/[.,;:!?]/.test(x.slice(d[1], r[0]))) d[1] = r[1]; else l.push([...r]);
+        return l;
+      }, []);
+    };
+    const parNom = q.length && q.every(k => [...e.c.t, ...e.c.a].some(w => accord(k, w, true) >= .56));
+    const page = e.u.split('#')[0], textes = [e, ...(e.p ? prets.filter(p => p !== e && p.l === e.t && p.u.startsWith(page + '#')) : [])].map(p => p.x).filter(Boolean);
+    let x = textes[0] || '', trouve = [];
+    for (const souple of [false, true]) {
+      if (trouve.length || !q.length) break;
+      for (const t of textes) { const r = reperes(t, souple); if (r.length) { x = t; trouve = r; break; } }
+    }
+    if (parNom && textes[0]) { x = textes[0]; trouve = reperes(x, false); }
+    if (!x) return [];
+    let de = 0;
+    if (!parNom && trouve.length && trouve[0][0] > long * .62) {
+      // le mot est loin dans le texte : on part du début de la phrase où il arrive le plus tôt, sinon d'un peu avant lui
+      const debut = k => { let d = 0; for (const m of x.slice(0, k).matchAll(/(\S*)[.!?…] /g)) if (m[1] !== 'cr') d = m.index + m[0].length; return d; };   // (« cr. » n'est pas une fin de phrase)
+      const [k] = trouve.map(r => r[0]).sort((a, b) => (a - debut(a)) - (b - debut(b)) || a - b);
+      de = k - debut(k) < long * .62 ? debut(k) : Math.max(0, x.lastIndexOf(' ', k - long * .34) + 1);
+    }
+    const a = x.length - de > long * 1.9 ? x.lastIndexOf(' ', de + long * 1.9) : x.length;
+    const out = []; let k = de;
+    for (const [s, f] of trouve) { if (s < de || f > a) continue; if (s > k) out.push([x.slice(k, s), false]); out.push([x.slice(s, f), true]); k = f; }
+    out.push([x.slice(k, a), false]);
+    if (de > 0 && !/[.!?] $/.test(x.slice(0, de))) out.unshift(['… ', false]);
+    if (a < x.length) out.push(['…', false]);
+    return out.filter(o => o[0]);
+  };
+  return { prepare, classer, chercher, extrait, plat };
+})();
+
+/* ============================== 2) Le panneau ============================== */
+if (typeof document !== 'undefined') (() => {
+  const corps = document.body, loupe = document.querySelector('.search-toggle'), croix = document.querySelector('.menu-toggle');
+  if (!loupe || !croix) return;
+  const mobile = matchMedia('(max-width:820px)'), calme = matchMedia('(prefers-reduced-motion:reduce)');
+  const cree = (balise, classe, texte) => { const n = document.createElement(balise); if (classe) n.className = classe; if (texte) n.textContent = texte; return n; };
+
+  const panneau = cree('div', 'search-panel');
+  panneau.id = 'search-panel';
+  panneau.innerHTML = '<div class="search-fond"></div><div class="search-in"><form class="search-form" role="search" action="/">'
+    + '<input class="search-champ" type="search" name="recherche" placeholder="Rechercher" aria-label="Rechercher sur le site" role="combobox" aria-autocomplete="list"'
+    + ' aria-expanded="false" aria-controls="search-list" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="80">'
+    + '</form><p class="search-rien" hidden></p><div class="search-list" id="search-list" role="listbox" aria-label="Suggestions"></div>'
+    + '<p class="sr-only" role="status"></p></div>';
+  panneau.inert = true;
+  loupe.after(panneau);                                        // juste après la loupe : l'ordre de tabulation reste logique
+  const dedans = panneau.lastChild, formulaire = panneau.querySelector('form'), champ = panneau.querySelector('input'),
+    rien = panneau.querySelector('.search-rien'), liste = panneau.querySelector('.search-list'), annonce = panneau.querySelector('[role=status]');
+
+  /* L'index n'est chargé que quand on s'approche de la loupe (rien à télécharger pour qui ne cherche pas) */
+  let prets = null, attente = null, ouvert = false, actif = 0, finT = 0, annonceT = 0;
+  const charger = () => attente = attente || fetch('/js/recherche-index.json')
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(j => { prets = RechercheMoteur.prepare(j); if (ouvert) suggerer(); })
+    .catch(() => { attente = null; });
+  ['pointerenter', 'pointerdown', 'focus'].forEach(t => loupe.addEventListener(t, charger));
+
+  /* Le fond descend jusqu'au bas du contenu (--h), sans passer sous le clavier du téléphone : au-delà, les suggestions défilent */
+  const mesurer = () => {
+    const v = window.visualViewport, place = Math.max(200, Math.round(v ? v.height + v.offsetTop : innerHeight));
+    dedans.style.maxHeight = 'none';
+    const h = dedans.offsetHeight, longue = h > place;
+    dedans.style.maxHeight = longue ? place + 'px' : '';
+    panneau.classList.toggle('est-longue', longue);
+    panneau.style.setProperty('--h', Math.min(h, place) + 'px');
+  };
+
+  /* ---------- les suggestions ---------- */
+  const activer = k => {
+    actif = k;
+    [...liste.children].forEach((n, i) => { n.classList.toggle('est-active', i === k); n.setAttribute('aria-selected', String(i === k)); });
+  };
+  const ligne = e => {
+    const a = cree('a', 'search-item est-neuve');
+    a.dataset.cle = e.u + ' ' + e.t; a.href = e.u; a.tabIndex = -1; a.setAttribute('role', 'option');
+    if (/^https?:|\.pdf$/.test(e.u)) { a.target = '_blank'; a.rel = 'noopener'; }
+    a.append(cree('span', 'search-titre', e.t)); a.append(' ');
+    if (e.l) a.append(cree('span', 'search-lieu', e.l));
+    a.addEventListener('animationend', () => a.classList.remove('est-neuve'));
+    return a;
+  };
+  /* la meilleure réponse montre en plus le passage qui répond à la recherche */
+  const passage = (a, morceaux) => {
+    let p = a.querySelector('.search-extrait');
+    if (!morceaux.length) { p?.remove(); return; }
+    if (!p) { p = cree('span', 'search-extrait'); a.append(' ', p); }
+    p.replaceChildren(...morceaux.map(([texte, trouve]) => trouve ? cree('mark', '', texte) : texte));
+  };
+  const montrer = (r, saisie) => {
+    // les lignes déjà affichées restent en place : seules les nouvelles apparaissent, une à une
+    const deja = new Map([...liste.children].map(n => [n.dataset.cle, n]));
+    let ici = liste.firstElementChild, neuves = 0;
+    r.forEach((e, k) => {
+      let a = deja.get(e.u + ' ' + e.t);
+      if (!a) { a = ligne(e); a.style.setProperty('--n', neuves++); }
+      if (a === ici) ici = ici.nextElementSibling; else liste.insertBefore(a, ici);
+      a.id = 'search-item-' + k;
+      passage(a, k ? [] : e.reponse || RechercheMoteur.extrait(prets, e, saisie));
+    });
+    while (ici) { const suivante = ici.nextElementSibling; ici.remove(); ici = suivante; }
+    champ.setAttribute('aria-expanded', String(!!r.length)); champ.removeAttribute('aria-activedescendant');
+    if (r.length) activer(0);
+  };
+  const suggerer = () => {
+    const saisie = champ.value.trim();
+    if (!saisie || !prets) { rien.hidden = true; montrer([], ''); mesurer(); dire(''); return; }
+    let r = RechercheMoteur.chercher(prets, saisie);
+    rien.hidden = !!r.length;
+    if (!r.length) {                                            // rien trouvé : on propose de poser la question
+      rien.textContent = `Aucun résultat pour « ${saisie} ».`;
+      r = prets.filter(e => e.u === '/contact').map(e => ({ ...e, reponse: [['Posez-moi directement la question.', false]] }));
+    }
+    montrer(r, saisie); mesurer();
+    dire(rien.hidden ? `${r.length} suggestion${r.length > 1 ? 's' : ''}. La plus proche : ${r[0].t}${r[0].l ? ', ' + r[0].l : ''}.` : rien.textContent);
+  };
+  const dire = t => { clearTimeout(annonceT); annonceT = setTimeout(() => { annonce.textContent = t; }, 600); };   // lecteurs d'écran, une fois la frappe posée
+
+  /* ---------- ouvrir, fermer ---------- */
+  const etat = o => {
+    ouvert = o; corps.classList.toggle('search-open', o); panneau.inert = !o;
+    loupe.setAttribute('aria-expanded', String(o));
+    croix.setAttribute('aria-label', o ? 'Fermer la recherche' : 'Ouvrir le menu');
+  };
+  const ouvrir = () => {
+    if (ouvert) return;
+    clearTimeout(finT);
+    if (corps.classList.contains('menu-open')) setMenu(false);
+    champ.value = ''; rien.hidden = true; montrer([], ''); mesurer();
+    void panneau.offsetHeight;                                  // (départ de l'animation)
+    etat(true);
+    champ.focus({ preventScroll: true });                       // dans le geste même : l'iPhone ouvre alors son clavier
+    charger();
+  };
+  const fermer = () => {
+    if (!ouvert) return;
+    champ.blur(); etat(false); dire('');
+    fermer.a = performance.now();                               // (la visite de cr. ignore le toucher qui a fermé la recherche)
+    clearTimeout(finT); finT = setTimeout(() => { champ.value = ''; rien.hidden = true; montrer([], ''); mesurer(); }, 850);   // une fois le panneau remonté
+  };
+  window.Recherche = { ouvrir, fermer, get fermeeA() { return fermer.a || -1e9; } };
+
+  loupe.addEventListener('click', () => ouvert ? fermer() : ouvrir());
+  addEventListener('pageshow', e => { if (e.persisted) fermer(); });
+  /* comme le menu : toucher, faire glisser ou faire défiler la page ailleurs referme le panneau */
+  const ailleurs = t => ouvert && !panneau.contains(t) && !croix.contains(t) && !loupe.contains(t);
+  document.addEventListener('pointerdown', e => { if (ailleurs(e.target)) fermer(); });
+  document.addEventListener('focusin', e => { if (ailleurs(e.target)) fermer(); });
+  document.addEventListener('wheel', e => { if (ailleurs(e.target)) fermer(); }, { passive: true });
+  /* glisser dans le panneau : c'est lui qui défile s'il est trop long, jamais la page derrière */
+  panneau.addEventListener('touchmove', e => { if (!panneau.classList.contains('est-longue')) e.preventDefault(); }, { passive: false });
+
+  /* ---------- la frappe ---------- */
+  champ.addEventListener('input', suggerer);
+  champ.addEventListener('keydown', e => {
+    const n = liste.children.length;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fermer(); loupe.focus({ preventScroll: true }); return; }
+    if (!n || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+    e.preventDefault();
+    activer((actif + (e.key === 'ArrowDown' ? 1 : n - 1)) % n);
+    champ.setAttribute('aria-activedescendant', liste.children[actif].id);
+    liste.children[actif].scrollIntoView({ block: 'nearest' });
+  });
+  formulaire.addEventListener('submit', e => { e.preventDefault(); liste.children[actif]?.click(); });
+  liste.addEventListener('pointermove', e => {                  // souris : la ligne survolée devient la ligne choisie
+    const a = e.pointerType === 'mouse' && e.target.closest('.search-item');
+    if (a && !a.classList.contains('est-active')) activer([...liste.children].indexOf(a));
+  });
+
+  /* ---------- aller au résultat ---------- */
+  const chemin = p => p.replace(/(\/index)?(\.html)?\/?$/, '') || '/';
+  liste.addEventListener('click', e => {
+    const a = e.target.closest('.search-item');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;                       // (nouvel onglet demandé au clavier : on laisse faire)
+    fermer();
+    if (a.target === '_blank' || a.protocol === 'mailto:') return;                             // réseaux, sites des marques, PDF, e-mail : s'ouvrent à côté
+    e.preventDefault();
+    if (chemin(a.pathname) !== chemin(location.pathname)) {
+      // mobile : on laisse le panneau remonter entièrement, puis on change de page, comme le menu
+      if (mobile.matches && !calme.matches) setTimeout(() => { location.href = a.href; }, 800); else location.href = a.href;
+      return;
+    }
+    // même page : les mots-clés (main.js) et la visite de cr. (cr-aimant.js) s'en chargent ; sinon on défile jusqu'à la partie
+    const ancre = decodeURIComponent(a.hash.slice(1));
+    if (!dispatchEvent(new CustomEvent('recherche:aller', { detail: ancre, cancelable: true }))) return;
+    history.replaceState(null, '', a.pathname + a.hash);
+    const cible = ancre && document.getElementById(ancre), behavior = calme.matches ? 'instant' : 'smooth';
+    if (!cible) { scrollTo({ top: 0, behavior }); return; }
+    cible.scrollIntoView({ behavior, block: 'start' });
+    cible.tabIndex = -1; cible.style.outline = 'none'; cible.focus({ preventScroll: true });   // la lecture (clavier, lecteur d'écran) reprend là
+  });
+
+  mesurer();
+  addEventListener('resize', mesurer);
+  addEventListener('load', mesurer);
+  window.visualViewport?.addEventListener('resize', mesurer);
+  document.fonts?.ready.then(mesurer);
+})();
+if (typeof module === 'object') module.exports = RechercheMoteur;   // (essais hors navigateur)
