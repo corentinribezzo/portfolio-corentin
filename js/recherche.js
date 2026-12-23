@@ -200,8 +200,8 @@ if (typeof document !== 'undefined') (() => {
     + '<input class="search-champ" type="text" name="recherche" placeholder="Rechercher sur corentinribezzo.fr" aria-label="Rechercher sur le site" role="combobox" aria-autocomplete="list"'
     + ' aria-expanded="false" aria-controls="search-list" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" maxlength="80">'
     + '</form><p class="search-rien" hidden></p><div class="search-list" id="search-list" role="listbox" aria-label="Suggestions" hidden>'
-    + '<div class="search-groupe" role="group" aria-label="Meilleur résultat"><p class="search-grand" aria-hidden="true">Meilleur résultat.</p><p class="search-tete" aria-hidden="true"><span>Contenu</span><span>Page</span></p></div>'
-    + '<div class="search-groupe" role="group" aria-label="Autres résultats"><p class="search-grand" aria-hidden="true">Autres résultats.</p><p class="search-tete" aria-hidden="true"><span>Contenu</span><span>Page</span></p></div></div>'
+    + '<div class="search-groupe" role="group" aria-label="Meilleur résultat"><p class="search-grand" aria-hidden="true">Meilleur résultat.</p></div>'
+    + '<div class="search-groupe" role="group" aria-label="Autres résultats"><p class="search-grand" aria-hidden="true">Autres résultats.</p></div></div>'
     + '<p class="sr-only" role="status"></p></div>';
   panneau.inert = true;
   /* mobile : derrière le menu, la page devient floue ; derrière la recherche, elle est couverte par la couleur du panneau. Ce voile est posé sur la page (et non collé à l'écran), il
@@ -268,27 +268,31 @@ if (typeof document !== 'undefined') (() => {
     actif = k;
     lignes().forEach((n, i) => { n.classList.toggle('est-active', i === k); n.setAttribute('aria-selected', String(i === k)); });
   };
+  /* le nom de la page où mène un résultat : le sien si c'est une page entière, sinon celle qui le contient */
+  const estPage = e => !e.l || !/[#:]|\.pdf$/.test(e.u), ou = e => estPage(e) ? e.t : e.l;
   const ligne = e => {
     const a = cree('a', 'search-item est-neuve');
     a.dataset.cle = e.u + ' ' + e.t; a.href = e.u; a.tabIndex = -1; a.setAttribute('role', 'option');
     if (/^https?:|\.pdf$/.test(e.u)) { a.target = '_blank'; a.rel = 'noopener'; }
-    a.append(cree('span', 'search-titre', e.t)); a.append(' ');
-    if (e.l) a.append(cree('span', 'search-lieu', e.l));
+    a.append(cree('span', 'search-titre', e.t), ' ', cree('span', 'search-extrait'), ' ', cree('span', 'search-lieu', ou(e)));   // (le titre : pour les lecteurs d'écran)
     a.addEventListener('animationend', () => a.classList.remove('est-neuve'));
     return a;
   };
-  /* la meilleure réponse montre en plus le passage qui répond à la recherche */
-  const passage = (a, morceaux) => {
-    let p = a.querySelector('.search-extrait');
-    if (!morceaux.length) { p?.remove(); return; }
-    if (!p) { p = cree('span', 'search-extrait'); a.append(' ', p); }
-    p.replaceChildren(...morceaux.map(([texte, trouve]) => trouve ? cree('mark', '', texte) : texte));
+  /* Une ligne : à gauche la phrase où se trouve ce qui est tapé (mots repérés), à droite la page. Rien d'autre.
+     Si seul l'intitulé contient ces mots (« Carte de visite »), c'est lui qu'on montre, suivi de sa phrase pour la meilleure réponse. */
+  const contenu = (e, saisie, meilleure) => {
+    if (e.reponse) return e.reponse;
+    const p = RechercheMoteur.extrait(prets, e, saisie, meilleure ? 118 : mobile.matches ? 38 : 50, !meilleure);
+    if (p.some(m => m[1]) || (estPage(e) && p.length)) return p;
+    const t = RechercheMoteur.extrait([], { t: '', l: e.l || e.t, u: '', x: e.t, c: e.c }, saisie, 118, true);
+    const titre = t.some(m => m[1]) ? t : [[e.t, true]];
+    return meilleure && p.length ? [...titre, [/[.!?]$/.test(e.t) ? ' ' : '. ', false], ...p] : titre;
   };
   const montrer = (r, saisie) => {
     // les lignes déjà affichées restent en place : seules les nouvelles apparaissent, une à une
     // les résultats d'une même page se suivent, et le nom de la page n'est écrit qu'une fois
-    const lieux = [...new Set(r.slice(1).map(e => e.l))];
-    r = r.slice(0, 1).concat(lieux.flatMap(l => r.slice(1).filter(e => e.l === l)));
+    const lieux = [...new Set(r.slice(1).map(ou))];
+    r = r.slice(0, 1).concat(lieux.flatMap(l => r.slice(1).filter(e => ou(e) === l)));
     const cle = e => e.u + ' ' + e.t, voulues = new Set(r.map(cle));
     lignes().forEach(n => { if (!voulues.has(n.dataset.cle)) n.remove(); });
     const deja = new Map(lignes().map(n => [n.dataset.cle, n]));
@@ -296,16 +300,14 @@ if (typeof document !== 'undefined') (() => {
     r.forEach((e, k) => {
       let a = deja.get(cle(e));
       if (!a) { a = ligne(e); a.style.setProperty('--n', neuves++); }
-      const bloc = k ? autres : premier, place = (k || 1) + 1;   // (en 0 et 1 : le titre du bloc et celui de ses colonnes)
+      const bloc = k ? autres : premier, place = k || 1;         // (en 0 : le titre du bloc)
       if (bloc.children[place] !== a) bloc.insertBefore(a, bloc.children[place] || null);
       a.id = 'search-item-' + k;
-      a.classList.toggle('meme-lieu', k > 1 && r[k - 1].l === e.l);
-      const p = e.reponse || (k ? RechercheMoteur.extrait(prets, e, saisie, mobile.matches ? 38 : 50, true) : RechercheMoteur.extrait(prets, e, saisie));
-      a.classList.toggle('sans-titre', !!e.l && p.some(m => m[1]));   // la phrase trouvée suffit : son intitulé (« Recruteurs ») ne s'affiche pas
-      passage(a, k && !p.some(m => m[1]) && (e.l || mobile.matches) ? [] : p);              // autres résultats : la phrase seulement si elle contient ce qui est tapé
+      a.classList.toggle('meme-lieu', k > 1 && ou(r[k - 1]) === ou(e));
+      a.querySelector('.search-extrait').replaceChildren(...contenu(e, saisie, !k).map(([texte, trouve]) => trouve ? cree('mark', '', texte) : texte));
     });
     liste.hidden = !r.length; autres.hidden = r.length < 2;
-    premier.children[0].hidden = premier.children[1].hidden = !rien.hidden;                    // « aucun résultat » : pas de « meilleur résultat »
+    premier.firstChild.hidden = !rien.hidden;                    // « aucun résultat » : pas de « meilleur résultat »
     champ.setAttribute('aria-expanded', String(!!r.length)); champ.removeAttribute('aria-activedescendant');
     if (r.length) activer(0);
   };
@@ -365,22 +367,20 @@ if (typeof document !== 'undefined') (() => {
   loupe.addEventListener('click', e => !ouvert ? ouvrir(e) : mobile.matches ? champ.focus({ preventScroll: true }) : fermer());
   addEventListener('pageshow', e => { if (e.persisted) retrouver(); });
   /* mobile : toucher ailleurs que le champ ou la liste de résultats ferme la recherche, comme la croix ; la page dessous ne reçoit rien */
-  const ailleursDedans = t => ouvert && mobile.matches && !t.closest('.search-form, .search-list');
+  const ailleursDedans = t => ouvert && (mobile.matches ? !t.closest('.search-form, .search-list') : !dedans.contains(t));
   const ailleurs = t => ouvert && mobile.matches && !panneau.contains(t) && !croix.contains(t) && !loupe.contains(t);
   ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'click', 'wheel'].forEach(n => flou.addEventListener(n, e => {
-    if (!ouvert) return;
+    if (!ouvert) { if (n === 'touchmove' && corps.classList.contains('menu-open') && e.cancelable) e.preventDefault(); return; }   // menu ouvert : pareil
     e.stopPropagation();
-    if (n === 'touchmove' || n === 'wheel') { if (corps.classList.contains('recherche-pleine')) { if (e.cancelable) e.preventDefault(); } else fermer(); }   // défiler la page floue ferme la recherche
+    if (n === 'touchmove' || n === 'wheel') { if (e.cancelable) e.preventDefault(); }   // la page dessous ne bouge pas, la recherche reste ouverte
     if (n === 'click') fermer();
   }, { passive: false }));
   document.addEventListener('focusin', e => { if (ailleurs(e.target)) e.target.blur(); });
   panneau.addEventListener('click', e => { if (ailleursDedans(e.target)) fermer(); });
-  /* ordinateur : défiler ferme la recherche (sauf dans une liste de résultats plus haute que l'écran, qui défile elle-même) */
-  addEventListener('wheel', e => {
-    if (!ouvert || mobile.matches || e.ctrlKey || Math.abs(e.deltaY) < 4) return;
-    if (panneau.classList.contains('est-longue') && dedans.contains(e.target)) return;
-    fermer();
-  }, { passive: true });
+  /* ordinateur : elle reste ouverte quand on défile ; un clic dans la page (hors menu et flèche retour) la ferme, comme la croix */
+  document.addEventListener('click', e => {
+    if (ouvert && !mobile.matches && !panneau.contains(e.target) && !e.target.closest('.side-nav, .back-link, .menu-toggle, .search-toggle')) fermer();
+  }, true);
   /* une page choisie dans le menu, ou la flèche retour : la recherche se replie dans la barre, pour laisser voir la page */
   document.addEventListener('click', e => {
     if (ouvert && !mobile.matches && !replie && e.target.closest('.side-nav a, .back-link')) { replie = true; suggerer(); }

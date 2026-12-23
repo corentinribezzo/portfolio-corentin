@@ -204,35 +204,17 @@ document.querySelectorAll('.audiences').forEach(box => {
   upd();
 });
 
-/* Le menu mobile se referme dès que la page défile. */
-(function(){
-  let y0 = scrollY;
-  const watch = () => { y0 = scrollY; };
-  document.addEventListener('click', () => setTimeout(watch, 0), true);
-  addEventListener('scroll', () => {
-    if (Math.abs(scrollY - y0) < 8) return;
-    if (document.body.classList.contains('menu-open')) setMenu(false);
-    y0 = scrollY;
-  }, {passive:true});
-})();
-
 /* --- Mobile : quand le menu burger est ouvert, la ligne de progression se pose en bas du panneau --- */
 new MutationObserver(() => {
   if (document.body.classList.contains('menu-open'))
     document.body.style.setProperty('--nav-h', document.querySelector('.side-nav').getBoundingClientRect().height + 'px');
 }).observe(document.body, {attributes:true, attributeFilter:['class']});
 
-/* --- Mobile : menu burger ouvert → il se referme dès qu'on touche et fait glisser la page ailleurs --- */
-(function(){
-  let sx = 0, sy = 0;
-  document.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, {passive:true});
-  document.addEventListener('touchmove', e => {
-    if (!document.body.classList.contains('menu-open')) return;
-    if (e.target.closest('.side-nav, .menu-toggle')) return;
-    const t = e.touches[0];
-    if (Math.abs(t.clientY - sy) > 6 || Math.abs(t.clientX - sx) > 6) setMenu(false);
-  }, {passive:true});
-})();
+/* --- Mobile : menu burger ouvert → il reste ouvert quand on fait glisser le doigt, et la page dessous ne bouge pas
+   (il se ferme avec la croix ou en touchant ailleurs ; la page floue est gérée dans recherche.js) --- */
+sideNav.addEventListener('touchmove', e => {
+  if (document.body.classList.contains('menu-open') && sideNav.scrollHeight <= sideNav.clientHeight + 1 && e.cancelable) e.preventDefault();
+}, {passive:false});
 
 /* --- iPhone : après un « tirer pour recharger », la page peut se charger légèrement décalée vers le bas
    (le contenu passe sous le menu). Une fois la page affichée, on la ramène tout en haut si le décalage est petit. --- */
