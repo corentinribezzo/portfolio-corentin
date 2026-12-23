@@ -200,8 +200,8 @@ if (typeof document !== 'undefined') (() => {
     + '<input class="search-champ" type="text" name="recherche" placeholder="Rechercher sur corentinribezzo.fr" aria-label="Rechercher sur le site" role="combobox" aria-autocomplete="list"'
     + ' aria-expanded="false" aria-controls="search-list" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" maxlength="80">'
     + '</form><p class="search-rien" hidden></p><div class="search-list" id="search-list" role="listbox" aria-label="Suggestions" hidden>'
-    + '<div class="search-groupe" role="group" aria-label="Meilleur résultat"><p class="search-grand" aria-hidden="true">Meilleur résultat.</p><p class="search-tete" aria-hidden="true"><span>Page</span><span>Contenu</span></p></div>'
-    + '<div class="search-groupe" role="group" aria-label="Autres résultats"><p class="search-grand" aria-hidden="true">Autres résultats.</p><p class="search-tete" aria-hidden="true"><span>Page</span><span>Contenu</span></p></div></div>'
+    + '<div class="search-groupe" role="group" aria-label="Meilleur résultat"><p class="search-grand" aria-hidden="true">Meilleur résultat.</p><p class="search-tete" aria-hidden="true"><span>Contenu</span><span>Page</span></p></div>'
+    + '<div class="search-groupe" role="group" aria-label="Autres résultats"><p class="search-grand" aria-hidden="true">Autres résultats.</p><p class="search-tete" aria-hidden="true"><span>Contenu</span><span>Page</span></p></div></div>'
     + '<p class="sr-only" role="status"></p></div>';
   panneau.inert = true;
   /* mobile : la page devient floue derrière la recherche et le menu. Le flou est posé sur la page (et non collé à l'écran), il
@@ -284,6 +284,7 @@ if (typeof document !== 'undefined') (() => {
       a.id = 'search-item-' + k;
       a.classList.toggle('meme-lieu', k > 1 && r[k - 1].l === e.l);
       const p = e.reponse || (k ? RechercheMoteur.extrait(prets, e, saisie, mobile.matches ? 38 : 50, true) : RechercheMoteur.extrait(prets, e, saisie));
+      a.classList.toggle('sans-titre', !!e.l && p.some(m => m[1]));   // la phrase trouvée suffit : son intitulé (« Recruteurs ») ne s'affiche pas
       passage(a, k && !p.some(m => m[1]) && (e.l || mobile.matches) ? [] : p);              // autres résultats : la phrase seulement si elle contient ce qui est tapé
     });
     liste.hidden = !r.length; autres.hidden = r.length < 2;
