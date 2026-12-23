@@ -397,7 +397,7 @@ if (typeof document !== 'undefined') (() => {
     if (n === 'click') fermer();
   }, { passive: false }));
   document.addEventListener('focusin', e => { if (ailleurs(e.target)) e.target.blur(); });
-  panneau.addEventListener('click', e => { if (ailleursDedans(e.target)) fermer(); });
+  panneau.addEventListener('click', e => { if (e.target.isConnected && ailleursDedans(e.target)) fermer(); });   // (un résultat choisi vient de quitter la liste)
   /* ordinateur : elle reste ouverte quand on défile ; un clic dans la page (hors menu et flèche retour) la ferme, comme la croix */
   document.addEventListener('click', e => {
     if (ouvert && !mobile.matches && !panneau.contains(e.target) && !e.target.closest('.side-nav, .back-link, .menu-toggle, .search-toggle')) fermer();
