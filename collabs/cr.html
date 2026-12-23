@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* Chrome et l'app Google sur iPhone, et eux seuls : pas de rond d'actualisation natif, il laissait la page sous le menu (explication dans js/main.js) */
+(function(u,h){if(navigator.standalone||!(/CriOS|GSA\//.test(u)||/iPhone|iPad|iPod/.test(u)&&!/Version\/|FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo|Brave|Instagram|FBAN|FBAV|LinkedIn|Snapchat|TikTok|musical_ly/.test(u)))return;
+h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none","important");document.querySelector('meta[name="viewport"]').content="width=device-width, initial-scale=1"})(navigator.userAgent,document.documentElement)</script>
 <meta name="theme-color" content="#ffffff">
 <!-- page cr. : toujours en mode clair (pas de changement de mode sur cette page) -->
 <script>document.documentElement.dataset.theme="light"</script>
@@ -690,10 +693,10 @@
 </footer>
 
 
-<script src="/js/main.js?v=20261224i"></script>
+<script src="/js/main.js?v=20261224j"></script>
 <script src="/js/recherche.js?v=34" defer></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220e"></script>
-<script src="/js/cr-aimant.js?v=110" defer></script>
+<script src="/js/cr-aimant.js?v=111" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=32"></script>
 </body>
 </html>

@@ -37,7 +37,8 @@
   // la page défile pour de vrai vers le pied de page, qui passe par-dessus la dernière vue (alors fixée : « cr-pied »).
   let VU = 0, vueCourante = null;
   const virt = () => root.classList.contains('cr-virt');
-  const sy = () => !virt() ? scrollY : start + (scrollY > .5 ? (stops - 1) * step + scrollY : VU * step);
+  const Y = () => scrollY - (window.cale || 0);                  // cale : app Google déjà décalée, voir main.js (0 partout ailleurs)
+  const sy = () => !virt() ? scrollY : start + (Y() > .5 ? (stops - 1) * step + Y() : VU * step);
   const pied = on => root.classList.toggle('cr-pied', on);
   function st(top) {
     if (!virt()) { scrollTo({ top, behavior: 'instant' }); return; }
@@ -45,10 +46,10 @@
     if (y <= last + .5) {
       VU = Math.max(0, Math.min(stops - 1, y / step));
       if (y < last - .5 && !touching) pied(false);
-      if (scrollY > .5) scrollTo({ top: 0, behavior: 'instant' });
+      if (Y() > .5) scrollTo({ top: 0, behavior: 'instant' });
     } else {
       VU = stops - 1; pied(true);
-      scrollTo({ top: y - last, behavior: 'instant' });
+      scrollTo({ top: y - last + (window.cale || 0), behavior: 'instant' });
     }
     cancelAnimationFrame(frame); paint();
   }
@@ -631,7 +632,7 @@
   // suite ; sur mobile, glisser vers le haut / la gauche = suivant, vers le bas / la droite = précédent ; au clavier,
   // les flèches. Le clic part dès l'appui de la souris ; au doigt, au relâchement (pour distinguer toucher et glissé).
   const horsVisite = t => t.closest?.('.side-nav, .menu-toggle, .back-link, .contact-icon, .profil-icon, .search-toggle, .search-panel, .site-footer, a, button, input, label, select, textarea, .cr-panneau, .cr-panneau-btn, .cr-panneau-cadre');
-  const dansVisite = () => layers.length && scrollY <= .5 + (virt() ? 0 : 1e9) && sy() - start <= (stops - 1) * step + 2
+  const dansVisite = () => layers.length && Y() <= .5 + (virt() ? 0 : 1e9) && sy() - start <= (stops - 1) * step + 2
     && !document.body.matches('.menu-open, .search-open')   /* recherche ouverte : ce clic ne fait que la fermer */ && !panel2.classList.contains('is-open') && performance.now() - fermeAt > 700
     && performance.now() - (window.Recherche?.fermeeA ?? -1e9) > 700;          // ce toucher vient de refermer la recherche
   document.addEventListener('pointerdown', e => {
@@ -818,7 +819,7 @@
     if (y < 2 && down) return;
     if (e.target.closest?.('#procede') && defileur(e.target, 0)) return;   // « Le procédé » : son contenu défile au doigt
     if (virt()) {
-      if (scrollY > .5) return;                                  // pied de page : défilement normal
+      if (Y() > .5) return;                                      // pied de page : défilement normal
       if (y >= last - 2 && !down) return;                        // dernière vue : on descend vers le pied de page
       e.preventDefault();
       return;
@@ -828,7 +829,7 @@
 
   const later = () => { clearTimeout(timer); timer = setTimeout(settle, 170); };
   addEventListener('scroll', () => {
-    if (virt()) { if (scrollY > .5) pied(true); else if (!touching) pied(false); }
+    if (virt()) { if (Y() > .5) pied(true); else if (!touching) pied(false); }
     if (!frame) frame = requestAnimationFrame(paint);
     if (performance.now() >= until) later();
   }, { passive: true });
@@ -837,7 +838,7 @@
     // dernière vue : elle se fixe avant que le doigt ne fasse défiler la page, pour que le pied de page passe par-dessus
     if (virt() && layers.length && sy() - start >= (stops - 1) * step - 2) pied(true);
   }, { passive: true });
-  addEventListener('touchend', () => { touching = false; later(); if (virt() && scrollY <= .5) setTimeout(() => { if (!touching && scrollY <= .5) pied(false); }, 120); }, { passive: true });
+  addEventListener('touchend', () => { touching = false; later(); if (virt() && Y() <= .5) setTimeout(() => { if (!touching && Y() <= .5) pied(false); }, 120); }, { passive: true });
   addEventListener('touchcancel', () => { touching = false; later(); }, { passive: true });
   // iPhone : la barre de Safari qui se replie déclenche « resize » (hauteur seulement) ; les vues mobiles
   // ont une hauteur fixe (svh / lvh), donc on ne recalcule que si la largeur change

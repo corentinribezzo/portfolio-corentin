@@ -216,64 +216,68 @@ sideNav.addEventListener('touchmove', e => {
   if (document.body.classList.contains('menu-open') && sideNav.scrollHeight <= sideNav.clientHeight + 1 && e.cancelable) e.preventDefault();
 }, {passive:false});
 
-/* --- iPhone (Safari, Chrome) : après une actualisation, le navigateur peut décaler la page de la hauteur de sa propre barre : le
-   contenu passe sous le menu. Il le fait parfois bien après le chargement : pendant quelques secondes, et tant que personne n'a
-   touché la page, tout petit décalage est annulé. --- */
+/* --- Chrome et l'app Google sur iPhone, et eux seuls (classe « app-google », posée en tête de chaque page) ---
+   Quand on tire la page pour l'actualiser, l'app affiche un rond : elle ajoute 60 px en haut de la page, puis les retire. Avec une page
+   prévue pour passer sous les barres de l'iPhone (viewport-fit=cover, utile à Safari seulement), elle les retire une fois de trop : sur
+   toutes les pages, le contenu reste 60 px trop haut, sous le menu, et le geste ne répond plus. (Décalage mesuré sur une capture ; cause
+   lue dans le code de WebKit, WKWebViewIOS.mm, non rejouée sur un vrai iPhone.)
+   En tête de page, pour ces apps : plus de viewport-fit=cover, et plus d'étirement de la page (overscroll-behavior), donc plus de rond. --- */
 (function(){
-  const ancre = decodeURIComponent(location.hash.slice(1));
-  if (ancre && document.getElementById(ancre)) return;            // lien vers une partie de la page : on laisse le navigateur y aller
-  let actif = true, fin = 0;
-  const haut = () => {
-    if (!actif || document.body.matches('.menu-open, .search-open')) return;
-    if (scrollY > 0 && scrollY < 250) scrollTo({top:0, behavior:'instant'});
-  };
-  const stop = () => { actif = false; };
-  ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(n => addEventListener(n, stop, {passive:true, capture:true}));
-  const suivre = () => {
-    actif = true; clearTimeout(fin); fin = setTimeout(stop, 4000);
-    [0, 150, 500, 1000, 1800, 3000].forEach(ms => setTimeout(haut, ms));
-  };
-  addEventListener('scroll', haut, {passive:true});
-  window.visualViewport?.addEventListener('resize', haut);
-  addEventListener('load', suivre);
-  addEventListener('pageshow', e => { if (!e.persisted) suivre(); });
-})();
+  const racine = document.documentElement;
+  if (!racine.classList.contains('app-google')) return;
 
-/* --- Chrome et l'app Google sur iPhone, et eux seuls : leur « tirer pour actualiser » recharge la page en la laissant décalée sous le menu, puis ne
-   répond plus. Ici, le site gère donc lui-même le geste : une ligne se remplit sous le menu, on relâche, la page
-   se recharge normalement. (Les autres navigateurs n'ont pas ce défaut : ils gardent leur propre geste.) --- */
-(function(){
-  // l'app Google s'annonce « GSA », Chrome « CriOS » ; Safari, lui, donne son numéro (« Version/ »), les autres leur nom
-  const ua = navigator.userAgent;
-  if (!/CriOS|GSA\//.test(ua) && !(/iPhone|iPad|iPod/.test(ua) && !/Version\/|FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo|Brave|Instagram|FBAN|FBAV|LinkedIn|Snapchat|TikTok|musical_ly/.test(ua))) return;
+  /* 1. L'app garde son décalage tant que son onglet reste ouvert : la page ne peut alors plus remonter jusqu'à 0, elle bute à 60.
+        On le vérifie au chargement (deux essais) et, si c'est le cas, toute la page descend d'autant (la page cr. lit aussi window.cale). */
+  let cale = 0, essais = 0, touche = false;
+  const caler = v => {
+    window.cale = cale = v;
+    racine.style.position = v ? 'relative' : ''; racine.style.top = v ? v + 'px' : '';
+    dispatchEvent(new Event('scroll'));
+  };
+  const verifier = () => {
+    if (touche || cale || scrollY <= 0 || scrollY > 130) return;
+    if (location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)))) return;      // lien vers une partie de la page
+    if (essais++ < 2) { scrollTo({top:0, behavior:'instant'}); setTimeout(verifier, 90); }
+    else caler(scrollY);
+  };
+  addEventListener('touchstart', () => { touche = true; }, {passive:true, capture:true, once:true});
+  addEventListener('scroll', () => { if (cale && scrollY < cale - 1) caler(0); }, {passive:true});   // de nouveau libre
+  [60, 700, 1800].forEach(ms => setTimeout(() => { essais = 0; verifier(); }, ms));
+
+  /* 2. « Tirer pour actualiser », géré par le site : une ligne se remplit sous le menu, elle passe au vert, on relâche, la page se recharge. */
   const ligne = document.createElement('div'); ligne.className = 'tirer-ligne'; ligne.setAttribute('aria-hidden', 'true');
   document.body.append(ligne);
-  const SEUIL = 110, racine = document.documentElement;
-  let x0 = 0, y0 = 0, etat = '', part = 0;                         // etat : '' (rien), 'attente' (sens du geste pas encore connu), 'tire'
-  const enHaut = t => scrollY <= 1 && !document.body.matches('.menu-open, .search-open')
+  const SEUIL = 110;
+  let x0 = 0, y0 = 0, etat = '', part = 0;      // etat : '' (rien), 'defile' (la page n'est pas en haut), 'attente' (sens pas encore connu), 'tire'
+  const enHaut = () => scrollY <= cale + 1;
+  const permis = t => !document.body.matches('.menu-open, .search-open')
     && (!racine.classList.contains('cr-pin') || !racine.dataset.crVue || racine.dataset.crVue === 'marque')
     && !t.closest?.('.cr-panneau, .cr-panneau-cadre') && !(t.closest?.('textarea')?.scrollTop > 0);
   const montrer = p => { part = p; ligne.style.transform = 'scaleX(' + p + ')'; ligne.classList.toggle('pret', p >= 1); };
   document.addEventListener('touchstart', e => {
     const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY;
-    etat = e.touches.length === 1 && enHaut(e.target) ? 'attente' : '';
+    etat = e.touches.length > 1 || !permis(e.target) ? '' : enHaut() ? 'attente' : 'defile';
     ligne.classList.remove('fin'); if (part) montrer(0);
   }, {passive:true, capture:true});
   document.addEventListener('touchmove', e => {
     if (!etat) return;
-    const t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
     if (e.touches.length > 1) { etat = ''; montrer(0); return; }
-    if (etat === 'attente') {
-      if (!dx && !dy) return;
-      if (dy <= 0 || Math.abs(dx) > dy) { etat = ''; return; }     // vers le haut ou de côté : défilement normal
-      etat = 'tire';
+    const t = e.touches[0];
+    if (etat === 'defile') {                    // la page remonte sous le doigt : arrivée tout en haut, le geste commence
+      if (enHaut() && t.clientY > y0) etat = 'attente';
+      x0 = t.clientX; y0 = t.clientY; return;
     }
-    if (e.cancelable) e.preventDefault();                          // Chrome ne voit pas le geste
+    const dx = t.clientX - x0, dy = t.clientY - y0, vers = dy > 0 && dy >= Math.abs(dx);
+    if (etat === 'attente') {                   // le tout premier mouvement d'un doigt part souvent un peu de travers : on attend 6 px pour juger
+      if (Math.hypot(dx, dy) >= 6) etat = vers ? 'tire' : dy < 0 && Math.abs(dx) <= -dy ? 'defile' : '';
+      if (etat !== 'tire') { if (vers && e.cancelable) e.preventDefault(); return; }
+    }
+    if (e.cancelable) e.preventDefault();
     montrer(Math.min(1, Math.max(0, dy - 10) / SEUIL));
   }, {passive:false, capture:true});
   const lacher = e => {
-    if (etat !== 'tire') { etat = ''; return; }
-    etat = '';
+    const tire = etat === 'tire'; etat = '';
+    if (!tire) return;
     if (e.type === 'touchend' && part >= 1) { location.reload(); return; }
     ligne.classList.add('fin'); montrer(0);
   };
