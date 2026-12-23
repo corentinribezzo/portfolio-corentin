@@ -1423,3 +1423,14 @@ body.search-open :is(.cr-panneau-btn,.cr-panneau-cadre,.cr-nav,.cr-start){opacit
 /* les parties atteintes par la recherche se posent sous la barre du haut */
 body[data-page=legal] main section[id]{scroll-margin-top:var(--pad)}
 @media (prefers-reduced-motion:reduce){ .search-panel, body.search-open .search-panel, .search-panel *{transition:none!important;animation:none!important} }
+
+/* ===== Mobile : un seul écart entre toutes les sections du site (--ecart), celui de la page Contact entre le calendrier
+   et « Exprimez-vous librement. ». Sous un grand texte, il se compte depuis le bas des lettres (d'où - .166em). ===== */
+@media (max-width:820px){
+  :root{--ecart:12vw}
+  #pitch, .cf-phrase{--gap-proj:calc(var(--ecart) - .166em)}
+  body[data-page=contact] .contact-form .cf-field > .cf-cal-titre{margin-top:calc(var(--ecart) - 24px)}
+  .legal-page section{margin-top:var(--ecart)}
+  .project-page #mockups.part{margin-top:var(--ecart)}
+  .project-page [data-panel] > #site.part:first-child{margin-top:0}
+}
