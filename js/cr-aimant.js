@@ -630,7 +630,7 @@
   // Plus de boutons de navigation : un clic (ordinateur) ou un toucher (mobile) n'importe où sur la visite passe à la
   // suite ; sur mobile, glisser vers le haut / la gauche = suivant, vers le bas / la droite = précédent ; au clavier,
   // les flèches. Le clic part dès l'appui de la souris ; au doigt, au relâchement (pour distinguer toucher et glissé).
-  const horsVisite = t => t.closest?.('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .search-panel, .site-footer, a, button, input, label, select, textarea, .cr-panneau, .cr-panneau-btn, .cr-panneau-cadre');
+  const horsVisite = t => t.closest?.('.side-nav, .menu-toggle, .back-link, .contact-icon, .profil-icon, .search-toggle, .search-panel, .site-footer, a, button, input, label, select, textarea, .cr-panneau, .cr-panneau-btn, .cr-panneau-cadre');
   const dansVisite = () => layers.length && scrollY <= .5 + (virt() ? 0 : 1e9) && sy() - start <= (stops - 1) * step + 2
     && !document.body.matches(desk.matches ? '.menu-open' : '.menu-open, .search-open')   /* (ordinateur : la recherche peut rester ouverte pendant la visite) */ && !panel2.classList.contains('is-open') && performance.now() - fermeAt > 700
     && performance.now() - (window.Recherche?.fermeeA ?? -1e9) > 700;          // ce toucher vient de refermer la recherche

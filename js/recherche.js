@@ -197,8 +197,8 @@ if (typeof document !== 'undefined') (() => {
   const panneau = cree('div', 'search-panel');
   panneau.id = 'search-panel';
   panneau.innerHTML = '<div class="search-fond"></div><div class="search-in"><form class="search-form" role="search" action="/">'
-    + '<input class="search-champ" type="search" name="recherche" placeholder="Rechercher sur corentinribezzo.fr" aria-label="Rechercher sur le site" role="combobox" aria-autocomplete="list"'
-    + ' aria-expanded="false" aria-controls="search-list" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="go" maxlength="80">'
+    + '<input class="search-champ" type="text" name="recherche" placeholder="Rechercher sur corentinribezzo.fr" aria-label="Rechercher sur le site" role="combobox" aria-autocomplete="list"'
+    + ' aria-expanded="false" aria-controls="search-list" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" maxlength="80">'
     + '</form><p class="search-rien" hidden></p><div class="search-list" id="search-list" role="listbox" aria-label="Suggestions" hidden>'
     + '<div class="search-groupe" role="group" aria-label="Meilleur résultat"><p class="search-grand" aria-hidden="true">Meilleur résultat.</p></div>'
     + '<div class="search-groupe" role="group" aria-label="Autres résultats"><p class="search-grand" aria-hidden="true">Autres résultats.</p></div></div>'
@@ -283,7 +283,7 @@ if (typeof document !== 'undefined') (() => {
       if (bloc.children[place] !== a) bloc.insertBefore(a, bloc.children[place] || null);
       a.id = 'search-item-' + k;
       a.classList.toggle('meme-lieu', k > 1 && r[k - 1].l === e.l);
-      const p = e.reponse || (k ? RechercheMoteur.extrait(prets, e, saisie, mobile.matches ? 38 : 118, true) : RechercheMoteur.extrait(prets, e, saisie));
+      const p = e.reponse || (k ? RechercheMoteur.extrait(prets, e, saisie, mobile.matches ? 38 : 95, true) : RechercheMoteur.extrait(prets, e, saisie));
       passage(a, k && !p.some(m => m[1]) ? [] : p);              // autres résultats : la phrase seulement si elle contient ce qui est tapé
     });
     liste.hidden = !r.length; autres.hidden = r.length < 2;
@@ -342,11 +342,16 @@ if (typeof document !== 'undefined') (() => {
 
   loupe.addEventListener('click', () => ouvert ? fermer() : ouvrir());
   addEventListener('pageshow', e => { if (e.persisted) retrouver(); });
-  /* mobile, comme le menu : toucher, faire glisser ou faire défiler la page ailleurs referme le panneau */
+  /* mobile : toucher la page floue ne referme rien (seule la croix le fait) ; elle ne défile pas et ses liens sont hors d'atteinte.
+     Le toucher range seulement le clavier, pour voir tous les résultats. */
   const ailleurs = t => ouvert && mobile.matches && !panneau.contains(t) && !croix.contains(t) && !loupe.contains(t);
-  document.addEventListener('pointerdown', e => { if (ailleurs(e.target)) fermer(); });
-  document.addEventListener('focusin', e => { if (ailleurs(e.target)) fermer(); });
-  document.addEventListener('wheel', e => { if (ailleurs(e.target)) fermer(); }, { passive: true });
+  ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'click', 'wheel'].forEach(n => flou.addEventListener(n, e => {
+    if (!ouvert) return;
+    e.stopPropagation();
+    if (n === 'touchmove' || n === 'wheel') { if (e.cancelable) e.preventDefault(); }
+    if (n === 'click') champ.blur();
+  }, { passive: false }));
+  document.addEventListener('focusin', e => { if (ailleurs(e.target)) e.target.blur(); });
   /* glisser dans le panneau : c'est lui qui défile s'il est trop long, jamais la page derrière */
   panneau.addEventListener('touchmove', e => { if (!panneau.classList.contains('est-longue')) e.preventDefault(); }, { passive: false });
 
@@ -362,7 +367,8 @@ if (typeof document !== 'undefined') (() => {
     champ.setAttribute('aria-activedescendant', l[actif].id);
     l[actif].scrollIntoView({ block: 'nearest' });
   });
-  formulaire.addEventListener('submit', e => { e.preventDefault(); lignes()[actif]?.click(); });
+  /* « Entrée » ne lance rien : les résultats sont déjà là. Seule exception, au clavier d'ordinateur : une ligne choisie avec les flèches. */
+  formulaire.addEventListener('submit', e => { e.preventDefault(); if (champ.hasAttribute('aria-activedescendant')) lignes()[actif]?.click(); });
   liste.addEventListener('pointermove', e => {                  // souris : la ligne survolée devient la ligne choisie
     const a = e.pointerType === 'mouse' && e.target.closest('.search-item');
     if (a && !a.classList.contains('est-active')) activer(lignes().indexOf(a));
