@@ -1424,14 +1424,16 @@ body.search-open .search-fond{transform:translateY(calc(-100% + var(--h,0px)));t
 /* une ligne : à gauche la phrase trouvée, à droite la page, en gris. Ordinateur : les deux colonnes égales des pages projets (.case-row) */
 .search-item{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1em;padding:.2em 0;position:relative;-webkit-tap-highlight-color:transparent}
 .search-titre{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}   /* lu par les lecteurs d'écran */
-/* seuls les mots tapés gardent leur opacité ; les autres ont celle de l'indication du champ (30 %) */
-.search-extrait{grid-area:1/1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:color-mix(in srgb,var(--texte) 30%,transparent);transition:color .2s}
-.search-extrait mark{background:none;color:var(--texte)}
+/* la phrase est pleinement lisible ; ce qui est tapé y est surligné en vert, d'un trait qui avance de gauche à droite */
+.search-extrait{grid-area:1/1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--texte)}
+.search-extrait mark{color:#000;background:linear-gradient(#00e476,#00e476) 0 0/100% 100% no-repeat;
+  animation:search-surligne .45s cubic-bezier(.4,0,.2,1) calc(.2s + var(--n,0) * .06s) both}
+.search-extrait mark.suite{animation-duration:.2s;animation-delay:0s}
+@keyframes search-surligne{0%{background-size:var(--de,0%) 100%;color:var(--texte)}65%{color:var(--texte)}}   /* les lettres ne passent au noir qu'une fois sur le vert */
 .search-lieu{grid-area:1/2;color:color-mix(in srgb,var(--texte) 55%,transparent);transition:color .2s}
 .search-item.meme-lieu .search-lieu{opacity:0}   /* même page que la ligne du dessus : son nom n'est pas répété */
 .search-groupe + .search-groupe .search-extrait{-webkit-line-clamp:2}
 /* survolée ou choisie aux flèches */
-.search-groupe + .search-groupe .est-active .search-extrait{color:color-mix(in srgb,var(--texte) 55%,transparent)}
 .search-groupe + .search-groupe .est-active .search-lieu{color:var(--texte);opacity:1}
 @media (min-width:821px){
   .search-item{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.2vw}

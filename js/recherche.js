@@ -85,8 +85,12 @@ const RechercheMoteur = (() => {
     if (!q.length) q = [serre];
     // un mot qui existe tel quel (ou dont c'est le début) quelque part sur le site n'est pas une faute de frappe
     const juste = new Set(q.filter(m => prets.some(e => Object.keys(POIDS).some(k => e.c[k].some(w => w === m || (m.length > 2 && w.startsWith(m)))))));
+    // plusieurs mots : la suite tapée, telle quelle (« je s », « je su » … « je suis un »), passe avant les mots pris séparément (s'il y en a de petits, qui sinon ne comptent pas)
+    const mots = plat(saisie).split(/[^a-z0-9]+/).filter(Boolean);
+    const suite = mots.length > 1 && utiles.length < mots.length ? new RegExp('(^|[^a-z0-9])' + mots.join('[^a-z0-9]+')) : null;
     const res = [];
     for (const e of prets) {
+      const telle = suite && (suite.test(plat(e.t)) || suite.test(plat(e.x || '')));
       let somme = 0, vus = 0;
       for (const [rang, m] of q.entries()) {
         let best = 0;
@@ -109,10 +113,11 @@ const RechercheMoteur = (() => {
         if (entier === serre || utile === q.join('')) nom = Math.max(nom, 9);
         else if (serre.length > 1 ? entier.startsWith(serre) || utile.startsWith(q.join('')) : utile === e.noms[0].utile && utile.startsWith(serre)) nom = Math.max(nom, 4);
       }
-      if (nom && !vus) { somme = 8; vus = q.length; }
+      if ((nom || telle) && !vus) { somme = nom ? 8 : 4; vus = q.length; }
       if (!vus) continue;
       const part = vus / q.length;
       let score = somme / q.length * part + nom * (part === 1 ? 1 : .3) + (e.p && q.length === 1 ? 1.4 : 0) * part;
+      if (telle) score += 6;
       if (e.dehors && nom < 9) score *= .9;
       if (e.k && nom < 9) score *= e.k;                                                        // pages légales : après le reste
       if (part < 1) score *= .55;                                                              // une partie seulement des mots tapés
@@ -142,11 +147,11 @@ const RechercheMoteur = (() => {
     const reperes = (x, souple) => {
       // (seuls œ et æ changent la longueur d'un texte une fois sans accents : on compare alors tel quel)
       const p = plat(x), calque = p.length === x.length ? p : x.toLowerCase();
-      // ce qui est tapé se trouve tel quel dans le texte (« je suis ») : on ne repère que ça, jusqu'à la fin du mot en cours
+      // ce qui est tapé se trouve tel quel dans le texte (« je suis ») : on ne repère que ça, au caractère près
       if (!souple && tapes.length) {
-        const re = new RegExp('(^|[^a-z0-9\\u00c0-\\u024f])(' + tapes.join('[^a-z0-9]+') + '[a-z0-9]*)', 'g'), tels = [];
+        const re = new RegExp('(^|[^a-z0-9\\u00c0-\\u024f])(' + tapes.join('[^a-z0-9]+') + ')', 'g'), tels = [];
         for (const m of calque.matchAll(re)) tels.push([m.index + m[1].length, m.index + m[0].length]);
-        if (tels.length && saisie.trim().length > 1) return tels;
+        if (tels.length) return tels;
       }
       const repond = mot => q.some(k => k.length < 3 ? k === plat(mot) : accord(k, plat(mot), souple) >= .56), out = [];   // (deux lettres : le mot exact)
       for (const m of calque.matchAll(/[a-z0-9\u00c0-\u024f]+(?:-[a-z0-9\u00c0-\u024f]+)*/g)) {
@@ -285,8 +290,24 @@ if (typeof document !== 'undefined') (() => {
     const p = RechercheMoteur.extrait(prets, e, saisie, meilleure ? 118 : mobile.matches ? 38 : 50, !meilleure);
     if (p.some(m => m[1]) || (estPage(e) && p.length)) return p;
     const t = RechercheMoteur.extrait([], { t: '', l: e.l || e.t, u: '', x: e.t, c: e.c }, saisie, 118, true);
-    const titre = t.some(m => m[1]) ? t : [[e.t, true]];
+    const titre = t.length ? t : [[e.t, false]];
     return meilleure && p.length ? [...titre, [/[.!?]$/.test(e.t) ? ' ' : '. ', false], ...p] : titre;
+  };
+  /* ce qui est tapé est surligné en vert, d'un trait qui avance ; à la lettre suivante il continue d'où il en était, sans tout rejouer */
+  const surligner = (p, morceaux) => {
+    const signature = JSON.stringify(morceaux);
+    if (p.dataset.vu === signature) return;
+    p.dataset.vu = signature;
+    const avant = [...p.querySelectorAll('mark')].map(m => m.textContent);
+    let n = 0;
+    p.replaceChildren(...morceaux.map(([texte, trouve]) => {
+      if (!trouve) return texte;
+      const m = cree('mark', '', texte), deja = avant[n++] || '';
+      if (deja) m.classList.add('suite');
+      if (deja && texte.startsWith(deja)) m.style.setProperty('--de', Math.round(deja.length / texte.length * 100) + '%');
+      else if (deja.startsWith(texte)) m.style.setProperty('--de', '100%');
+      return m;
+    }));
   };
   const montrer = (r, saisie) => {
     // les lignes déjà affichées restent en place : seules les nouvelles apparaissent, une à une
@@ -304,7 +325,7 @@ if (typeof document !== 'undefined') (() => {
       if (bloc.children[place] !== a) bloc.insertBefore(a, bloc.children[place] || null);
       a.id = 'search-item-' + k;
       a.classList.toggle('meme-lieu', k > 1 && ou(r[k - 1]) === ou(e));
-      a.querySelector('.search-extrait').replaceChildren(...contenu(e, saisie, !k).map(([texte, trouve]) => trouve ? cree('mark', '', texte) : texte));
+      surligner(a.querySelector('.search-extrait'), contenu(e, saisie, !k));
     });
     liste.hidden = !r.length; autres.hidden = r.length < 2;
     premier.firstChild.hidden = !rien.hidden;                    // « aucun résultat » : pas de « meilleur résultat »
