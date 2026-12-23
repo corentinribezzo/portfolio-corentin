@@ -441,7 +441,8 @@ new MutationObserver(() => {
         Nom: nom.value.trim(), 'E-mail': email.value.trim(), Thème: theme, Date: quand || '—', Message: message.value.trim() || '—' })
     }).catch(() => {});
     status.textContent = 'Message envoyé.';
-    window.cfConfirme?.();
+    // page de confirmation (même quadrillage que l'accueil, croix en haut à gauche → accueil)
+    setTimeout(() => { location.href = '/message-envoye'; }, 150);
   });
 })();
 

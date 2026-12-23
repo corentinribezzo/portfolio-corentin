@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<title>Message envoyé — Corentin Ribezzo</title>
+<link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/style.css?v=20261223zh">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  /* Page de confirmation d'envoi : même quadrillage que l'accueil (marges, position et tailles des textes) */
+  html, body, body.merci { background: #000 !important; }
+  body.merci main, body.merci .hero { background: #000; }
+  /* petite ligne du haut = mot-clé actif de l'accueil ; grand texte = phrase d'accueil */
+  .merci .audiences span { color: #fff; }
+  /* croix de fermeture, en haut à gauche : même dessin et même place que la croix du menu mobile */
+  .merci-fermer { position: fixed; top: 22px; left: var(--pad); z-index: 50; width: 22px; height: 22px; display: block; }
+  .merci-fermer span { position: absolute; left: 0; width: 22px; height: 1.5px; background: #fff; transform-origin: 0 50%; }
+  .merci-fermer span:first-child { top: 3px; transform: rotate(45deg); }
+  .merci-fermer span:last-child { top: 18.5px; transform: rotate(-45deg); }
+  .merci-fermer:focus { outline: none; }
+  .merci-fermer:focus-visible { outline: 1px solid #00E476; outline-offset: 6px; }
+</style>
+</head>
+<body data-page="home" class="merci">
+
+<a class="merci-fermer" href="/" aria-label="Fermer et revenir à l’accueil"><span></span><span></span></a>
+
+<main>
+  <section class="hero snap">
+    <div class="hero-content">
+      <div class="audiences"><span>Message envoyé.</span></div>
+      <h1 id="pitch">J’ai bien reçu votre message. Je vous réponds au plus vite.</h1>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Échap : retour à l'accueil, comme la croix
+  addEventListener('keydown', e => { if (e.key === 'Escape') location.href = '/'; });
+</script>
+</body>
+</html>
