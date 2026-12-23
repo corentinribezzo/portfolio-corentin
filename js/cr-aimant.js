@@ -289,7 +289,7 @@
   // Aimant : il va toujours dans le sens du dernier défilement (jamais de retour en arrière non voulu)
   let lastDir = 1;
   function settle() {
-    if (!layers.length || touching || performance.now() < until || document.body.classList.contains('menu-open')) return;
+    if (!layers.length || touching || performance.now() < until || document.body.matches('.menu-open, .search-open')) return;
     const y = sy() - start;
     const zone = free.find(([a, b]) => y > a * step + 2 && y < b * step - 2);
     if (zone) {
@@ -403,9 +403,9 @@
     };
     anim = requestAnimationFrame(tick);
   }
-  let autoNext = 0;
+  let autoNext = 0, bouge = false;                             // bouge : la visite a commencé, l'adresse ne la replace plus
   function go(dir) {
-    lastDir = dir;
+    lastDir = dir; bouge = true;
     clearTimeout(autoNext);
     const y = (sy() - start) / step;
     const next = Math.max(0, Math.min(stops - 1, dir > 0 ? Math.floor(y + 1e-3) + 1 : Math.ceil(y - 1e-3) - 1));
@@ -444,6 +444,9 @@
     if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
     const dir = Math.sign(e.deltaY);
     if (!dir || !layers.length || document.body.classList.contains('menu-open')) return;
+    // recherche ouverte : la molette fait défiler ses suggestions, ou la referme, sans toucher à la visite
+    if (e.target.closest?.('.search-panel')) return;
+    if (document.body.classList.contains('search-open') || performance.now() - (window.Recherche?.fermeeA ?? -1e9) < 700) { e.preventDefault(); return; }
     const y = sy() - start;
     // Ordinateur : on ne navigue plus à la molette / au pavé tactile dans la mise en scène, seulement avec les boutons
     // flottants (ou les flèches du clavier). Au-delà de la dernière vue, défilement normal vers le pied de page.
@@ -627,9 +630,10 @@
   // Plus de boutons de navigation : un clic (ordinateur) ou un toucher (mobile) n'importe où sur la visite passe à la
   // suite ; sur mobile, glisser vers le haut / la gauche = suivant, vers le bas / la droite = précédent ; au clavier,
   // les flèches. Le clic part dès l'appui de la souris ; au doigt, au relâchement (pour distinguer toucher et glissé).
-  const horsVisite = t => t.closest?.('.side-nav, .menu-toggle, .back-link, .contact-icon, .site-footer, a, button, input, label, select, textarea, .cr-panneau, .cr-panneau-btn, .cr-panneau-cadre');
+  const horsVisite = t => t.closest?.('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .search-panel, .site-footer, a, button, input, label, select, textarea, .cr-panneau, .cr-panneau-btn, .cr-panneau-cadre');
   const dansVisite = () => layers.length && scrollY <= .5 + (virt() ? 0 : 1e9) && sy() - start <= (stops - 1) * step + 2
-    && !document.body.classList.contains('menu-open') && !panel2.classList.contains('is-open') && performance.now() - fermeAt > 700;
+    && !document.body.matches('.menu-open, .search-open') && !panel2.classList.contains('is-open') && performance.now() - fermeAt > 700
+    && performance.now() - (window.Recherche?.fermeeA ?? -1e9) > 700;          // ce toucher vient de refermer la recherche
   document.addEventListener('pointerdown', e => {
     if (e.pointerType === 'touch' || e.button || !dansVisite() || horsVisite(e.target)) return;
     e.preventDefault(); navGo(1);
@@ -808,7 +812,7 @@
   let touchY0 = 0;
   addEventListener('touchstart', e => { touchY0 = e.touches?.[0]?.clientY || 0; }, { passive: true });
   addEventListener('touchmove', e => {
-    if (desk.matches || !layers.length || e.target.closest?.('.cr-nav, .site-footer, nav, .menu, [role=dialog]')) return;
+    if (desk.matches || !layers.length || e.target.closest?.('.cr-nav, .site-footer, nav, .menu, .search-panel, [role=dialog]')) return;
     const y = sy() - start, last = (stops - 1) * step, down = (e.touches?.[0]?.clientY || 0) > touchY0;
     // sur le carré de marque (tout en haut), tirer vers le bas reste possible : actualisation de la page
     if (y < 2 && down) return;
@@ -850,14 +854,36 @@
   addEventListener('pagehide', () => {
     try { if (layers.length) sessionStorage.setItem('cr-etape', String(Math.round((sy() - start) / step))); } catch (e) {}
   });
+  // Recherche, et adresses comme /collabs/cr#procede : on se place directement sur la bonne vue (sans nom : le départ ;
+  // « projet » : l'explication en pied de page)
+  function allerVue(nom, arrivee) {
+    if (!layers.length || (arrivee && !nom)) return false;
+    const pp = nom === 'projet' && document.querySelector('.project-page .site-footer');
+    const j = pp ? layers.length - 1 : nom ? layers.findIndex(el => el.id === nom) : 0;
+    if (j < 0) return false;
+    cancelAnimationFrame(anim); clearTimeout(timer); clearTimeout(autoNext); clearTimeout(queued);
+    root.classList.remove('cr-glisse');
+    if (panel2.classList.contains('is-open')) setPanel(false);
+    until = performance.now() + 200;
+    st(start + (pp ? stops - 1 : pos[j]) * step);
+    if (pp) { if (virt()) pied(true); pp.scrollIntoView({ behavior: 'instant', block: 'start' }); }
+    return true;
+  }
+  addEventListener('recherche:aller', e => { if (allerVue(e.detail)) e.preventDefault(); });
+  addEventListener('hashchange', () => { if (allerVue(decodeURIComponent(location.hash.slice(1)), true)) history.replaceState(null, '', location.pathname + location.search); });
   const restore = () => {
     let k = null;
     try { k = sessionStorage.getItem('cr-etape'); sessionStorage.removeItem('cr-etape'); } catch (e) {}
-    if (k === null || !layers.length) return;
+    if (k === null || !layers.length) { if (!bouge) allerVue(window.crVue, true); return; }
     const n = Math.max(0, Math.min(stops - 1, +k || 0));
     if (n > 0) { until = performance.now() + 200; st(start + n * step); }
   };
   addEventListener('load', () => requestAnimationFrame(restore), { once: true });
+  // vue demandée par l'adresse : tout de suite, sans attendre les images (puis recalée une fois la page chargée)
+  document.addEventListener('DOMContentLoaded', () => {
+    try { if (sessionStorage.getItem('cr-etape')) return; } catch (e) {}
+    allerVue(window.crVue, true);
+  }, { once: true });
   setup();
 })();
 

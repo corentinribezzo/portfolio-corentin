@@ -9,7 +9,7 @@
 <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("is-loading")</script>
-<link rel="stylesheet" href="/css/style.css?v=20261223zi">
+<link rel="stylesheet" href="/css/style.css?v=20261223zj">
 <script>/* Au rechargement : ne pas restaurer l'ancienne position (évite le saut causé par l'aimant) */if("scrollRestoration" in history)history.scrollRestoration="manual";</script>
 
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -19,6 +19,7 @@
 <body data-page="home">
 
 <a class="contact-icon" href="/contact" aria-label="Contact"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="1.5"/><path d="M1.8 2l10.2 8 10.2-8"/></svg></a>
+<button class="search-toggle" type="button" aria-label="Rechercher" aria-expanded="false" aria-controls="search-panel"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.6" cy="7.6" r="6.6"/><path d="M12.4 12.4l4.7 4.7"/></svg></button>
 <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="side-nav"><span></span><span></span></button>
 <nav class="side-nav" id="side-nav" aria-label="Menu">
   <a href="/" class="active" aria-current="page">Accueil</a>
@@ -27,22 +28,22 @@
   <a href="/contact">Contact</a>
 </nav>
 
-<main>
+<main data-recherche="Accueil" data-alias="home, qui suis-je, présentation" data-mots="début à propos corentin ribezzo designer portfolio">
   <!-- ===== INTRO ===== -->
   <section id="intro" class="hero snap" data-nav="intro">
     <div class="hero-content">
       <div class="audiences" role="tablist" aria-label="Choisissez votre profil">
-        <button class="active" role="tab" aria-selected="true" data-aud="all">Tout public</button>
-        <button role="tab" aria-selected="false" data-aud="rec">Recruteurs</button>
-        <button role="tab" aria-selected="false" data-aud="da">Directeurs artistiques</button>
-        <button role="tab" aria-selected="false" data-aud="pd">Product Designers</button>
+        <button class="active" role="tab" aria-selected="true" data-aud="all" data-ancre="tout-public" data-pitch="Je suis un designer très observateur, qui cherche à rendre n’importe quel usage simple et naturel pour tout le monde.">Tout public</button>
+        <button role="tab" aria-selected="false" data-aud="rec" data-ancre="recruteurs" data-recherche="Recruteurs" data-alias="recrutement, recruter" data-mots="embauche embaucher emploi poste candidature rh profil ux ui stage alternance" data-pitch="Je suis un designer UX/UI formé en agence, qui transforme des besoins flous en interfaces claires, testées et prêtes à livrer.">Recruteurs</button>
+        <button role="tab" aria-selected="false" data-aud="da" data-ancre="directeurs-artistiques" data-recherche="Directeurs artistiques" data-alias="DA, direction artistique" data-mots="directeur directrice graphisme graphiste création" data-pitch="Je suis un designer qui pense chaque contraste, chaque silence et chaque typographie pour qu’une image dise juste ce qu’il faut.">Directeurs artistiques</button>
+        <button role="tab" aria-selected="false" data-aud="pd" data-ancre="product-designers" data-recherche="Product Designers" data-alias="product design, designer produit" data-mots="produit numérique ux ui interface prototype tests utilisateurs" data-pitch="Je suis un designer qui part de l’usage réel, teste tôt et itère vite pour que chaque parcours paraisse évident.">Product Designers</button>
       </div>
-      <h1 id="pitch" aria-live="polite">Je suis un designer très observateur, qui cherche à rendre n’importe quel usage simple et naturel pour tout le monde.</h1>
+      <h1 id="pitch" aria-live="polite" data-texte>Je suis un designer très observateur, qui cherche à rendre n’importe quel usage simple et naturel pour tout le monde.</h1>
     </div>
   </section>
 
   <!-- ===== PROJETS : une vignette par projet ===== -->
-  <section id="projets" class="projects-home snap" data-nav="projets">
+  <section id="projets" class="projects-home snap" data-nav="projets" data-recherche="Derniers projets" data-mots="projet travaux réalisations portfolio études de cas récents" data-extrait="cr., Noctalis et Ely Light Studio.">
     <div class="projects-wrap">
     <h2 class="section-label">Derniers projets</h2>
     <div class="project-grid">
@@ -61,9 +62,9 @@
 
 <footer class="site-footer">
   <ul class="sf-contact">
-    <li><a href="https://www.instagram.com/corentin.ribezzo/" target="_blank" rel="noopener">@corentin.ribezzo</a></li>
-    <li><a href="https://www.linkedin.com/in/corentinribezzo/" target="_blank" rel="noopener">in/corentinribezzo</a></li>
-    <li><a href="mailto:contact@corentinribezzo.fr">contact@corentinribezzo.fr</a></li>
+    <li><a href="https://www.instagram.com/corentin.ribezzo/" target="_blank" rel="noopener" data-recherche="Instagram" data-lieu="Contact" data-alias="insta, réseaux sociaux" data-mots="ig réseau réseaux sociaux social">@corentin.ribezzo</a></li>
+    <li><a href="https://www.linkedin.com/in/corentinribezzo/" target="_blank" rel="noopener" data-recherche="LinkedIn" data-lieu="Contact" data-alias="CV, réseaux sociaux" data-mots="réseau social professionnel curriculum parcours expérience profil">in/corentinribezzo</a></li>
+    <li><a href="mailto:contact@corentinribezzo.fr" data-recherche="E-mail" data-lieu="Contact" data-alias="mail, courriel, adresse mail" data-mots="adresse écrire messagerie">contact@corentinribezzo.fr</a></li>
   </ul>
   <ul class="sf-legal">
     <li><a href="/confidentialite">Politique de confidentialité</a></li>
@@ -72,6 +73,7 @@
   <div class="sf-logo" aria-hidden="true"><img src="/img/logo-cr.png" alt="" width="700" height="386" loading="lazy" decoding="async"></div>
 </footer>
 
-<script src="/js/main.js?v=20261223zh"></script>
+<script src="/js/main.js?v=20261223zi"></script>
+<script src="/js/recherche.js?v=1" defer></script>
 </body>
 </html>

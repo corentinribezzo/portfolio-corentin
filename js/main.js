@@ -9,12 +9,6 @@ const isHome = document.body.dataset.page === 'home';
 /* --- Phrase d'accroche selon le public (accueil) --- */
 const pitch = document.getElementById('pitch');
 if (document.querySelector('.audiences')) {
-  const pitches = window.__pitches = {
-    all: "Je suis un designer très observateur, qui cherche à rendre n’importe quel usage simple et naturel pour tout le monde.",
-    rec: "Je suis un designer UX/UI formé en agence, qui transforme des besoins flous en interfaces claires, testées et prêtes à livrer.",
-    da:  "Je suis un designer qui pense chaque contraste, chaque silence et chaque typographie pour qu’une image dise juste ce qu’il faut.",
-    pd:  "Je suis un designer qui part de l’usage réel, teste tôt et itère vite pour que chaque parcours paraisse évident."
-  };
   document.querySelectorAll('.audiences button').forEach(btn => {
     btn.addEventListener('click', () => {
       if (btn.classList.contains('active')) return;
@@ -22,7 +16,7 @@ if (document.querySelector('.audiences')) {
         b.classList.toggle('active', b === btn);
         b.setAttribute('aria-selected', b === btn);
       });
-      if (pitch) pitch.textContent = btn.dataset.pitch || pitches[btn.dataset.aud];
+      if (pitch && btn.dataset.pitch) pitch.textContent = btn.dataset.pitch;   // chaque phrase est écrite dans la page, sur son mot-clé (data-pitch)
       /* Page Collabs : n'afficher que les projets du filtre choisi */
       document.querySelectorAll('.project-tile[data-cat]').forEach(t => { t.hidden = btn.dataset.aud !== 'tout' && t.dataset.cat !== btn.dataset.aud; });
       if (pitch) { pitch.classList.remove('pitch-in'); void pitch.offsetWidth; pitch.classList.add('pitch-in'); }
@@ -51,7 +45,10 @@ function setMenu(open){
   toggleBtn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
   if (!open && navGroup) navGroup.classList.remove('open');
 }
-toggleBtn.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+toggleBtn.addEventListener('click', () => {
+  if (document.body.classList.contains('search-open')) { window.Recherche.fermer(); return; }   // recherche ouverte : la croix la referme
+  setMenu(!document.body.classList.contains('menu-open'));
+});
 /* Un clic en dehors du panneau le referme */
 document.addEventListener('click', e => {
   if (document.body.classList.contains('menu-open') && !sideNav.contains(e.target) && !toggleBtn.contains(e.target)) setMenu(false);
@@ -163,6 +160,31 @@ document.querySelectorAll('.reveal').forEach(el => rv.observe(el));
     if (!wheel() || fromScroll) return;
     jumping = b; buzzed = b; clearTimeout(jumpT); jumpT = setTimeout(() => { jumping = null; }, 900);
     box.scrollBy({left: b.getBoundingClientRect().left - (box.getBoundingClientRect().left + anchor()), behavior: 'smooth'});
+  }));
+})();
+
+/* --- Mots-clés dans l'adresse (/#recruteurs, /collabs#art…) : la page s'ouvre directement dessus. Sert à la recherche, et aux liens qu'on partage --- */
+(function(){
+  const mots = [...document.querySelectorAll('.audiences button[data-ancre]')];
+  if (!mots.length) return;
+  const ancre = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ''; } };
+  const choisir = nom => {
+    const b = nom ? mots.find(m => m.dataset.ancre === nom) : mots[0];     // sans mot-clé : le premier (« Tout public », « Tout »)
+    if (!b) return false;
+    scrollTo({top:0, behavior:'instant'});
+    history.replaceState(null, '', location.pathname + location.search + (nom ? '#' + nom : ''));
+    b.click();
+    return true;
+  };
+  addEventListener('recherche:aller', e => { if (choisir(e.detail)) e.preventDefault(); });
+  addEventListener('hashchange', () => { if (ancre()) choisir(ancre()); });
+  if (ancre() && choisir(ancre())) {                                       // à l'arrivée : sans glissement, la molette se cale elle-même une fois la page chargée
+    const rangee = document.querySelector('.audiences');
+    rangee.scrollTo({left:rangee.scrollLeft, behavior:'instant'});
+  }
+  /* un autre mot-clé est choisi à la main : l'adresse ne garde pas l'ancien */
+  mots.forEach(m => m.addEventListener('click', () => {
+    if (ancre() !== m.dataset.ancre && mots.some(x => x.dataset.ancre === ancre())) history.replaceState(null, '', location.pathname + location.search);
   }));
 })();
 
