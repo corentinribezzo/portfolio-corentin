@@ -230,9 +230,21 @@ if (typeof document !== 'undefined') (() => {
     .catch(() => { attente = null; });
   ['pointerenter', 'pointerdown', 'focus'].forEach(t => loupe.addEventListener(t, charger));
 
-  /* La recherche prend toute la page (--h), jusque derrière le clavier et la barre du navigateur sur mobile. Sur ordinateur, une fois un
-     résultat choisi (« replie »), il ne reste que la barre du haut. --cache : ce que le clavier cache, ajouté au défilement. */
+  /* Ouverte, la recherche n'est d'abord que la barre du haut : la page reste visible. Elle prend toute la page (--h), jusque derrière le
+     clavier et la barre du navigateur sur mobile, dès qu'il y a des suggestions ; sur ordinateur, elle revient à la barre une fois un résultat
+     choisi (« replie »). --cache : ce que le clavier cache, ajouté au défilement. */
   let replie = false;
+  /* mobile : la page est entièrement couverte par la couleur du panneau, une fois celui-ci descendu (sous la barre du navigateur aussi) */
+  let couverte = false, fondT = 0;
+  const couvrir = o => {
+    if (o === couverte) return;
+    couverte = o; corps.classList.toggle('recherche-pleine', o);
+    clearTimeout(fondT); document.documentElement.style.backgroundColor = corps.style.backgroundColor = '';
+    if (!o || !mobile.matches) return;
+    const fond = getComputedStyle(panneau).getPropertyValue('--fond').trim();
+    flou.style.setProperty('--couleur', fond);
+    fondT = setTimeout(() => { document.documentElement.style.backgroundColor = corps.style.backgroundColor = fond; }, 500);
+  };
   const mesurer = () => {
     const v = window.visualViewport, place = Math.max(200, Math.round(v ? v.height + v.offsetTop : innerHeight));
     const ecran = mobile.matches ? Math.max(screen.height, place) : Math.max(innerHeight, place);
@@ -240,9 +252,13 @@ if (typeof document !== 'undefined') (() => {
     const h = dedans.offsetHeight, H = Math.min(h, ecran), cache = mobile.matches ? Math.max(0, H - place) : 0, longue = h > H || cache > 0;
     dedans.style.maxHeight = longue ? H + 'px' : '';
     dedans.style.setProperty('--cache', cache + 'px');
-    panneau.classList.toggle('est-longue', longue); panneau.classList.toggle('est-pleine', !replie);
-    panneau.style.setProperty('--h', (replie && !mobile.matches ? h : ecran) + 'px');
+    panneau.classList.toggle('est-longue', longue); 
+    const pleine = !replie && (!liste.hidden || !rien.hidden);
+    panneau.classList.toggle('est-pleine', pleine);
+    panneau.style.setProperty('--h', pleine ? ecran + 'px' : mobile.matches ? 'var(--barh)' : h + 'px');
     panneau.style.setProperty('--ecran', ecran + 'px');
+    couvrir(ouvert && pleine);
+    corps.classList.toggle('recherche-ecrite', ouvert && !!champ.value);   // mobile : la croix n'apparaît qu'une fois qu'on a commencé à écrire
   };
 
   /* ---------- les suggestions ---------- */
@@ -320,16 +336,9 @@ if (typeof document !== 'undefined') (() => {
     corps.classList.add('deja-ouverte'); etat(true); charger(); suggerer();   // d'une page à l'autre, la barre est déjà là : elle ne redescend pas
     void corps.offsetHeight; corps.classList.remove('deja-ouverte');
   };
-  let fondT = 0;
   const etat = o => {
     ouvert = o; panneau.inert = !o;
     corps.classList.add('icones-nettes'); corps.classList.toggle('search-open', o);
-    clearTimeout(fondT); document.documentElement.style.backgroundColor = corps.style.backgroundColor = '';
-    if (o && mobile.matches) {
-      const fond = getComputedStyle(panneau).getPropertyValue('--fond').trim();
-      flou.style.backgroundColor = fond;
-      fondT = setTimeout(() => { document.documentElement.style.backgroundColor = corps.style.backgroundColor = fond; }, 500);   // sous la barre du navigateur aussi
-    } else flou.style.backgroundColor = '';
     void corps.offsetHeight; corps.classList.remove('icones-nettes');   // loupe ⇄ croix d'un coup, sans transition
     loupe.setAttribute('aria-expanded', String(o));
     croix.setAttribute('aria-label', o ? 'Fermer la recherche' : 'Ouvrir le menu');
@@ -342,7 +351,7 @@ if (typeof document !== 'undefined') (() => {
     etat(true); retenir();
     // ordinateur : on peut écrire tout de suite. Mobile : on voit d'abord « Rechercher sur … » ; toucher le champ fait venir le curseur et le clavier
     if (!mobile.matches) champ.focus({ preventScroll: true });
-    else if (e && !e.detail) croix.focus({ preventScroll: true });   // ouverte au clavier ou au lecteur d'écran
+    else if (e && !e.detail) champ.focus({ preventScroll: true });   // ouverte au clavier ou au lecteur d'écran
     charger();
   };
   const fermer = () => {
@@ -353,7 +362,7 @@ if (typeof document !== 'undefined') (() => {
   };
   window.Recherche = { ouvrir, fermer, get fermeeA() { return fermer.a || -1e9; } };
 
-  loupe.addEventListener('click', e => ouvert ? fermer() : ouvrir(e));
+  loupe.addEventListener('click', e => !ouvert ? ouvrir(e) : mobile.matches ? champ.focus({ preventScroll: true }) : fermer());
   addEventListener('pageshow', e => { if (e.persisted) retrouver(); });
   /* mobile : toucher ailleurs que le champ ou la liste de résultats ferme la recherche, comme la croix ; la page dessous ne reçoit rien */
   const ailleursDedans = t => ouvert && mobile.matches && !t.closest('.search-form, .search-list');
@@ -368,7 +377,7 @@ if (typeof document !== 'undefined') (() => {
   panneau.addEventListener('click', e => { if (ailleursDedans(e.target)) fermer(); });
   /* ordinateur : tant que la recherche prend toute la page, la molette ne fait pas défiler ce qu'il y a dessous */
   panneau.addEventListener('wheel', e => {
-    if (replie) return;
+    if (!panneau.classList.contains('est-pleine')) return;
     e.stopPropagation();
     if (!panneau.classList.contains('est-longue') || !dedans.contains(e.target)) e.preventDefault();
   }, { passive: false });
