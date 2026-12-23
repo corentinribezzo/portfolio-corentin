@@ -283,7 +283,7 @@ if (typeof document !== 'undefined') (() => {
       if (bloc.children[place] !== a) bloc.insertBefore(a, bloc.children[place] || null);
       a.id = 'search-item-' + k;
       a.classList.toggle('meme-lieu', k > 1 && r[k - 1].l === e.l);
-      const p = e.reponse || (k ? RechercheMoteur.extrait(prets, e, saisie, mobile.matches ? 38 : 95, true) : RechercheMoteur.extrait(prets, e, saisie));
+      const p = e.reponse || (k ? RechercheMoteur.extrait(prets, e, saisie, mobile.matches ? 38 : 50, true) : RechercheMoteur.extrait(prets, e, saisie));
       passage(a, k && !p.some(m => m[1]) ? [] : p);              // autres résultats : la phrase seulement si elle contient ce qui est tapé
     });
     liste.hidden = !r.length; autres.hidden = r.length < 2;
