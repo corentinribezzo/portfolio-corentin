@@ -1411,7 +1411,7 @@ body.search-open .search-fond{transform:translateY(calc(-100% + var(--h,0px)));t
 .search-champ::placeholder{color:var(--texte);opacity:.3}   /* même opacité que « prénom et nom » sur la page Contact */
 .search-champ::-webkit-search-cancel-button,.search-champ::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .search-rien{margin-top:var(--pad);color:var(--gris);overflow-wrap:anywhere}
-.search-list:not(:empty){margin-top:var(--pad);max-width:720px}
+.search-list:not(:empty){margin-top:var(--pad)}   /* toute la largeur, de la colonne de contenu à la marge de droite */
 /* une ligne : le titre, l'endroit où ça se trouve ; la plus proche (ou celle qu'on survole) en blanc, les autres en gris */
 .search-item{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1em;padding:.06em 0;color:var(--gris);-webkit-tap-highlight-color:transparent}
 .search-titre{overflow-wrap:anywhere;transition:color .2s}
