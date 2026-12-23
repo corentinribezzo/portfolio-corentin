@@ -370,17 +370,17 @@ if (typeof document !== 'undefined') (() => {
   ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'click', 'wheel'].forEach(n => flou.addEventListener(n, e => {
     if (!ouvert) return;
     e.stopPropagation();
-    if (n === 'touchmove' || n === 'wheel') { if (e.cancelable) e.preventDefault(); }
+    if (n === 'touchmove' || n === 'wheel') { if (corps.classList.contains('recherche-pleine')) { if (e.cancelable) e.preventDefault(); } else fermer(); }   // défiler la page floue ferme la recherche
     if (n === 'click') fermer();
   }, { passive: false }));
   document.addEventListener('focusin', e => { if (ailleurs(e.target)) e.target.blur(); });
   panneau.addEventListener('click', e => { if (ailleursDedans(e.target)) fermer(); });
-  /* ordinateur : tant que la recherche prend toute la page, la molette ne fait pas défiler ce qu'il y a dessous */
-  panneau.addEventListener('wheel', e => {
-    if (!panneau.classList.contains('est-pleine')) return;
-    e.stopPropagation();
-    if (!panneau.classList.contains('est-longue') || !dedans.contains(e.target)) e.preventDefault();
-  }, { passive: false });
+  /* ordinateur : défiler ferme la recherche (sauf dans une liste de résultats plus haute que l'écran, qui défile elle-même) */
+  addEventListener('wheel', e => {
+    if (!ouvert || mobile.matches || e.ctrlKey || Math.abs(e.deltaY) < 4) return;
+    if (panneau.classList.contains('est-longue') && dedans.contains(e.target)) return;
+    fermer();
+  }, { passive: true });
   /* une page choisie dans le menu, ou la flèche retour : la recherche se replie dans la barre, pour laisser voir la page */
   document.addEventListener('click', e => {
     if (ouvert && !mobile.matches && !replie && e.target.closest('.side-nav a, .back-link')) { replie = true; suggerer(); }
