@@ -400,8 +400,12 @@ if (typeof document !== 'undefined') (() => {
     champ.setAttribute('aria-activedescendant', l[actif].id);
     l[actif].scrollIntoView({ block: 'nearest' });
   });
-  /* « Entrée » ne lance rien : les résultats sont déjà là. Seule exception, au clavier d'ordinateur : une ligne choisie avec les flèches. */
-  formulaire.addEventListener('submit', e => { e.preventDefault(); if (champ.hasAttribute('aria-activedescendant')) lignes()[actif]?.click(); });
+  /* « Entrée » ne lance pas de recherche : les résultats sont déjà là. Mobile : elle range seulement le clavier.
+     Clavier d'ordinateur : elle ouvre la ligne choisie avec les flèches, s'il y en a une. */
+  formulaire.addEventListener('submit', e => {
+    e.preventDefault();
+    if (mobile.matches) champ.blur(); else if (champ.hasAttribute('aria-activedescendant')) lignes()[actif]?.click();
+  });
   liste.addEventListener('pointermove', e => {                  // souris : la ligne survolée devient la ligne choisie
     const a = e.pointerType === 'mouse' && e.target.closest('.search-item');
     if (a && !a.classList.contains('est-active')) activer(lignes().indexOf(a));
