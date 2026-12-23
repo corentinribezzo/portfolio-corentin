@@ -1505,7 +1505,7 @@ html.cr-pin .search-panel{--fond:#141414;--texte:#fff;--gris:#858585}
 }
 /* les parties atteintes par la recherche se posent sous la barre du haut */
 body[data-page=legal] main section[id]{scroll-margin-top:var(--pad)}
-/* mobile : à l'ouverture, les autres icônes s'effacent, puis la loupe glisse tout à gauche et y reste, et le texte du champ arrive ;
+/* mobile : à l'ouverture, le burger disparaît d'un coup (la loupe vient prendre sa place), les autres icônes s'effacent, puis la loupe glisse tout à gauche et y reste, et le texte du champ arrive ;
    la croix n'apparaît que quand on écrit, tout à droite, à la place de l'icône de profil */
 @media (max-width:820px){
   html.cr-pin .search-panel{--barh:calc(var(--strip,70px) + var(--sat,0px))}
@@ -1517,16 +1517,10 @@ body[data-page=legal] main section[id]{scroll-margin-top:var(--pad)}
   body.search-open{--ouv:.36s}
   body.search-open > :is(.contact-icon,.profil-icon,.back-link){animation:icone-sort .12s ease-out}
   body.search-open > .search-toggle{animation:loupe-glisse .24s cubic-bezier(.3,0,.1,1) .12s backwards}
-  body.search-open > .menu-toggle{animation:burger-sort .12s linear}
-  body.search-open .menu-toggle span:first-child{animation:barre-haut .12s ease-out}
-  body.search-open .menu-toggle span:last-child{animation:barre-bas .12s ease-out}
   body.search-open .search-form{transition:opacity .16s ease-out var(--ouv)}
 }
 @keyframes icone-sort{from{opacity:1}}
 @keyframes loupe-glisse{from{transform:none}}
-@keyframes burger-sort{0%,99.9%{left:var(--pad);visibility:visible}}
-@keyframes barre-haut{0%{top:7px;transform:none;opacity:1}99.9%{top:7px;transform:none;opacity:0}}
-@keyframes barre-bas{0%{top:14px;transform:none;opacity:1}99.9%{top:14px;transform:none;opacity:0}}
 /* fermeture : instantanée */
 body:not(.search-open) :is(.search-panel,.search-fond,.search-form,.search-rien,.search-list){transition:none!important}
 @media (prefers-reduced-motion:reduce){ .search-panel, body.search-open .search-panel, .search-panel *{transition:none!important;animation:none!important} }
