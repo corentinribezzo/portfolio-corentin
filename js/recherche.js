@@ -191,7 +191,7 @@ if (typeof document !== 'undefined') (() => {
   const panneau = cree('div', 'search-panel');
   panneau.id = 'search-panel';
   panneau.innerHTML = '<div class="search-fond"></div><div class="search-in"><form class="search-form" role="search" action="/">'
-    + '<input class="search-champ" type="search" name="recherche" placeholder="Rechercher" aria-label="Rechercher sur le site" role="combobox" aria-autocomplete="list"'
+    + '<input class="search-champ" type="search" name="recherche" placeholder="Rechercher sur corentinribezzo.fr" aria-label="Rechercher sur le site" role="combobox" aria-autocomplete="list"'
     + ' aria-expanded="false" aria-controls="search-list" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="80">'
     + '</form><p class="search-rien" hidden></p><div class="search-list" id="search-list" role="listbox" aria-label="Suggestions"></div>'
     + '<p class="sr-only" role="status"></p></div>';
