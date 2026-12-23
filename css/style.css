@@ -1311,5 +1311,5 @@ body[data-page=contact] .cf-field--date{display:none}
 .cf-ok .cf-ok-txt{margin:0;font-weight:400;font-size:clamp(15px,1.45vw,22px);line-height:1.1;letter-spacing:-0.56px;color:#fff}
 .cf-ok .cf-ok-fermer{font-weight:400;font-size:clamp(15px,1.45vw,22px);line-height:1.1;letter-spacing:-0.56px}
 @media (max-width:820px){ .cf-ok .cf-ok-txt,.cf-ok .cf-ok-fermer{font-size:21px} }
-/* surlignage du texte sélectionné : vert de la charte */
-::selection{background:#00E476;color:#000;-webkit-text-fill-color:#000}
+/* surlignage du texte sélectionné : fond vert de la charte, lettres de leur couleur habituelle */
+::selection{background:#00E476}  /* le texte garde sa couleur d'origine */
