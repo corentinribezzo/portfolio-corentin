@@ -741,7 +741,7 @@ document.querySelectorAll('.cf-themes').forEach(g => {
   const z = n => String(n).padStart(2, '0');
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const boite = document.createElement('div');
-  boite.className = 'cf-cal cf-cal--msg'; boite.setAttribute('role', 'group'); boite.setAttribute('aria-label', 'Date (facultative)');
+  boite.className = 'cf-cal cf-cal--msg'; boite.setAttribute('role', 'group'); boite.setAttribute('aria-label', 'Sélectionner une date');
   const fl = d => `<svg viewBox="0 0 22 14" aria-hidden="true"><path d="${d}"/></svg>`;
   boite.innerHTML = '<div class="cf-cal-tete"><span class="cf-cal-mois"></span><span class="cf-cal-nav">'
     + '<button type="button" class="cf-cal-prec" aria-label="Mois précédent">' + fl('M21 7H1.5M7.5 1l-6 6 6 6') + '</button>'
