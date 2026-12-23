@@ -20,7 +20,7 @@ const RechercheMoteur = (() => {
   };
   const colle = s => plat(s).replace(/[^a-z0-9]+/g, '');
   /* petits mots qui n'aident pas à trouver (« comment te contacter » → contacter) */
-  const VIDES = new Set(('a au aux avec c ce ces cet cette comment d dans de des du elle en es est et eu il ils j je l la le les leur lui m ma mais me mes moi mon n ne nos notre nous on ou par pas pour qu que quel quelle quels quelles qui quoi s sa se ses son sont sur t ta te tes toi ton tu un une vos votre vous y '
+  const VIDES = new Set(('a au aux avec c ce ces cet cette comment d dans de des du elle en es est et eu il ils j je l la le les leur lui m ma mais me mes moi mon n ne nos notre nous on ou par pas pour qu que quel quelle quels quelles qui quoi s sa se ses son sont sur t ta te tes toi ton tu un une vos votre vous y fr '
     + 'ai as avoir faire fait peut peux puis dois cherche chercher trouver trouve voir veux voudrais aimerais savoir montre montrer the of and to my').split(' '));
   /* le son d'un mot, à la française : fotografe ~ photographe, kolab ~ collabs, noktalis ~ noctalis */
   const son = m => m.replace(/ph/g, 'f').replace(/eau|au/g, 'o').replace(/ai|ei/g, 'e').replace(/qu|q|ck/g, 'k').replace(/c(?=[eiy])/g, 's')
@@ -52,12 +52,13 @@ const RechercheMoteur = (() => {
   const accord = (q, w, souple) => {
     if (w === q) return 1;
     if (w.startsWith(q)) return .82 + .13 * q.length / w.length;                              // frappe en cours : noct… → noctalis
-    if (w.length > 3 && q.length === w.length + 1 && q.startsWith(w)) return .8;               // pluriel : logos → logo
-    if (q.length > 3 && w.includes(q)) return .45;
+    if (w.length > 3 && q.length === w.length + 1 && /[sxe]$/.test(q) && q.startsWith(w)) return .8;   // pluriel, féminin : logos → logo
+    if (q.length > 5 && w.includes(q)) return .45;
     if (!souple || q.length < 4 || w.length < 3) return 0;
     if (w.length > 3 && q.startsWith(w) && q.length - w.length < 5) return .72;               // photographies → photographie, blenders…
     const sq = son(q);
     if (sq.length > 2 && son(w).startsWith(sq)) return .62;
+    if (q.length < 5 && Math.abs(w.length - q.length) > 1) return 0;                          // mot court : pas de faute sur un simple début de mot
     const max = tolerance(q), d = w[0] === q[0] || w[1] === q[0] || w[0] === q[1] || son(w)[0] === sq[0] ? ecart(q, w, max) : 9;
     return d === 1 ? .56 : d === 2 ? .4 : 0;
   };
@@ -67,14 +68,14 @@ const RechercheMoteur = (() => {
     const lieu = !e.p && index.find(p => p.p && p.t === e.l);
     return {
       ...e, i, dehors: /^https?:/.test(e.u),
-      c: { t: mots(e.t), a: (e.a || []).flatMap(mots).filter(w => !VIDES.has(w) || w.length > 3), m: mots(e.m || ''), l: mots(e.l), g: lieu ? mots(lieu.m || '') : [], x: mots(e.x + ' ' + (e.y || '')) },
-      noms: [e.t, ...(e.a || [])].map(n => ({ entier: colle(n), utile: mots(n).filter(m => !VIDES.has(m)).join('') || colle(n) }))
+      c: { t: mots(e.t).filter((w, k, l) => !VIDES.has(w) || l.length === 1), a: (e.a || []).flatMap(mots).filter(w => !VIDES.has(w) || w.length > 3), m: mots(e.m || ''), l: mots(e.l), g: lieu ? mots([lieu.m || '', ...(lieu.a || [])].join(' ')).filter(w => !VIDES.has(w)) : [], x: mots(e.x + ' ' + (e.y || '')) },
+      noms: [e.t, ...(e.a || [])].map(n => ({ entier: colle(n), utile: mots(n).filter(m => !/^(l|la|le|les|un|une|d|de|des|du)$/.test(m)).join('') || colle(n) }))
     };
   });
 
   /* ce qui est tapé → [{ entrée, score }], du plus proche au plus lointain */
   const classer = (prets, saisie) => {
-    const tout = mots(saisie), serre = colle(saisie);
+    const serre = colle(saisie);
     if (!serre) return [];
     let q = [...new Set(plat(saisie).split(/[^a-z0-9]+/).filter(Boolean))];
     const utiles = q.filter(m => !VIDES.has(m) && (m.length > 1 || q.length === 1));
@@ -86,31 +87,36 @@ const RechercheMoteur = (() => {
     const juste = new Set(q.filter(m => prets.some(e => Object.keys(POIDS).some(k => e.c[k].some(w => w === m || (m.length > 2 && w.startsWith(m)))))));
     const res = [];
     for (const e of prets) {
-      let somme = 0, vus = 0, precis = 0;
-      for (const m of q) {
-        let best = 0, champ = '';
+      let somme = 0, vus = 0;
+      for (const [rang, m] of q.entries()) {
+        let best = 0;
         for (const k in POIDS) {
-          if (k === 'x' && m.length < 3) continue;                                             // une ou deux lettres : pas dans les textes,
-          const p = POIDS[k] * (m.length < 3 && (k === 'a' || k === 'm' || k === 'g') ? .5 : 1); // et peu dans les mots qui ne se voient pas
+          if (k === 'x' && m.length < 3) {                                                     // une ou deux lettres : le mot exact dans les textes,
+            if (m.length === 2 && best < POIDS.x && e.c.x.includes(m)) best = POIDS.x;
+            continue;
+          }
+          const cache = m.length < 3 && (k === 'a' || k === 'm' || k === 'g') ? (m.length - 1) / 2 : 1;   // et peu (deux lettres) ou rien (une) pour le début d'un mot qui ne se voit pas
           for (let n = 0; n < e.c[k].length; n++) {
-            const v = accord(m, e.c[k][n], k !== 'x' && !juste.has(m)) * p * (k === 't' && n > 1 ? .94 : 1);
-            if (v > best) { best = v; champ = k; }
+            const w = e.c[k][n], v = accord(m, w, k !== 'x' && !juste.has(m)) * POIDS[k] * (w === m ? 1 : cache) * (k === 't' && n > 1 ? .94 : 1);
+            if (v > best) best = v;
           }
         }
-        if (best) { somme += best; vus++; if (champ !== 'x') precis++; }
+        if (best) { somme += best * (q.length > 1 && !rang ? 1.15 : 1); vus++; }
       }
       // nom entier tapé d'une traite, avec ou sans espaces : elylight → Ely Light Studio, mentionsle → Mentions légales
       let nom = 0;
       for (const { entier, utile } of e.noms) {
         if (entier === serre || utile === q.join('')) nom = Math.max(nom, 9);
-        else if (serre.length > 1 && (entier.startsWith(serre) || utile.startsWith(q.join('')))) nom = Math.max(nom, 4);
+        else if (serre.length > 1 ? entier.startsWith(serre) || utile.startsWith(q.join('')) : utile === e.noms[0].utile && utile.startsWith(serre)) nom = Math.max(nom, 4);
       }
-      if (nom && !vus) { somme = 6; vus = q.length; precis = q.length; }
+      if (nom && !vus) { somme = 8; vus = q.length; }
       if (!vus) continue;
       const part = vus / q.length;
-      let score = somme / q.length * part + nom * (part === 1 ? 1 : .3) + (e.p && q.length === 1 ? 1.4 : 0) * part - (e.dehors && nom < 9 ? 1.6 : 0);
+      let score = somme / q.length * part + nom * (part === 1 ? 1 : .3) + (e.p && q.length === 1 ? 1.4 : 0) * part;
+      if (e.dehors && nom < 9) score *= .9;
+      if (e.k && nom < 9) score *= e.k;                                                        // pages légales : après le reste
       if (part < 1) score *= .55;                                                              // une partie seulement des mots tapés
-      res.push({ e, score, complet: part === 1, precis: precis > 0 });
+      res.push({ e, score });
     }
     return res.sort((a, b) => b.score - a.score || a.e.i - b.e.i);
   };
@@ -252,13 +258,13 @@ if (typeof document !== 'undefined') (() => {
     const saisie = champ.value.trim();
     if (!saisie || !prets) { rien.hidden = true; montrer([], ''); mesurer(); dire(''); return; }
     let r = RechercheMoteur.chercher(prets, saisie);
-    rien.hidden = !!r.length;
-    if (!r.length) {                                            // rien trouvé : on propose de poser la question
+    rien.hidden = !!r.length || saisie.length < 2;
+    if (!rien.hidden) {                                            // rien trouvé : on propose de poser la question
       rien.textContent = `Aucun résultat pour « ${saisie} ».`;
       r = prets.filter(e => e.u === '/contact').map(e => ({ ...e, reponse: [['Posez-moi directement la question.', false]] }));
     }
     montrer(r, saisie); mesurer();
-    dire(rien.hidden ? `${r.length} suggestion${r.length > 1 ? 's' : ''}. La plus proche : ${r[0].t}${r[0].l ? ', ' + r[0].l : ''}.` : rien.textContent);
+    dire(!r.length ? '' : rien.hidden ? `${r.length} suggestion${r.length > 1 ? 's' : ''}. La plus proche : ${r[0].t}${r[0].l ? ', ' + r[0].l : ''}.` : rien.textContent);
   };
   const dire = t => { clearTimeout(annonceT); annonceT = setTimeout(() => { annonce.textContent = t; }, 600); };   // lecteurs d'écran, une fois la frappe posée
 

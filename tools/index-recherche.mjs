@@ -11,6 +11,7 @@
      data-lien="…"            adresse à ouvrir (sinon : la page + l'id de l'élément, ou le href du lien)
      data-ancre="…"           pour un bouton de filtre : ce qui suit le # dans l'adresse
      data-texte               dans un élément repéré : seul ce texte compte
+     data-poids="0.8"         sur <main> : page moins importante (pages légales), ses réponses passent après les autres
    Une page sans aucun repère est quand même trouvée, par son titre et son texte.
    Les pages marquées « noindex » (essais, confirmation d'envoi) sont ignorées. */
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
@@ -120,6 +121,7 @@ for (const { f, u } of pages) {
     if (m) e.m = m;
     if (y) e.y = y;
     if (page) e.p = 1;
+    if (+main.a['data-poids']) e.k = +main.a['data-poids'];
     return e;
   };
   const laPage = entree(main, true);

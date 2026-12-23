@@ -1,4 +1,4 @@
-/* Essai du moteur de recherche : node tools/essai-recherche.cjs (152 recherches et la réponse attendue en tête ; « tout » pour les voir toutes) */
+/* Essai du moteur de recherche : node tools/essai-recherche.cjs (178 recherches et la réponse attendue en tête ; « tout » pour les voir toutes) */
 const M=require('../js/recherche.js');
 const I=M.prepare(JSON.parse(require('fs').readFileSync(__dirname+'/../js/recherche-index.json','utf8')));
 const T=`n|Noctalis
@@ -152,7 +152,33 @@ site noctalis|Site web>Noctalis;noctalis.digital
 site internet|Site web
 zzzzqx|∅
 azerty|∅
-toulon|∅`.split('\n').map(l=>l.split('|'));
+toulon|∅
+aide|∅
+bonjour|∅
+numéro|Contact
+whatsapp|Contact
+facebook|Instagram;LinkedIn
+boutique|T-shirt
+dm sans|Le projet>Noctalis
+projets digital|Digital
+projet noctalis|Le projet>Noctalis
+cv pdf|LinkedIn;Background
+supprimer mes données|Vos droits
+qui a fait le site|Conception du site
+cdi|Recruteurs
+application mobile|Product Designers
+animation|Le procédé
+lgoo|Logo
+crate|Carte de visite
+conatct|Contact
+ely ligth|Ely Light Studio
+ux/ui|Recruteurs;Product Designers
+prix t-shirt|T-shirt
+stage noctalis|Noctalis
+site d'elise|Site web>Ely Light Studio
+montre moi le tshirt|T-shirt
+comment faire un tshirt en 3d|T-shirt;Le procédé
+où est l'agence|Noctalis`.split('\n').map(l=>l.split('|'));
 let ko=0;
 for(const [q,att] of T){const r=M.chercher(I,q);const b=r[0];const nom=b?b.t+(b.l?'>'+b.l:''):'∅';
  const ok=att==='∅'?!b:att.split(';').some(a=>a===nom||a===(b&&b.t));
