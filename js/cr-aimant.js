@@ -289,7 +289,7 @@
   // Aimant : il va toujours dans le sens du dernier défilement (jamais de retour en arrière non voulu)
   let lastDir = 1;
   function settle() {
-    if (!layers.length || touching || performance.now() < until || document.body.matches('.menu-open, .search-open')) return;
+    if (!layers.length || touching || performance.now() < until || document.body.matches(desk.matches ? '.menu-open' : '.menu-open, .search-open')) return;
     const y = sy() - start;
     const zone = free.find(([a, b]) => y > a * step + 2 && y < b * step - 2);
     if (zone) {
@@ -446,7 +446,7 @@
     if (!dir || !layers.length || document.body.classList.contains('menu-open')) return;
     // recherche ouverte : la molette fait défiler ses suggestions, ou la referme, sans toucher à la visite
     if (e.target.closest?.('.search-panel')) return;
-    if (document.body.classList.contains('search-open') || performance.now() - (window.Recherche?.fermeeA ?? -1e9) < 700) { e.preventDefault(); return; }
+    if (desk.matches) {} else if (document.body.classList.contains('search-open') || performance.now() - (window.Recherche?.fermeeA ?? -1e9) < 700) { e.preventDefault(); return; }
     const y = sy() - start;
     // Ordinateur : on ne navigue plus à la molette / au pavé tactile dans la mise en scène, seulement avec les boutons
     // flottants (ou les flèches du clavier). Au-delà de la dernière vue, défilement normal vers le pied de page.
@@ -632,7 +632,7 @@
   // les flèches. Le clic part dès l'appui de la souris ; au doigt, au relâchement (pour distinguer toucher et glissé).
   const horsVisite = t => t.closest?.('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .search-panel, .site-footer, a, button, input, label, select, textarea, .cr-panneau, .cr-panneau-btn, .cr-panneau-cadre');
   const dansVisite = () => layers.length && scrollY <= .5 + (virt() ? 0 : 1e9) && sy() - start <= (stops - 1) * step + 2
-    && !document.body.matches('.menu-open, .search-open') && !panel2.classList.contains('is-open') && performance.now() - fermeAt > 700
+    && !document.body.matches(desk.matches ? '.menu-open' : '.menu-open, .search-open')   /* (ordinateur : la recherche peut rester ouverte pendant la visite) */ && !panel2.classList.contains('is-open') && performance.now() - fermeAt > 700
     && performance.now() - (window.Recherche?.fermeeA ?? -1e9) > 700;          // ce toucher vient de refermer la recherche
   document.addEventListener('pointerdown', e => {
     if (e.pointerType === 'touch' || e.button || !dansVisite() || horsVisite(e.target)) return;

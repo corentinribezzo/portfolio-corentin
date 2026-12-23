@@ -196,6 +196,7 @@ if (typeof document !== 'undefined') (() => {
     + '</form><p class="search-rien" hidden></p><div class="search-list" id="search-list" role="listbox" aria-label="Suggestions"></div>'
     + '<p class="sr-only" role="status"></p></div>';
   panneau.inert = true;
+  corps.append(cree('div', 'page-floue'));                     // mobile : la page devient floue derrière la recherche et le menu
   loupe.after(panneau);                                        // juste après la loupe : l'ordre de tabulation reste logique
   const dedans = panneau.lastChild, formulaire = panneau.querySelector('form'), champ = panneau.querySelector('input'),
     rien = panneau.querySelector('.search-rien'), liste = panneau.querySelector('.search-list'), annonce = panneau.querySelector('[role=status]');
@@ -255,8 +256,8 @@ if (typeof document !== 'undefined') (() => {
     if (r.length) activer(0);
   };
   const suggerer = () => {
-    const saisie = champ.value.trim();
-    if (!saisie || !prets) { rien.hidden = true; montrer([], ''); mesurer(); dire(''); return; }
+    const saisie = champ.value.trim(); retenir();
+    if (!saisie || replie || !prets) { rien.hidden = true; montrer([], ''); mesurer(); dire(''); return; }
     let r = RechercheMoteur.chercher(prets, saisie);
     rien.hidden = !!r.length || saisie.length < 2;
     if (!rien.hidden) {                                            // rien trouvé : on propose de poser la question
@@ -269,6 +270,16 @@ if (typeof document !== 'undefined') (() => {
   const dire = t => { clearTimeout(annonceT); annonceT = setTimeout(() => { annonce.textContent = t; }, 600); };   // lecteurs d'écran, une fois la frappe posée
 
   /* ---------- ouvrir, fermer ---------- */
+  /* Ordinateur : la barre reste ouverte tant qu'on ne la ferme pas (croix ou Échap), même en défilant ou en changeant de page.
+     « replie » : un résultat vient d'être choisi, seul le champ reste ; y revenir remontre les suggestions. */
+  let replie = false;
+  const CLE = 'recherche-ouverte';
+  const retenir = () => { try { if (ouvert && !mobile.matches) sessionStorage.setItem(CLE, JSON.stringify([champ.value, replie])); else sessionStorage.removeItem(CLE); } catch (e) {} };
+  const retrouver = () => {
+    let m = null; try { m = JSON.parse(sessionStorage.getItem(CLE)); } catch (e) {}
+    if (!m || mobile.matches) { if (ouvert) fermer(); return; }
+    etat(true); champ.value = m[0]; replie = m[1]; charger(); suggerer();
+  };
   const etat = o => {
     ouvert = o; corps.classList.toggle('search-open', o); panneau.inert = !o;
     loupe.setAttribute('aria-expanded', String(o));
@@ -278,24 +289,24 @@ if (typeof document !== 'undefined') (() => {
     if (ouvert) return;
     clearTimeout(finT);
     if (corps.classList.contains('menu-open')) setMenu(false);
-    champ.value = ''; rien.hidden = true; montrer([], ''); mesurer();
+    champ.value = ''; replie = false; rien.hidden = true; montrer([], ''); mesurer();
     void panneau.offsetHeight;                                  // (départ de l'animation)
-    etat(true);
+    etat(true); retenir();
     champ.focus({ preventScroll: true });                       // dans le geste même : l'iPhone ouvre alors son clavier
     charger();
   };
   const fermer = () => {
     if (!ouvert) return;
-    champ.blur(); etat(false); dire('');
+    champ.blur(); etat(false); retenir(); dire('');
     fermer.a = performance.now();                               // (la visite de cr. ignore le toucher qui a fermé la recherche)
     clearTimeout(finT); finT = setTimeout(() => { champ.value = ''; rien.hidden = true; montrer([], ''); mesurer(); }, 850);   // une fois le panneau remonté
   };
   window.Recherche = { ouvrir, fermer, get fermeeA() { return fermer.a || -1e9; } };
 
   loupe.addEventListener('click', () => ouvert ? fermer() : ouvrir());
-  addEventListener('pageshow', e => { if (e.persisted) fermer(); });
-  /* comme le menu : toucher, faire glisser ou faire défiler la page ailleurs referme le panneau */
-  const ailleurs = t => ouvert && !panneau.contains(t) && !croix.contains(t) && !loupe.contains(t);
+  addEventListener('pageshow', e => { if (e.persisted) retrouver(); });
+  /* mobile, comme le menu : toucher, faire glisser ou faire défiler la page ailleurs referme le panneau */
+  const ailleurs = t => ouvert && mobile.matches && !panneau.contains(t) && !croix.contains(t) && !loupe.contains(t);
   document.addEventListener('pointerdown', e => { if (ailleurs(e.target)) fermer(); });
   document.addEventListener('focusin', e => { if (ailleurs(e.target)) fermer(); });
   document.addEventListener('wheel', e => { if (ailleurs(e.target)) fermer(); }, { passive: true });
@@ -303,7 +314,8 @@ if (typeof document !== 'undefined') (() => {
   panneau.addEventListener('touchmove', e => { if (!panneau.classList.contains('est-longue')) e.preventDefault(); }, { passive: false });
 
   /* ---------- la frappe ---------- */
-  champ.addEventListener('input', suggerer);
+  champ.addEventListener('input', () => { replie = false; suggerer(); });
+  champ.addEventListener('pointerdown', () => { if (replie) { replie = false; suggerer(); } });
   champ.addEventListener('keydown', e => {
     const n = liste.children.length;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fermer(); loupe.focus({ preventScroll: true }); return; }
@@ -324,7 +336,7 @@ if (typeof document !== 'undefined') (() => {
   liste.addEventListener('click', e => {
     const a = e.target.closest('.search-item');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;                       // (nouvel onglet demandé au clavier : on laisse faire)
-    fermer();
+    if (mobile.matches) fermer(); else if (a.target !== '_blank' && a.protocol !== 'mailto:') { replie = true; champ.blur(); suggerer(); }
     if (a.target === '_blank' || a.protocol === 'mailto:') return;                             // réseaux, sites des marques, PDF, e-mail : s'ouvrent à côté
     e.preventDefault();
     if (chemin(a.pathname) !== chemin(location.pathname)) {
@@ -342,7 +354,7 @@ if (typeof document !== 'undefined') (() => {
     cible.tabIndex = -1; cible.style.outline = 'none'; cible.focus({ preventScroll: true });   // la lecture (clavier, lecteur d'écran) reprend là
   });
 
-  mesurer();
+  mesurer(); retrouver();
   addEventListener('resize', mesurer);
   addEventListener('load', mesurer);
   window.visualViewport?.addEventListener('resize', mesurer);
