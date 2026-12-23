@@ -1429,11 +1429,14 @@ body.search-open .search-fond{transform:translateY(calc(-100% + var(--h,0px)));t
 .search-extrait{color:var(--gris);color:color-mix(in srgb,var(--texte) 30%,transparent)}
 .search-groupe + .search-groupe .search-extrait{-webkit-line-clamp:1}
 .search-item.meme-lieu .search-lieu{opacity:0}
-/* ordinateur : les deux colonnes égales des pages projets (.case-row) : la meilleure réponse à gauche, les autres à droite */
+/* ordinateur : dans chaque bloc, les deux colonnes égales des pages projets (.case-row) : la page à gauche, ce qu'on y trouve à droite */
+.search-tete{display:none}
 @media (min-width:821px){
-  .search-list:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2vw;align-items:start}
-  .search-groupe + .search-groupe{margin-top:0}
-  .search-groupe:first-child .search-item{padding-right:3vw}   /* le nom de la page ne colle pas à la colonne de droite */
+  .search-tete:not([hidden]),.search-item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.2vw}
+  .search-tete{margin:0 0 .3em;color:color-mix(in srgb,var(--texte) 30%,transparent)}
+  .search-item .search-lieu{grid-area:1/1}
+  .search-item:has(.search-lieu) .search-titre{grid-area:1/2}
+  .search-item .search-extrait{grid-column:2}
   .search-groupe:first-child .search-extrait{-webkit-line-clamp:3}
 }
 /* les mots apparaissent un à un, comme les liens du menu ; à la fermeture ils s'effacent, puis le panneau remonte */
