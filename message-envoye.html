@@ -25,6 +25,13 @@
   .merci-fermer span:last-child { top: 18.5px; transform: rotate(-45deg); }
   .merci-fermer:focus { outline: none; }
   .merci-fermer:focus-visible { outline: 1px solid #00E476; outline-offset: 6px; }
+  /* signature cr. en bas à droite : même taille, même place et même teinte que dans le pied de page
+     (le bas du « c » touche le bas de l'écran et dépasse un peu, rogné) */
+  .merci-logo { position: fixed; z-index: 0; right: 0; width: min(36.2vw, 521px);
+    bottom: calc(min(36.2vw, 521px) * -.0157); line-height: 0; pointer-events: none; user-select: none; opacity: .0784; }
+  .merci-logo img { display: block; width: 100%; height: auto; }
+  @media (max-width: 820px) { .merci-logo { width: 72vw; bottom: calc(72vw * -.0157); } }
+  body.merci main { position: relative; z-index: 1; }
 </style>
 </head>
 <body data-page="home" class="merci">
@@ -39,6 +46,8 @@
     </div>
   </section>
 </main>
+
+<div class="merci-logo" aria-hidden="true"><img src="/img/logo-cr.png" alt="" width="700" height="386" decoding="async"></div>
 
 <script>
   // Échap : retour à l'accueil, comme la croix
