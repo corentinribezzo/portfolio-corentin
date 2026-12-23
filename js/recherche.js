@@ -204,7 +204,7 @@ if (typeof document !== 'undefined') (() => {
     + '<div class="search-groupe" role="group" aria-label="Autres résultats"><p class="search-grand" aria-hidden="true">Autres résultats.</p><p class="search-tete" aria-hidden="true"><span>Contenu</span><span>Page</span></p></div></div>'
     + '<p class="sr-only" role="status"></p></div>';
   panneau.inert = true;
-  /* mobile : la page devient floue derrière la recherche et le menu. Le flou est posé sur la page (et non collé à l'écran), il
+  /* mobile : derrière le menu, la page devient floue ; derrière la recherche, elle est couverte par la couleur du panneau. Ce voile est posé sur la page (et non collé à l'écran), il
      déborde donc comme elle sous la barre du navigateur, tout en bas, au lieu de s'arrêter au-dessus en laissant un bandeau noir. */
   const flou = corps.appendChild(cree('div', 'page-floue'));
   let flouPose = false;
@@ -230,18 +230,19 @@ if (typeof document !== 'undefined') (() => {
     .catch(() => { attente = null; });
   ['pointerenter', 'pointerdown', 'focus'].forEach(t => loupe.addEventListener(t, charger));
 
-  /* Le fond descend jusqu'au bas du contenu (--h). Sur mobile il prend toute sa hauteur tout de suite, derrière le clavier et la barre
-     du navigateur : rien ne bouge quand le clavier se range. --cache : ce qui est caché, ajouté au défilement pour pouvoir tout atteindre. */
+  /* La recherche prend toute la page (--h), jusque derrière le clavier et la barre du navigateur sur mobile. Sur ordinateur, une fois un
+     résultat choisi (« replie »), il ne reste que la barre du haut. --cache : ce que le clavier cache, ajouté au défilement. */
+  let replie = false;
   const mesurer = () => {
     const v = window.visualViewport, place = Math.max(200, Math.round(v ? v.height + v.offsetTop : innerHeight));
+    const ecran = mobile.matches ? Math.max(screen.height, place) : Math.max(innerHeight, place);
     dedans.style.maxHeight = 'none'; dedans.style.setProperty('--cache', '0px');
-    const h = dedans.offsetHeight, H = Math.min(h, mobile.matches ? Math.max(screen.height, place) : place);
-    const cache = Math.max(0, H - place), longue = h > H || cache > 0;
+    const h = dedans.offsetHeight, H = Math.min(h, ecran), cache = mobile.matches ? Math.max(0, H - place) : 0, longue = h > H || cache > 0;
     dedans.style.maxHeight = longue ? H + 'px' : '';
     dedans.style.setProperty('--cache', cache + 'px');
-    panneau.classList.toggle('est-longue', longue);
-    panneau.style.setProperty('--h', H + 'px');
-    panneau.style.setProperty('--ecran', Math.max(screen.height, place) + 'px');
+    panneau.classList.toggle('est-longue', longue); panneau.classList.toggle('est-pleine', !replie);
+    panneau.style.setProperty('--h', (replie && !mobile.matches ? h : ecran) + 'px');
+    panneau.style.setProperty('--ecran', ecran + 'px');
   };
 
   /* ---------- les suggestions ---------- */
@@ -310,17 +311,25 @@ if (typeof document !== 'undefined') (() => {
   /* ---------- ouvrir, fermer ---------- */
   /* Ordinateur : la barre reste ouverte tant qu'on ne la ferme pas (croix ou Échap), même en défilant ou en changeant de page.
      « replie » : un résultat vient d'être choisi, seul le champ reste ; y revenir remontre les suggestions. */
-  let replie = false;
   const CLE = 'recherche-ouverte';
   const retenir = () => { try { if (ouvert && !mobile.matches) sessionStorage.setItem(CLE, JSON.stringify([champ.value, replie])); else sessionStorage.removeItem(CLE); } catch (e) {} };
   const retrouver = () => {
     let m = null; try { m = JSON.parse(sessionStorage.getItem(CLE)); } catch (e) {}
     if (!m || mobile.matches) { if (ouvert) fermer(); return; }
-    etat(true); champ.value = m[0]; replie = m[1]; charger(); suggerer();
+    champ.value = m[0]; replie = m[1]; mesurer();
+    corps.classList.add('deja-ouverte'); etat(true); charger(); suggerer();   // d'une page à l'autre, la barre est déjà là : elle ne redescend pas
+    void corps.offsetHeight; corps.classList.remove('deja-ouverte');
   };
+  let fondT = 0;
   const etat = o => {
     ouvert = o; panneau.inert = !o;
     corps.classList.add('icones-nettes'); corps.classList.toggle('search-open', o);
+    clearTimeout(fondT); document.documentElement.style.backgroundColor = corps.style.backgroundColor = '';
+    if (o && mobile.matches) {
+      const fond = getComputedStyle(panneau).getPropertyValue('--fond').trim();
+      flou.style.backgroundColor = fond;
+      fondT = setTimeout(() => { document.documentElement.style.backgroundColor = corps.style.backgroundColor = fond; }, 500);   // sous la barre du navigateur aussi
+    } else flou.style.backgroundColor = '';
     void corps.offsetHeight; corps.classList.remove('icones-nettes');   // loupe ⇄ croix d'un coup, sans transition
     loupe.setAttribute('aria-expanded', String(o));
     croix.setAttribute('aria-label', o ? 'Fermer la recherche' : 'Ouvrir le menu');
@@ -345,16 +354,27 @@ if (typeof document !== 'undefined') (() => {
 
   loupe.addEventListener('click', () => ouvert ? fermer() : ouvrir());
   addEventListener('pageshow', e => { if (e.persisted) retrouver(); });
-  /* mobile : toucher la page floue ne referme rien (seule la croix le fait) ; elle ne défile pas et ses liens sont hors d'atteinte.
-     Le toucher range seulement le clavier, pour voir tous les résultats. */
+  /* mobile : toucher ailleurs que le champ ou la liste de résultats ferme la recherche, comme la croix ; la page dessous ne reçoit rien */
+  const ailleursDedans = t => ouvert && mobile.matches && !t.closest('.search-form, .search-list');
   const ailleurs = t => ouvert && mobile.matches && !panneau.contains(t) && !croix.contains(t) && !loupe.contains(t);
   ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'click', 'wheel'].forEach(n => flou.addEventListener(n, e => {
     if (!ouvert) return;
     e.stopPropagation();
     if (n === 'touchmove' || n === 'wheel') { if (e.cancelable) e.preventDefault(); }
-    if (n === 'click') champ.blur();
+    if (n === 'click') fermer();
   }, { passive: false }));
   document.addEventListener('focusin', e => { if (ailleurs(e.target)) e.target.blur(); });
+  panneau.addEventListener('click', e => { if (ailleursDedans(e.target)) fermer(); });
+  /* ordinateur : tant que la recherche prend toute la page, la molette ne fait pas défiler ce qu'il y a dessous */
+  panneau.addEventListener('wheel', e => {
+    if (replie) return;
+    e.stopPropagation();
+    if (!panneau.classList.contains('est-longue') || !dedans.contains(e.target)) e.preventDefault();
+  }, { passive: false });
+  /* une page choisie dans le menu, ou la flèche retour : la recherche se replie dans la barre, pour laisser voir la page */
+  document.addEventListener('click', e => {
+    if (ouvert && !mobile.matches && !replie && e.target.closest('.side-nav a, .back-link')) { replie = true; suggerer(); }
+  }, true);
   /* glisser dans le panneau : c'est lui qui défile s'il est trop long, jamais la page derrière */
   panneau.addEventListener('touchmove', e => { if (!panneau.classList.contains('est-longue')) e.preventDefault(); }, { passive: false });
 
