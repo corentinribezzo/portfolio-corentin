@@ -263,7 +263,6 @@ if (typeof document !== 'undefined') (() => {
     panneau.style.setProperty('--h', pleine ? ecran + 'px' : mobile.matches ? 'var(--barh)' : h + 'px');
     panneau.style.setProperty('--ecran', ecran + 'px');
     couvrir(ouvert && pleine);
-    corps.classList.toggle('recherche-ecrite', ouvert && !!champ.value);   // mobile : la croix n'apparaît qu'une fois qu'on a commencé à écrire
   };
 
   /* ---------- les suggestions ---------- */

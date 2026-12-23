@@ -1505,19 +1505,20 @@ html.cr-pin .search-panel{--fond:#141414;--texte:#fff;--gris:#858585}
 /* les parties atteintes par la recherche se posent sous la barre du haut */
 body[data-page=legal] main section[id]{scroll-margin-top:var(--pad)}
 /* mobile : à l'ouverture, le burger disparaît d'un coup (la loupe vient prendre sa place), les autres icônes s'effacent, puis la loupe glisse tout à gauche et y reste, et le texte du champ arrive ;
-   la croix n'apparaît que quand on écrit, tout à droite, à la place de l'icône de profil */
+   la croix apparaît avec lui, tout à droite, à la place de l'icône de profil */
 @media (max-width:820px){
   html.cr-pin .search-panel{--barh:calc(var(--strip,70px) + var(--sat,0px))}
   body.search-open > .search-toggle.search-toggle{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(calc(-1 * var(--place)))}
-  body.search-open > .menu-toggle.menu-toggle{left:calc(100% - var(--pad) - 17px);visibility:hidden}
-  body.search-open.recherche-ecrite > .menu-toggle.menu-toggle{visibility:visible}
+  body.search-open > .menu-toggle.menu-toggle{left:calc(100% - var(--pad) - 17px)}
 }
 @media (max-width:820px) and (prefers-reduced-motion:no-preference){
   body.search-open{--ouv:.36s}
   body.search-open > :is(.contact-icon,.profil-icon,.back-link){animation:icone-sort .12s ease-out}
   body.search-open > .search-toggle{animation:loupe-glisse .24s cubic-bezier(.3,0,.1,1) .12s backwards}
   body.search-open .search-form{transition:opacity .16s ease-out var(--ouv)}
+  body.search-open > .menu-toggle{animation:croix-arrive .16s ease-out var(--ouv) backwards}
 }
+@keyframes croix-arrive{from{opacity:0}}
 @keyframes icone-sort{from{opacity:1}}
 @keyframes loupe-glisse{from{transform:none}}
 /* fermeture : instantanée */
