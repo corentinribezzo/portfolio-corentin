@@ -774,8 +774,8 @@ document.querySelectorAll('.cf-themes').forEach(g => {
     else { champ.value = ''; txt.innerHTML = 'JJ/<wbr>MM/<wbr>AAAA'; txt.classList.remove('est-choisie'); }
     champ.dispatchEvent(new Event('change', { bubbles: true }));
   };
-  prec.addEventListener('click', () => { vue = new Date(vue.getFullYear(), vue.getMonth() - 1, 1); dessiner(); placer(); });
-  boite.querySelector('.cf-cal-suiv').addEventListener('click', () => { vue = new Date(vue.getFullYear(), vue.getMonth() + 1, 1); dessiner(); placer(); });
+  prec.addEventListener('click', () => { vue = new Date(vue.getFullYear(), vue.getMonth() - 1, 1); dessiner(); if (!grand.matches) placer(); });
+  boite.querySelector('.cf-cal-suiv').addEventListener('click', () => { vue = new Date(vue.getFullYear(), vue.getMonth() + 1, 1); dessiner(); if (!grand.matches) placer(); });
   grille.addEventListener('click', e => {
     const b = e.target.closest('button[data-j]'); if (!b || b.disabled) return;
     const d = new Date(vue.getFullYear(), vue.getMonth(), +b.dataset.j);
@@ -784,22 +784,29 @@ document.querySelectorAll('.cf-themes').forEach(g => {
   });
   // toucher la date dans la phrase amène au calendrier
   txt.addEventListener('click', () => boite.scrollIntoView({ behavior: 'smooth', block: 'center' }));
-  // les deux fonds vont d'un bord à l'autre de l'écran ; leur hauteur suit le contenu (semaines du mois, longueur du message)
   const grand = matchMedia('(min-width:821px)'), jours = boite.querySelector('.cf-cal-jours');
   const placer = () => {
+    if (grand.matches) {
+      // ordinateur : le calendrier a la hauteur de la case Message, juste à sa gauche (celle du calendrier si la case est plus basse)
+      [jours, grille].forEach(e => { e.style.marginInline = ''; });
+      const cs = getComputedStyle(msg); boite.style.padding = cs.paddingTop + ' ' + cs.paddingRight;
+      boite.style.height = 'auto'; msg.style.height = '';
+      const H = Math.max(boite.getBoundingClientRect().height, msg.getBoundingClientRect().height);
+      msg.style.height = H + 'px'; boite.style.height = H + 'px';
+      boite.style.top = msg.getBoundingClientRect().top - form.getBoundingClientRect().top + 'px';
+      return;
+    }
+    // mobile : les deux fonds vont d'un bord à l'autre de l'écran ; leur hauteur suit le contenu (semaines du mois, longueur du message)
+    boite.style.top = boite.style.height = boite.style.padding = msg.style.height = '';
     // les chiffres de L et de D tombent pile sur les deux bords du texte : les colonnes débordent d'autant dans les marges
     const W = boite.querySelector('.cf-cal-tete').getBoundingClientRect().width, t = document.createRange();
     t.selectNodeContents(grille.querySelector('[data-j="28"]'));
     const m = Math.max(0, (W - 7 * t.getBoundingClientRect().width) / 12);
     [jours, grille].forEach(e => { e.style.marginInline = -m + 'px'; });
-    grille.style.setProperty('--cote', Math.min(72, (W + 2 * m) / 7) + 'px');      // mobile : des cases carrées
-    boite.style.top = boite.style.height = msg.style.height = '';
-    let H = Math.max(msg.offsetHeight, msg.scrollHeight + 2);                       // la case grandit avec le message
-    if (grand.matches) { H = Math.max(H, boite.offsetHeight); boite.style.height = H + 'px'; }
-    msg.style.height = H + 'px';
-    if (grand.matches) boite.style.top = msg.getBoundingClientRect().top - form.getBoundingClientRect().top + 'px';
+    grille.style.setProperty('--cote', Math.min(72, (W + 2 * m) / 7) + 'px');      // des cases carrées
+    msg.style.height = Math.max(msg.offsetHeight, msg.scrollHeight + 2) + 'px';     // la case grandit avec le message
   };
-  msg.addEventListener('input', placer);
+  msg.addEventListener('input', () => { if (!grand.matches) placer(); });
   dessiner(); ecrire(); placer();
   addEventListener('resize', placer); grand.addEventListener('change', placer);
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(placer);
