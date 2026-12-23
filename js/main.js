@@ -216,13 +216,33 @@ sideNav.addEventListener('touchmove', e => {
   if (document.body.classList.contains('menu-open') && sideNav.scrollHeight <= sideNav.clientHeight + 1 && e.cancelable) e.preventDefault();
 }, {passive:false});
 
-/* --- iPhone : après un « tirer pour recharger », la page peut se charger légèrement décalée vers le bas
-   (le contenu passe sous le menu). Une fois la page affichée, on la ramène tout en haut si le décalage est petit. --- */
+/* --- iPhone (Safari, Chrome) : après une actualisation, le navigateur peut décaler la page de la hauteur de sa propre barre : le
+   contenu passe sous le menu. Il le fait parfois bien après le chargement : pendant quelques secondes, et tant que personne n'a
+   touché la page, tout petit décalage est annulé. --- */
 (function(){
-  if (location.hash) return;
-  const top = () => { if (scrollY > 0 && scrollY < 250 && !document.body.classList.contains('menu-open')) scrollTo({top:0, behavior:'instant'}); };
-  addEventListener('pageshow', () => requestAnimationFrame(top));
-  addEventListener('load', () => { requestAnimationFrame(top); setTimeout(top, 150); setTimeout(top, 500); });
+  const ancre = decodeURIComponent(location.hash.slice(1));
+  if (ancre && document.getElementById(ancre)) return;            // lien vers une partie de la page : on laisse le navigateur y aller
+  let actif = true, fin = 0;
+  const chromeIOS = /CriOS|GSA|FxiOS|EdgiOS/.test(navigator.userAgent);
+  const haut = () => {
+    if (!actif || document.body.matches('.menu-open, .search-open')) return;
+    if (scrollY > 0 && scrollY < 250) scrollTo({top:0, behavior:'instant'});
+  };
+  // Chrome sur iPhone peut annoncer « 0 » alors que la page est décalée : un aller-retour d'un pixel le recale
+  const recaler = () => {
+    if (actif && chromeIOS && scrollY <= 0 && !document.documentElement.classList.contains('cr-pin') && !document.body.matches('.menu-open, .search-open')) scrollTo({top:1, behavior:'instant'});
+    requestAnimationFrame(haut);
+  };
+  const stop = () => { actif = false; };
+  ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(n => addEventListener(n, stop, {passive:true, capture:true}));
+  const suivre = () => {
+    actif = true; clearTimeout(fin); fin = setTimeout(stop, 4000);
+    [0, 150, 500, 1000, 1800, 3000].forEach(ms => setTimeout(recaler, ms));
+  };
+  addEventListener('scroll', haut, {passive:true});
+  window.visualViewport?.addEventListener('resize', haut);
+  addEventListener('load', suivre);
+  addEventListener('pageshow', e => { if (!e.persisted) suivre(); });
 })();
 
 /* --- iPhone (Safari) : un vrai bandeau fixe noir collé en haut, que Safari reprend pour teinter la zone de l'heure --- */
