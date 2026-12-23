@@ -223,26 +223,60 @@ sideNav.addEventListener('touchmove', e => {
   const ancre = decodeURIComponent(location.hash.slice(1));
   if (ancre && document.getElementById(ancre)) return;            // lien vers une partie de la page : on laisse le navigateur y aller
   let actif = true, fin = 0;
-  const chromeIOS = /CriOS|GSA|FxiOS|EdgiOS/.test(navigator.userAgent);
   const haut = () => {
     if (!actif || document.body.matches('.menu-open, .search-open')) return;
     if (scrollY > 0 && scrollY < 250) scrollTo({top:0, behavior:'instant'});
-  };
-  // Chrome sur iPhone peut annoncer « 0 » alors que la page est décalée : un aller-retour d'un pixel le recale
-  const recaler = () => {
-    if (actif && chromeIOS && scrollY <= 0 && !document.documentElement.classList.contains('cr-pin') && !document.body.matches('.menu-open, .search-open')) scrollTo({top:1, behavior:'instant'});
-    requestAnimationFrame(haut);
   };
   const stop = () => { actif = false; };
   ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(n => addEventListener(n, stop, {passive:true, capture:true}));
   const suivre = () => {
     actif = true; clearTimeout(fin); fin = setTimeout(stop, 4000);
-    [0, 150, 500, 1000, 1800, 3000].forEach(ms => setTimeout(recaler, ms));
+    [0, 150, 500, 1000, 1800, 3000].forEach(ms => setTimeout(haut, ms));
   };
   addEventListener('scroll', haut, {passive:true});
   window.visualViewport?.addEventListener('resize', haut);
   addEventListener('load', suivre);
   addEventListener('pageshow', e => { if (!e.persisted) suivre(); });
+})();
+
+/* --- Chrome (et l'app Google…) sur iPhone : son « tirer pour actualiser » recharge la page en la laissant décalée sous le menu, puis ne
+   répond plus. Sur ces navigateurs, le site gère donc lui-même le geste : une ligne se remplit sous le menu, on relâche, la page
+   se recharge normalement. (Safari n'a pas ce défaut : il garde son propre geste.) --- */
+(function(){
+  if (!/CriOS|GSA|FxiOS|EdgiOS/.test(navigator.userAgent)) return;
+  const ligne = document.createElement('div'); ligne.className = 'tirer-ligne'; ligne.setAttribute('aria-hidden', 'true');
+  document.body.append(ligne);
+  const SEUIL = 110, racine = document.documentElement;
+  let x0 = 0, y0 = 0, etat = '', part = 0;                         // etat : '' (rien), 'attente' (sens du geste pas encore connu), 'tire'
+  const enHaut = t => scrollY <= 1 && !document.body.matches('.menu-open, .search-open')
+    && (!racine.classList.contains('cr-pin') || !racine.dataset.crVue || racine.dataset.crVue === 'marque')
+    && !t.closest?.('.cf-molette-vue, .cr-panneau, .cr-panneau-cadre') && !(t.closest?.('textarea')?.scrollTop > 0);
+  const montrer = p => { part = p; ligne.style.transform = 'scaleX(' + p + ')'; ligne.classList.toggle('pret', p >= 1); };
+  document.addEventListener('touchstart', e => {
+    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY;
+    etat = e.touches.length === 1 && enHaut(e.target) ? 'attente' : '';
+    ligne.classList.remove('fin'); if (part) montrer(0);
+  }, {passive:true, capture:true});
+  document.addEventListener('touchmove', e => {
+    if (!etat) return;
+    const t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (e.touches.length > 1) { etat = ''; montrer(0); return; }
+    if (etat === 'attente') {
+      if (!dx && !dy) return;
+      if (dy <= 0 || Math.abs(dx) > dy) { etat = ''; return; }     // vers le haut ou de côté : défilement normal
+      etat = 'tire';
+    }
+    if (e.cancelable) e.preventDefault();                          // Chrome ne voit pas le geste
+    montrer(Math.min(1, Math.max(0, dy - 10) / SEUIL));
+  }, {passive:false, capture:true});
+  const lacher = e => {
+    if (etat !== 'tire') { etat = ''; return; }
+    etat = '';
+    if (e.type === 'touchend' && part >= 1) { location.reload(); return; }
+    ligne.classList.add('fin'); montrer(0);
+  };
+  document.addEventListener('touchend', lacher, {capture:true});
+  document.addEventListener('touchcancel', lacher, {capture:true});
 })();
 
 /* --- iPhone (Safari) : un vrai bandeau fixe noir collé en haut, que Safari reprend pour teinter la zone de l'heure --- */

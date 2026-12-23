@@ -1571,3 +1571,9 @@ body:not(.search-open) :is(.search-panel,.search-fond,.search-form,.search-rien,
   html.cr-pin[data-cr-vue="procede"] .profil-icon{color:#000}
   html.cr-pin[data-cr-vue="procede"] body.project-page > .profil-icon{position:fixed}
 }
+
+/* Chrome sur iPhone : la ligne qui se remplit sous le menu quand on tire la page pour l'actualiser (main.js) */
+.tirer-ligne{position:fixed;top:calc(var(--strip,70px) + var(--sat,0px));left:0;right:0;height:2px;background:var(--texte-ligne,#fff);transform:scaleX(0);transform-origin:0 50%;z-index:48;pointer-events:none}
+html[data-theme=light]:not(.cr-pin) .tirer-ligne{--texte-ligne:#000}
+.tirer-ligne.pret{background:#00E476}
+.tirer-ligne.fin{transition:transform .25s var(--ease)}
