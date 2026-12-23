@@ -239,18 +239,18 @@ sideNav.addEventListener('touchmove', e => {
   addEventListener('pageshow', e => { if (!e.persisted) suivre(); });
 })();
 
-/* --- Chrome (et l'app Google…) sur iPhone : son « tirer pour actualiser » recharge la page en la laissant décalée sous le menu, puis ne
-   répond plus. Sur ces navigateurs, le site gère donc lui-même le geste : une ligne se remplit sous le menu, on relâche, la page
-   se recharge normalement. (Safari n'a pas ce défaut : il garde son propre geste.) --- */
+/* --- Chrome sur iPhone, et lui seul : son « tirer pour actualiser » recharge la page en la laissant décalée sous le menu, puis ne
+   répond plus. Ici, le site gère donc lui-même le geste : une ligne se remplit sous le menu, on relâche, la page
+   se recharge normalement. (Les autres navigateurs n'ont pas ce défaut : ils gardent leur propre geste.) --- */
 (function(){
-  if (!/CriOS|GSA|FxiOS|EdgiOS/.test(navigator.userAgent)) return;
+  if (!/CriOS/.test(navigator.userAgent)) return;
   const ligne = document.createElement('div'); ligne.className = 'tirer-ligne'; ligne.setAttribute('aria-hidden', 'true');
   document.body.append(ligne);
   const SEUIL = 110, racine = document.documentElement;
   let x0 = 0, y0 = 0, etat = '', part = 0;                         // etat : '' (rien), 'attente' (sens du geste pas encore connu), 'tire'
   const enHaut = t => scrollY <= 1 && !document.body.matches('.menu-open, .search-open')
     && (!racine.classList.contains('cr-pin') || !racine.dataset.crVue || racine.dataset.crVue === 'marque')
-    && !t.closest?.('.cf-molette-vue, .cr-panneau, .cr-panneau-cadre') && !(t.closest?.('textarea')?.scrollTop > 0);
+    && !t.closest?.('.cr-panneau, .cr-panneau-cadre') && !(t.closest?.('textarea')?.scrollTop > 0);
   const montrer = p => { part = p; ligne.style.transform = 'scaleX(' + p + ')'; ligne.classList.toggle('pret', p >= 1); };
   document.addEventListener('touchstart', e => {
     const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY;
