@@ -1351,13 +1351,13 @@ body[data-page=contact] .contact-form .cf-cal-titre{color:#fff!important;opacity
 .search-toggle svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .search-toggle:focus-visible{outline:1px solid currentColor;outline-offset:6px}
 @media (hover:hover) and (min-width:821px){ body:not(.search-open) .search-toggle:hover{opacity:.6} }
-/* même pas de 42 px entre toutes les icônes : ordinateur, en haut à gauche (après la flèche retour s'il y en a une) ; mobile, avant l'enveloppe (20 px de vide entre chaque icône) */
+/* même pas de 42 px entre toutes les icônes : ordinateur, en haut à gauche (après la flèche retour s'il y en a une) ; mobile, après l'enveloppe (20 px de vide entre chaque icône) */
 @media (min-width:821px){ :is(.project-page,.has-back) > .search-toggle{left:calc(var(--pad) + 42px)} }
 @media (max-width:820px){
-  .search-toggle{z-index:50;top:calc(24px + var(--sat));left:calc(var(--pad) + 42px)}
-  .contact-icon{left:calc(var(--pad) + 80px)}
-  :is(.project-page,.has-back) > .search-toggle{left:calc(var(--pad) + 84px)}
-  :is(.project-page,.has-back) > .contact-icon{left:calc(var(--pad) + 122px)}
+  .search-toggle{--place:84px;z-index:50;top:calc(24px + var(--sat));left:calc(var(--pad) + var(--place))}
+  .contact-icon{left:calc(var(--pad) + 42px)}
+  :is(.project-page,.has-back) > .search-toggle{--place:126px}
+  :is(.project-page,.has-back) > .contact-icon{left:calc(var(--pad) + 84px)}
 }
 /* panneau ouvert : les deux barres du menu deviennent la croix, les autres icônes s'effacent */
 body:is(.menu-open,.search-open) .search-toggle, body.search-open .contact-icon{opacity:0;pointer-events:none}
@@ -1461,7 +1461,10 @@ body.search-open :is(.search-form,.search-rien,.search-list){opacity:1;filter:no
   /* le champ est sur la ligne de la croix, à sa droite ; entre les deux, la même marge qu'entre la croix (16,6 px de large) et le bord */
   .search-in{padding:calc(33.5px + var(--sat,0px) - .71em) var(--pad) calc(var(--pad) * 2)}
   .search-form{margin-left:calc(var(--pad) + 16.6px)}
-  .search-champ{height:1.42em}
+  .search-champ{box-sizing:border-box;height:calc(1.42em + 24px);margin:-12px 0;padding:12px 0}   /* zone de toucher plus haute que le texte */
+  /* l'indication est pleinement lisible, puis disparaît dès que le curseur est là */
+  .search-champ::placeholder{opacity:1}
+  .search-champ:focus::placeholder{opacity:0}
   /* pages où la barre du haut défile avec la page : la loupe et son panneau aussi (Safari ne teinte pas la zone de l'heure) */
   body:not([data-page=home]):not([data-page=collabs]):not([data-page=contact]) > :is(.search-toggle,.search-panel){position:absolute}
 }
@@ -1500,6 +1503,25 @@ html.cr-pin .search-panel{--fond:#141414;--texte:#fff;--gris:#858585}
 }
 /* les parties atteintes par la recherche se posent sous la barre du haut */
 body[data-page=legal] main section[id]{scroll-margin-top:var(--pad)}
+/* mobile, à l'ouverture : les autres icônes s'effacent, puis la loupe glisse tout à gauche, y devient la croix, et le texte du champ arrive */
+@media (max-width:820px) and (prefers-reduced-motion:no-preference){
+  body.search-open{--ouv:.36s}
+  body.search-open > :is(.contact-icon,.profil-icon,.back-link){animation:icone-sort .12s ease-out}
+  body.search-open > .search-toggle{animation:loupe-glisse var(--ouv) linear}
+  body.search-open .menu-toggle span:first-child{animation:barre-haut var(--ouv) linear}
+  body.search-open .menu-toggle span:last-child{animation:barre-bas var(--ouv) linear}
+  body.search-open .search-form{transition:opacity .16s ease-out var(--ouv)}
+}
+@keyframes icone-sort{from{opacity:1}}
+@keyframes loupe-glisse{
+  0%,33%{opacity:1;visibility:visible;transform:none;animation-timing-function:cubic-bezier(.3,0,.1,1)}
+  99.9%{opacity:1;visibility:visible;transform:translateX(calc(-1 * var(--place)))}
+  100%{opacity:0;visibility:hidden;transform:translateX(calc(-1 * var(--place)))}
+}
+@keyframes barre-haut{0%{top:7px;transform:none;opacity:1}33%,99.9%{top:7px;transform:none;opacity:0}100%{top:3px;transform:rotate(45deg);opacity:1}}
+@keyframes barre-bas{0%{top:14px;transform:none;opacity:1}33%,99.9%{top:14px;transform:none;opacity:0}100%{top:18.5px;transform:rotate(-45deg);opacity:1}}
+/* fermeture : instantanée */
+body:not(.search-open) :is(.search-panel,.search-fond,.search-form,.search-rien,.search-list){transition:none!important}
 @media (prefers-reduced-motion:reduce){ .search-panel, body.search-open .search-panel, .search-panel *{transition:none!important;animation:none!important} }
 
 /* ===== Mobile : un seul écart entre toutes les sections du site (--ecart), celui de la page Contact entre le calendrier

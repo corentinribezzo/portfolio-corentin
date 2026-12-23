@@ -223,7 +223,7 @@ if (typeof document !== 'undefined') (() => {
     rien = panneau.querySelector('.search-rien'), liste = panneau.querySelector('.search-list'), annonce = panneau.querySelector('[role=status]');
 
   /* L'index n'est chargé que quand on s'approche de la loupe (rien à télécharger pour qui ne cherche pas) */
-  let prets = null, attente = null, ouvert = false, actif = 0, finT = 0, annonceT = 0;
+  let prets = null, attente = null, ouvert = false, actif = 0, annonceT = 0;
   const charger = () => attente = attente || fetch('/js/recherche-index.json')
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(j => { prets = RechercheMoteur.prepare(j); if (ouvert) suggerer(); })
@@ -334,25 +334,26 @@ if (typeof document !== 'undefined') (() => {
     loupe.setAttribute('aria-expanded', String(o));
     croix.setAttribute('aria-label', o ? 'Fermer la recherche' : 'Ouvrir le menu');
   };
-  const ouvrir = () => {
+  const ouvrir = e => {
     if (ouvert) return;
-    clearTimeout(finT);
     if (corps.classList.contains('menu-open')) setMenu(false);
     champ.value = ''; replie = false; rien.hidden = true; montrer([], ''); mesurer();
     void panneau.offsetHeight;                                  // (départ de l'animation)
     etat(true); retenir();
-    champ.focus({ preventScroll: true });                       // dans le geste même : l'iPhone ouvre alors son clavier
+    // ordinateur : on peut écrire tout de suite. Mobile : on voit d'abord « Rechercher sur … » ; toucher le champ fait venir le curseur et le clavier
+    if (!mobile.matches) champ.focus({ preventScroll: true });
+    else if (e && !e.detail) croix.focus({ preventScroll: true });   // ouverte au clavier ou au lecteur d'écran
     charger();
   };
   const fermer = () => {
     if (!ouvert) return;
     champ.blur(); etat(false); retenir(); dire('');
     fermer.a = performance.now();                               // (la visite de cr. ignore le toucher qui a fermé la recherche)
-    clearTimeout(finT); finT = setTimeout(() => { champ.value = ''; rien.hidden = true; montrer([], ''); mesurer(); }, 850);   // une fois le panneau remonté
+    champ.value = ''; replie = false; rien.hidden = true; montrer([], ''); mesurer();   // tout disparaît d'un coup
   };
   window.Recherche = { ouvrir, fermer, get fermeeA() { return fermer.a || -1e9; } };
 
-  loupe.addEventListener('click', () => ouvert ? fermer() : ouvrir());
+  loupe.addEventListener('click', e => ouvert ? fermer() : ouvrir(e));
   addEventListener('pageshow', e => { if (e.persisted) retrouver(); });
   /* mobile : toucher ailleurs que le champ ou la liste de résultats ferme la recherche, comme la croix ; la page dessous ne reçoit rien */
   const ailleursDedans = t => ouvert && mobile.matches && !t.closest('.search-form, .search-list');
@@ -402,12 +403,12 @@ if (typeof document !== 'undefined') (() => {
   liste.addEventListener('click', e => {
     const a = e.target.closest('.search-item');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;                       // (nouvel onglet demandé au clavier : on laisse faire)
-    if (mobile.matches) fermer(); else if (a.target !== '_blank' && a.protocol !== 'mailto:') { replie = true; champ.blur(); suggerer(); }
+    const ailleursQuIci = a.target !== '_blank' && a.protocol !== 'mailto:' && chemin(a.pathname) !== chemin(location.pathname);
+    if (mobile.matches) { if (!ailleursQuIci) fermer(); } else if (a.target !== '_blank' && a.protocol !== 'mailto:') { replie = true; champ.blur(); suggerer(); }
     if (a.target === '_blank' || a.protocol === 'mailto:') return;                             // réseaux, sites des marques, PDF, e-mail : s'ouvrent à côté
     e.preventDefault();
     if (chemin(a.pathname) !== chemin(location.pathname)) {
-      // mobile : on laisse le panneau remonter entièrement, puis on change de page, comme le menu
-      if (mobile.matches && !calme.matches) setTimeout(() => { location.href = a.href; }, 800); else location.href = a.href;
+      location.href = a.href;                                   // mobile : la recherche reste affichée jusqu'à l'arrivée de la page
       return;
     }
     // même page : les mots-clés (main.js) et la visite de cr. (cr-aimant.js) s'en chargent ; sinon on défile jusqu'à la partie
