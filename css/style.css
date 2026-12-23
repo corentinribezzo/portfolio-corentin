@@ -1453,10 +1453,10 @@ html.cr-pin .search-panel{--fond:#141414;--texte:#fff;--gris:#858585}
   html .search-panel.search-panel{--fond:rgba(var(--verre),.2);--texte:var(--encre);--gris:var(--encre2)}
   html .search-panel.search-panel:has(.search-item){--fond:rgba(var(--verre),.55)}
   /* une image claire sous le texte blanc (ou sombre sous le texte noir) est atténuée, pour que la recherche reste lisible */
-  .search-fond{-webkit-backdrop-filter:blur(20px) brightness(.45);backdrop-filter:blur(20px) brightness(.45);transition:transform .7s cubic-bezier(.33,0,.15,1) .1s,background-color .3s}
+  .search-fond{-webkit-backdrop-filter:blur(10px) brightness(.45);backdrop-filter:blur(10px) brightness(.45);transition:transform .7s cubic-bezier(.33,0,.15,1) .1s,background-color .3s}
   body.search-open .search-fond{transition:transform .5s var(--ease),background-color .3s}
-  html[data-theme=light]:not(.cr-pin) .search-fond{-webkit-backdrop-filter:blur(20px) contrast(.5) brightness(1.5);backdrop-filter:blur(20px) contrast(.5) brightness(1.5)}
-  html.cr-pin:is([data-cr-vue="tshirt"]:not([data-cr-menu="blanc"]),[data-cr-vue="supports"],[data-cr-vue="procede"]) .search-fond{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+  html[data-theme=light]:not(.cr-pin) .search-fond{-webkit-backdrop-filter:blur(10px) contrast(.5) brightness(1.5);backdrop-filter:blur(10px) contrast(.5) brightness(1.5)}
+  html.cr-pin:is([data-cr-vue="tshirt"]:not([data-cr-menu="blanc"]),[data-cr-vue="supports"],[data-cr-vue="procede"]) .search-fond{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
   .search-champ{max-width:720px}
   html[class] body.search-open[data-page] > .back-link, html body.search-open[data-page] > .back-link{color:var(--encre)!important;mix-blend-mode:normal!important}
   html[data-cr-vue] body.search-open.project-page[data-page] > .back-link{color:var(--encre)!important}
