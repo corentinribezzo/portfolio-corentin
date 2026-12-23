@@ -204,7 +204,20 @@ if (typeof document !== 'undefined') (() => {
     + '<div class="search-groupe" role="group" aria-label="Autres résultats"><p class="search-grand" aria-hidden="true">Autres résultats.</p></div></div>'
     + '<p class="sr-only" role="status"></p></div>';
   panneau.inert = true;
-  corps.append(cree('div', 'page-floue'));                     // mobile : la page devient floue derrière la recherche et le menu
+  /* mobile : la page devient floue derrière la recherche et le menu. Le flou est posé sur la page (et non collé à l'écran), il
+     déborde donc comme elle sous la barre du navigateur, tout en bas, au lieu de s'arrêter au-dessus en laissant un bandeau noir. */
+  const flou = corps.appendChild(cree('div', 'page-floue'));
+  let flouPose = false;
+  new MutationObserver(() => {
+    const o = corps.classList.contains('menu-open') || corps.classList.contains('search-open');
+    if (o && !flouPose) {
+      flou.style.height = '0';
+      const y = scrollY, haut = Math.max(0, y - 500);
+      flou.style.top = haut + 'px';
+      flou.style.height = Math.min(document.documentElement.scrollHeight - haut, y - haut + screen.height + 500) + 'px';
+    }
+    flouPose = o;
+  }).observe(corps, { attributes: true, attributeFilter: ['class'] });
   loupe.after(panneau);                                        // juste après la loupe : l'ordre de tabulation reste logique
   const dedans = panneau.lastChild, formulaire = panneau.querySelector('form'), champ = panneau.querySelector('input'),
     rien = panneau.querySelector('.search-rien'), liste = panneau.querySelector('.search-list'), annonce = panneau.querySelector('[role=status]');
@@ -217,14 +230,18 @@ if (typeof document !== 'undefined') (() => {
     .catch(() => { attente = null; });
   ['pointerenter', 'pointerdown', 'focus'].forEach(t => loupe.addEventListener(t, charger));
 
-  /* Le fond descend jusqu'au bas du contenu (--h), sans passer sous le clavier du téléphone : au-delà, les suggestions défilent */
+  /* Le fond descend jusqu'au bas du contenu (--h). Sur mobile il prend toute sa hauteur tout de suite, derrière le clavier et la barre
+     du navigateur : rien ne bouge quand le clavier se range. --cache : ce qui est caché, ajouté au défilement pour pouvoir tout atteindre. */
   const mesurer = () => {
     const v = window.visualViewport, place = Math.max(200, Math.round(v ? v.height + v.offsetTop : innerHeight));
-    dedans.style.maxHeight = 'none';
-    const h = dedans.offsetHeight, longue = h > place;
-    dedans.style.maxHeight = longue ? place + 'px' : '';
+    dedans.style.maxHeight = 'none'; dedans.style.setProperty('--cache', '0px');
+    const h = dedans.offsetHeight, H = Math.min(h, mobile.matches ? Math.max(screen.height, place) : place);
+    const cache = Math.max(0, H - place), longue = h > H || cache > 0;
+    dedans.style.maxHeight = longue ? H + 'px' : '';
+    dedans.style.setProperty('--cache', cache + 'px');
     panneau.classList.toggle('est-longue', longue);
-    panneau.style.setProperty('--h', Math.min(h, place) + 'px');
+    panneau.style.setProperty('--h', H + 'px');
+    panneau.style.setProperty('--ecran', Math.max(screen.height, place) + 'px');
   };
 
   /* ---------- les suggestions ---------- */
@@ -276,6 +293,7 @@ if (typeof document !== 'undefined') (() => {
   };
   const suggerer = () => {
     const saisie = champ.value.trim(); retenir();
+    dedans.scrollTop = 0;
     if (!saisie || replie || !prets) { rien.hidden = true; montrer([], ''); mesurer(); dire(''); return; }
     let r = RechercheMoteur.chercher(prets, saisie);
     rien.hidden = !!r.length || saisie.length < 2;
