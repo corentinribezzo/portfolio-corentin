@@ -137,11 +137,17 @@ const RechercheMoteur = (() => {
 
   /* le passage qui répond à la recherche, avec les mots trouvés repérés : [[texte, trouvé ?], …]
      Pour une page, on le cherche aussi dans ses parties (« stage » → la phrase de « Le projet » qui en parle). */
-  const extrait = (prets, e, saisie, long = 118) => {
+  const extrait = (prets, e, saisie, long = 118, montre = false) => {   // montre : le mot trouvé doit être visible sur une seule ligne
     const tapes = plat(saisie).split(/[^a-z0-9]+/).filter(Boolean), q = tapes.filter(m => m.length > 1 && !VIDES.has(m));
     const reperes = (x, souple) => {
       // (seuls œ et æ changent la longueur d'un texte une fois sans accents : on compare alors tel quel)
       const p = plat(x), calque = p.length === x.length ? p : x.toLowerCase();
+      // ce qui est tapé se trouve tel quel dans le texte (« je suis ») : on ne repère que ça, jusqu'à la fin du mot en cours
+      if (!souple && tapes.length) {
+        const re = new RegExp('(^|[^a-z0-9\\u00c0-\\u024f])(' + tapes.join('[^a-z0-9]+') + '[a-z0-9]*)', 'g'), tels = [];
+        for (const m of calque.matchAll(re)) tels.push([m.index + m[1].length, m.index + m[0].length]);
+        if (tels.length && saisie.trim().length > 1) return tels;
+      }
       const repond = mot => q.some(k => k.length < 3 ? k === plat(mot) : accord(k, plat(mot), souple) >= .56), out = [];   // (deux lettres : le mot exact)
       for (const m of calque.matchAll(/[a-z0-9\u00c0-\u024f]+(?:-[a-z0-9\u00c0-\u024f]+)*/g)) {
         if (repond(m[0].replace(/-/g, ''))) { out.push([m.index, m.index + m[0].length]); continue; }                    // « tshirt » → T-shirt, en entier
@@ -154,11 +160,11 @@ const RechercheMoteur = (() => {
         return l;
       }, []);
     };
-    const parNom = q.length && q.every(k => [...e.c.t, ...e.c.a].some(w => accord(k, w, true) >= .56));
+    const parNom = !montre && q.length && q.every(k => [...e.c.t, ...e.c.a].some(w => accord(k, w, true) >= .56));
     const page = e.u.split('#')[0], textes = [e, ...(e.p ? prets.filter(p => p !== e && p.l === e.t && p.u.startsWith(page + '#')) : [])].map(p => p.x).filter(Boolean);
     let x = textes[0] || '', trouve = [];
     for (const souple of [false, true]) {
-      if (trouve.length || !q.length) break;
+      if (trouve.length || !tapes.length) break;
       for (const t of textes) { const r = reperes(t, souple); if (r.length) { x = t; trouve = r; break; } }
     }
     if (parNom && textes[0]) { x = textes[0]; trouve = reperes(x, false); }
@@ -192,8 +198,10 @@ if (typeof document !== 'undefined') (() => {
   panneau.id = 'search-panel';
   panneau.innerHTML = '<div class="search-fond"></div><div class="search-in"><form class="search-form" role="search" action="/">'
     + '<input class="search-champ" type="search" name="recherche" placeholder="Rechercher sur corentinribezzo.fr" aria-label="Rechercher sur le site" role="combobox" aria-autocomplete="list"'
-    + ' aria-expanded="false" aria-controls="search-list" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="80">'
-    + '</form><p class="search-rien" hidden></p><div class="search-list" id="search-list" role="listbox" aria-label="Suggestions"></div>'
+    + ' aria-expanded="false" aria-controls="search-list" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="go" maxlength="80">'
+    + '</form><p class="search-rien" hidden></p><div class="search-list" id="search-list" role="listbox" aria-label="Suggestions" hidden>'
+    + '<div class="search-groupe" role="group" aria-label="Meilleur résultat"><p class="search-grand" aria-hidden="true">Meilleur résultat.</p></div>'
+    + '<div class="search-groupe" role="group" aria-label="Autres résultats"><p class="search-grand" aria-hidden="true">Autres résultats.</p></div></div>'
     + '<p class="sr-only" role="status"></p></div>';
   panneau.inert = true;
   corps.append(cree('div', 'page-floue'));                     // mobile : la page devient floue derrière la recherche et le menu
@@ -220,9 +228,11 @@ if (typeof document !== 'undefined') (() => {
   };
 
   /* ---------- les suggestions ---------- */
+  const [premier, autres] = liste.children;                    // les deux blocs, chacun sous son grand titre
+  const lignes = () => [...liste.querySelectorAll('.search-item')];
   const activer = k => {
     actif = k;
-    [...liste.children].forEach((n, i) => { n.classList.toggle('est-active', i === k); n.setAttribute('aria-selected', String(i === k)); });
+    lignes().forEach((n, i) => { n.classList.toggle('est-active', i === k); n.setAttribute('aria-selected', String(i === k)); });
   };
   const ligne = e => {
     const a = cree('a', 'search-item est-neuve');
@@ -242,16 +252,25 @@ if (typeof document !== 'undefined') (() => {
   };
   const montrer = (r, saisie) => {
     // les lignes déjà affichées restent en place : seules les nouvelles apparaissent, une à une
-    const deja = new Map([...liste.children].map(n => [n.dataset.cle, n]));
-    let ici = liste.firstElementChild, neuves = 0;
+    // les résultats d'une même page se suivent, et le nom de la page n'est écrit qu'une fois
+    const lieux = [...new Set(r.slice(1).map(e => e.l))];
+    r = r.slice(0, 1).concat(lieux.flatMap(l => r.slice(1).filter(e => e.l === l)));
+    const cle = e => e.u + ' ' + e.t, voulues = new Set(r.map(cle));
+    lignes().forEach(n => { if (!voulues.has(n.dataset.cle)) n.remove(); });
+    const deja = new Map(lignes().map(n => [n.dataset.cle, n]));
+    let neuves = 0;
     r.forEach((e, k) => {
-      let a = deja.get(e.u + ' ' + e.t);
+      let a = deja.get(cle(e));
       if (!a) { a = ligne(e); a.style.setProperty('--n', neuves++); }
-      if (a === ici) ici = ici.nextElementSibling; else liste.insertBefore(a, ici);
+      const bloc = k ? autres : premier, place = k || 1;         // (en 0 : le titre du bloc)
+      if (bloc.children[place] !== a) bloc.insertBefore(a, bloc.children[place] || null);
       a.id = 'search-item-' + k;
-      passage(a, k ? [] : e.reponse || RechercheMoteur.extrait(prets, e, saisie));
+      a.classList.toggle('meme-lieu', k > 1 && r[k - 1].l === e.l);
+      const p = e.reponse || (k ? RechercheMoteur.extrait(prets, e, saisie, mobile.matches ? 38 : 118, true) : RechercheMoteur.extrait(prets, e, saisie));
+      passage(a, k && !p.some(m => m[1]) ? [] : p);              // autres résultats : la phrase seulement si elle contient ce qui est tapé
     });
-    while (ici) { const suivante = ici.nextElementSibling; ici.remove(); ici = suivante; }
+    liste.hidden = !r.length; autres.hidden = r.length < 2;
+    premier.firstChild.hidden = !rien.hidden;                    // « aucun résultat » : pas de « meilleur résultat »
     champ.setAttribute('aria-expanded', String(!!r.length)); champ.removeAttribute('aria-activedescendant');
     if (r.length) activer(0);
   };
@@ -317,18 +336,18 @@ if (typeof document !== 'undefined') (() => {
   champ.addEventListener('input', () => { replie = false; suggerer(); });
   champ.addEventListener('pointerdown', () => { if (replie) { replie = false; suggerer(); } });
   champ.addEventListener('keydown', e => {
-    const n = liste.children.length;
+    const l = lignes(), n = l.length;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fermer(); loupe.focus({ preventScroll: true }); return; }
     if (!n || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
     e.preventDefault();
     activer((actif + (e.key === 'ArrowDown' ? 1 : n - 1)) % n);
-    champ.setAttribute('aria-activedescendant', liste.children[actif].id);
-    liste.children[actif].scrollIntoView({ block: 'nearest' });
+    champ.setAttribute('aria-activedescendant', l[actif].id);
+    l[actif].scrollIntoView({ block: 'nearest' });
   });
-  formulaire.addEventListener('submit', e => { e.preventDefault(); liste.children[actif]?.click(); });
+  formulaire.addEventListener('submit', e => { e.preventDefault(); lignes()[actif]?.click(); });
   liste.addEventListener('pointermove', e => {                  // souris : la ligne survolée devient la ligne choisie
     const a = e.pointerType === 'mouse' && e.target.closest('.search-item');
-    if (a && !a.classList.contains('est-active')) activer([...liste.children].indexOf(a));
+    if (a && !a.classList.contains('est-active')) activer(lignes().indexOf(a));
   });
 
   /* ---------- aller au résultat ---------- */
