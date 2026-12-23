@@ -319,7 +319,9 @@ if (typeof document !== 'undefined') (() => {
     etat(true); champ.value = m[0]; replie = m[1]; charger(); suggerer();
   };
   const etat = o => {
-    ouvert = o; corps.classList.toggle('search-open', o); panneau.inert = !o;
+    ouvert = o; panneau.inert = !o;
+    corps.classList.add('icones-nettes'); corps.classList.toggle('search-open', o);
+    void corps.offsetHeight; corps.classList.remove('icones-nettes');   // loupe ⇄ croix d'un coup, sans transition
     loupe.setAttribute('aria-expanded', String(o));
     croix.setAttribute('aria-label', o ? 'Fermer la recherche' : 'Ouvrir le menu');
   };

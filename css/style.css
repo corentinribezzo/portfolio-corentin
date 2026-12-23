@@ -1365,21 +1365,18 @@ body:is(.menu-open,.search-open) .search-toggle, body.search-open .contact-icon{
 body:is(.menu-open,.search-open) .search-toggle{visibility:hidden;transition:opacity .25s var(--ease),visibility 0s linear .25s!important}
 body.search-open .menu-toggle span:first-child{top:3px;transform:rotate(45deg)}
 body.search-open .menu-toggle span:last-child{top:18.5px;transform:rotate(-45deg)}
+/* à l'ouverture et à la fermeture de la recherche, les icônes changent instantanément (classe posée le temps du basculement : recherche.js) */
+body.icones-nettes.icones-nettes.icones-nettes > :is(.search-toggle,.menu-toggle,.contact-icon,.profil-icon,.back-link), body.icones-nettes.icones-nettes.icones-nettes > .menu-toggle span{transition:none!important}
 @media (min-width:821px){   /* ordinateur : la croix n'existe que pendant la recherche */
-  /* loupe ⇄ croix, sans passer par les deux barres du menu : une branche de la croix devient le manche de la loupe,
-     l'autre s'efface, et le cercle se dessine ; à l'ouverture, le mouvement inverse */
-  .menu-toggle, .project-page .menu-toggle{display:block;visibility:hidden;mix-blend-mode:normal;transition:visibility 0s linear .3s}
-  body.search-open .menu-toggle{visibility:visible;transition:none}
+  /* loupe ⇄ croix : l'une remplace l'autre d'un coup, sans transition */
+  .menu-toggle, .project-page .menu-toggle{display:block;visibility:hidden;mix-blend-mode:normal}
+  body.search-open .menu-toggle{visibility:visible}
   .menu-toggle span{background:var(--encre)}
   .back-link{z-index:50}
-  .menu-toggle span:first-child{top:3px;transform:translate(12.4px,10.65px) rotate(45deg) scaleX(.302)}
-  .menu-toggle span:last-child{top:18.5px;transform:rotate(-45deg) scaleX(0)}
-  .search-toggle.search-toggle{z-index:50;opacity:1;visibility:visible;transition:opacity .2s}
-  body.search-open .search-toggle.search-toggle{opacity:1;visibility:hidden;transition:visibility 0s linear .3s!important}
-  .search-toggle circle{stroke-dasharray:41.5;stroke-dashoffset:0;transform-origin:7.6px 7.6px;transform:rotate(45deg);transition:stroke-dashoffset .3s var(--ease)}
-  body.search-open .search-toggle circle{stroke-dashoffset:41.5}
-  .search-toggle path{visibility:visible;transition:visibility 0s linear .3s}   /* le manche : celui de la croix, le temps du mouvement */
-  body.search-open .search-toggle path{visibility:hidden;transition:none}
+  .menu-toggle span:first-child{top:3px;transform:rotate(45deg)}
+  .menu-toggle span:last-child{top:18.5px;transform:rotate(-45deg)}
+  .search-toggle.search-toggle{z-index:50;opacity:1;visibility:visible}
+  body.search-open .search-toggle.search-toggle{opacity:1;visibility:hidden}
   /* la croix prend la place de la loupe ; la flèche retour, elle, reste utilisable */
   :is(.project-page,.has-back) > .menu-toggle{left:calc(var(--pad) + 42px)}
   body.search-open > :is(.menu-toggle,.back-link){mix-blend-mode:normal!important;z-index:50}
