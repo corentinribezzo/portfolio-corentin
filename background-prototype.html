@@ -20,60 +20,81 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
   <link rel="icon" type="image/png" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
-/* Prototype : le parcours en frise, du plus récent (en haut) au plus ancien (en bas).
-   Le filet se remplit au défilement, le carré de la marque cr. avance avec lui ; chaque étape s'ouvre d'un toucher. */
-.frise-page{justify-content:flex-start!important;padding-top:27vh!important}
-.outils{display:flex;flex-wrap:wrap;gap:.15em .85em;margin-top:.75em;font-size:clamp(15px,1.45vw,22px);letter-spacing:-.56px;line-height:1.3}
-.outils button{color:var(--muted);padding:.1em 0;transition:color .3s}
-.outils button[aria-pressed=true]{color:var(--fg)}
-@media (hover:hover){ .outils button:hover{color:var(--fg)} }
-.frise{--x:clamp(200px,19vw,320px);--gris:rgba(255,255,255,.55);--trait:rgba(255,255,255,.22);position:relative;list-style:none;margin-top:clamp(48px,8vh,88px);max-width:1100px;padding-bottom:16vh}
+/* Prototype : le parcours en frise, du plus ancien (en haut) au plus récent (en bas).
+   - En haut, les mots-clés puis le titre, exactement aux places de l'accueil (.audiences, .hero h1).
+   - Dessous, les deux colonnes égales des pages projets (.case-row) : à gauche les années, à la taille de la phrase d'accueil ; à droite le détail.
+   - Le filet passe entre les deux et se remplit au défilement ; chaque étape s'allume et s'ouvre quand il l'atteint. */
+@media (min-width:821px){ .hero{min-height:0!important;padding:27vh 0 0!important} }
+@media (max-width:820px){
+  .hero{padding-bottom:0!important}
+  .hero .audiences{position:absolute!important;top:var(--first-content-y)!important;left:0;right:0;width:auto;margin:0!important;z-index:38;transition:opacity .25s var(--ease)}
+  .hero .hero-content{padding-top:calc(1.8 * 21px + 16px)!important}
+  .hero h1{--gap-proj:calc(var(--ecart) - .166em)}
+}
+.frise{--an:clamp(34px,4.9vw,84px);--entre:1.2vw;--noeud:calc(var(--an) * .53);        /* noeud : le milieu de la première ligne d'une année */
+  --gris:rgba(255,255,255,.55);--trait:rgba(255,255,255,.22);--vert:#00E476;
+  position:relative;list-style:none;margin:0 var(--pad) 0 clamp(170px,13vw,230px);padding-bottom:12vh;
+  font-size:clamp(15px,1.45vw,22px);letter-spacing:-.56px;line-height:1.3}
 html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:rgba(0,0,0,.2)}
-/* le filet continue après la première étape, puis s'efface : l'histoire a commencé avant */
-.filet{position:absolute;left:var(--x);top:.55em;bottom:0;width:1px;background:linear-gradient(var(--trait) calc(100% - 16vh),transparent);transform-origin:50% 0}
-.filet i{position:absolute;inset:0;background:#00E476;transform:scaleY(var(--p,0));transform-origin:50% 0;-webkit-mask:none}
-.filet b{position:absolute;left:-4px;top:-4px;width:9px;height:9px;background:#00E476;transform:translateY(var(--y,0px));will-change:transform}
-.etape{position:relative;padding-bottom:clamp(44px,7vh,76px);transition:opacity .4s}
-.etape::before{content:"";position:absolute;left:var(--x);top:clamp(17px,2.05vw,31px);width:clamp(18px,2.4vw,38px);height:1px;background:#00E476;transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--ease)}
-.etape.vue::before{transform:none}
+
+/* le filet : il part de la première étape et s'efface après la dernière (la suite reste à écrire) */
+.filet{position:absolute;left:calc(50% - var(--entre) / 2);top:var(--noeud);bottom:0;width:1px;background:linear-gradient(var(--trait) calc(100% - 12vh),transparent)}
+.filet i{position:absolute;inset:0;background:var(--vert);transform:scaleY(var(--p,0));transform-origin:50% 0}
+.filet b{position:absolute;left:-4px;top:-4px;width:9px;height:9px;background:var(--vert);transform:translateY(var(--y,0px));will-change:transform}
+
+.etape{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s var(--ease),opacity .35s,visibility .5s}
+.dedans{min-height:0;padding-bottom:clamp(44px,7vh,76px);transition:padding-bottom .5s var(--ease)}
+.etape:nth-last-child(2) .dedans{padding-bottom:0}
 .etape h2{font:inherit}
-.etape h2 button{display:grid;grid-template-columns:var(--x) minmax(0,1fr);width:100%;text-align:left;color:var(--gris);transition:color .5s}
-.etape.vue h2 button{color:var(--fg)}
-.an{font-size:clamp(28px,3.4vw,56px);font-weight:500;letter-spacing:-.055em;line-height:1.1;white-space:nowrap}
-.quoi{position:relative;padding:clamp(4px,.7vw,13px) 1.6em 0 clamp(30px,3.6vw,58px);font-size:clamp(15px,1.45vw,22px);letter-spacing:-.56px;line-height:1.3}
+.etape h2 button{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--entre);width:100%;text-align:left;color:var(--gris);line-height:inherit;transition:color .5s}
+.etape.vue h2 button{color:inherit}
+/* à gauche : l'année, reliée au filet par une branche */
+.an{display:flex;align-items:flex-start;font-size:var(--an);font-weight:500;letter-spacing:-.06em;line-height:1.06}
+.an br{display:none}
+.an::after{content:"";flex:1;height:1px;margin:calc(var(--noeud) - .5px) 0 0 .22em;background:linear-gradient(var(--vert),var(--vert)) 100% 0/0 100% no-repeat var(--trait);transition:background-size .5s var(--ease)}
+.etape.vue .an::after{background-size:100% 100%}
+/* à droite : le détail */
+.quoi{padding-top:calc(var(--noeud) - .65em)}
+.quoi::before{content:"";float:right;width:24px;height:1em}      /* place du signe + / −, sur la première ligne seulement */
 .quoi small{display:block;font-size:inherit;color:var(--gris)}
-/* + / − */
-.quoi::before,.quoi::after{content:"";position:absolute;right:0;top:calc(clamp(4px,.7vw,13px) + .65em);width:13px;height:1px;background:currentColor;transition:transform .35s var(--ease)}
-.quoi::after{transform:rotate(90deg)}
-.etape.ouverte .quoi::after{transform:none}
-.plus{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease);margin-left:var(--x);padding-left:clamp(30px,3.6vw,58px)}
-.etape.ouverte .plus{grid-template-rows:1fr}
-.plus > div{overflow:hidden;visibility:hidden;transition:visibility .5s}
-.etape.ouverte .plus > div{visibility:visible}
-.plus dl{padding-top:1.1em;font-size:clamp(15px,1.45vw,22px);letter-spacing:-.56px;line-height:1.35}
-.plus dl div{display:grid;grid-template-columns:6.2em minmax(0,1fr);padding:.12em 0}
+.etape h2 button::before,.etape h2 button::after{content:"";position:absolute;right:0;top:var(--noeud);width:13px;height:1px;background:currentColor;transition:transform .35s var(--ease)}
+.etape h2 button::after{transform:rotate(90deg)}
+.etape.ouverte h2 button::after{transform:none}
+.plus{display:grid;grid-template-rows:1fr;margin-left:calc(50% + var(--entre) / 2);transition:grid-template-rows .5s var(--ease)}
+.plus > div{min-height:0;overflow:hidden;transition:opacity .4s,visibility .5s}
+.frise.prete .etape:not(.ouverte) .plus{grid-template-rows:0fr}
+.frise.prete .etape:not(.ouverte) .plus > div{opacity:0;visibility:hidden}
+.plus dl{padding-top:1em}
+.plus dl div{display:grid;grid-template-columns:5em minmax(0,1fr);padding:.1em 0}
 .plus dt{color:var(--gris)}
 .plus a{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
 .plus .vide{color:var(--gris)}
-.plus mark{color:inherit;background:linear-gradient(#00E476,#00E476) 0 50%/0 100% no-repeat;transition:background-size .5s var(--ease) .15s,color .3s .15s;padding:0 .1em;margin:0 -.1em}
+.plus mark{color:inherit;background:linear-gradient(var(--vert),var(--vert)) 0 50%/0 100% no-repeat;transition:background-size .5s var(--ease) .2s,color .3s .2s;padding:0 .1em;margin:0 -.1em}
 .plus mark.la{background-size:100% 100%;color:#000}
-.frise.triee .etape:not(.ok){opacity:.28}
-.frise.triee .etape.ok h2 button{color:var(--fg)}
-.frise button:focus-visible,.outils button:focus-visible{outline:1px solid currentColor;outline-offset:5px}
+/* un mot-clé choisi : seules les étapes où l'outil a servi restent, comme les projets sur Collabs */
+.frise.triee .etape:not(.ok){grid-template-rows:0fr;opacity:0;visibility:hidden}
+.frise.triee .etape:not(.ok) .dedans{padding-bottom:0}
+.frise.triee .etape.ok h2 button{color:inherit}
+.frise:is(.triee,.bouge) .dedans{overflow:hidden}
+.frise button:focus-visible{outline:1px solid currentColor;outline-offset:-1px}
 @media (max-width:820px){
-  .frise-page{padding-top:calc(var(--top,52px) + var(--pad) + var(--sat,0px))!important}
-  .outils{font-size:21px}
-  .frise{--x:0px;margin-top:44px;padding-bottom:12vh}
-  .etape{padding-bottom:46px}
-  .etape::before{top:19px;width:18px}
-  .etape h2 button{display:block;padding-left:32px}
-  .an{display:block;font-size:34px}
-  .quoi{display:block;padding:6px 34px 0 0;font-size:21px}
-  .quoi::before,.quoi::after{top:-19px;right:2px;width:15px}
-  .plus{padding-left:32px}
-  .plus dl{font-size:18px;letter-spacing:-.4px}
+  .frise{--an:56px;--entre:var(--pad);margin-left:var(--pad);font-size:21px}
+  .dedans{padding-bottom:var(--ecart)}
+  .quoi small{font-size:18px;letter-spacing:-.3px;margin-top:.15em}
+  .plus{font-size:18px;letter-spacing:-.3px}
+  .plus dl{padding-top:.9em}
+  .plus dl div{display:block;padding:0 0 .55em}
+  .plus dl div:last-child{padding-bottom:0}
 }
-@media (prefers-reduced-motion:reduce){ .frise-page *,.frise-page *::before,.frise-page *::after{transition:none!important} }
+/* téléphone : l'année sur deux lignes (2022- / 2024), sans repousser le détail à droite ; une étape fait au moins la hauteur de son année */
+@media (max-width:640px){
+  .an br{display:inline}
+  .an{position:absolute;left:0;top:0;width:calc(50% - var(--entre) / 2)}
+  .quoi{grid-column:2}
+  .dedans{min-height:calc(var(--an) * 2.12 + var(--ecart));transition:padding-bottom .5s var(--ease),min-height .5s var(--ease)}
+  .frise.triee .etape:not(.ok) .dedans{min-height:0}
+}
+@media (prefers-reduced-motion:reduce){ .frise *,.frise *::before,.frise *::after{transition:none!important} }
 </style>
 </head>
 <body data-page="background">
@@ -92,33 +113,62 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:rgba(0,0,0,.2)}
 <a class="profil-icon" href="/background" aria-label="Profil : mon parcours" aria-current="page"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="5" r="4"/><path d="M1 17c.4-3.9 3.6-6 8-6s7.6 2.1 8 6"/></svg></a>
 
 <main>
-  <section class="page-todo frise-page">
-    <h1>Background</h1>
-    <div class="outils" role="group" aria-label="Voir où un outil a servi"><button type="button" aria-pressed="true" data-o="">Tout</button><button type="button" aria-pressed="false" data-o="Figma">Figma</button><button type="button" aria-pressed="false" data-o="Blender">Blender</button><button type="button" aria-pressed="false" data-o="GitHub">GitHub</button><button type="button" aria-pressed="false" data-o="Vercel">Vercel</button><button type="button" aria-pressed="false" data-o="After Effects">After Effects</button></div>
-    <ol class="frise">
-      <li class="filet" aria-hidden="true"><i></i><b></b></li>
-      <li class="etape ouverte">
-        <h2><button type="button" aria-expanded="true" aria-controls="etape-1"><span class="an">2026-2027</span> <span class="quoi">Master 2 en design d’expérience et design d’interface<small>Université de Toulon</small></span></button></h2>
-        <div class="plus" id="etape-1"><div><dl><div><dt>Où</dt><dd>Ingémédia, campus de La Garde</dd></div><div><dt>Outils</dt><dd><mark data-o="Figma">Figma</mark>, <mark data-o="Blender">Blender</mark>, <mark data-o="GitHub">GitHub</mark>, <mark data-o="Vercel">Vercel</mark></dd></div><div><dt>Projet</dt><dd><a href="/collabs/cr">cr.</a></dd></div></dl></div></div>
-      </li>
-      <li class="etape">
-        <h2><button type="button" aria-expanded="false" aria-controls="etape-2"><span class="an">2026</span> <span class="quoi">Stage de six mois, Noctalis Digital<small>Agence digitale, Narbonne</small></span></button></h2>
-        <div class="plus" id="etape-2"><div><dl><div><dt>Rôle</dt><dd>Stratégie de marque, UX/UI, livrables clients</dd></div><div><dt>Outils</dt><dd><mark data-o="Figma">Figma</mark></dd></div><div><dt>Projet</dt><dd><a href="/collabs/noctalis">Noctalis</a></dd></div></dl></div></div>
-      </li>
-      <li class="etape">
-        <h2><button type="button" aria-expanded="false" aria-controls="etape-3"><span class="an">2025-2026</span> <span class="quoi">Master 1 en design d’expérience et design d’interface<small>Université de Toulon</small></span></button></h2>
-        <div class="plus" id="etape-3"><div><dl><div><dt>Où</dt><dd>Ingémédia, campus de La Garde</dd></div><div><dt>Outils</dt><dd><mark data-o="After Effects">After Effects</mark></dd></div></dl></div></div>
-      </li>
-      <li class="etape">
-        <h2><button type="button" aria-expanded="false" aria-controls="etape-4"><span class="an">2024-2025</span> <span class="quoi">Licence professionnelle Métiers du numérique<small>Université de Reims, Charleville-Mézières</small></span></button></h2>
-        <div class="plus" id="etape-4"><div><dl><div><dt>Où</dt><dd>EiSINe</dd></div><div><dt>Mention</dt><dd>Conception, rédaction et réalisation web</dd></div><div><dt>Parcours</dt><dd>Webdesign et intégration</dd></div><div><dt>Outils</dt><dd><span class="vide">à compléter</span></dd></div></dl></div></div>
-      </li>
-      <li class="etape">
-        <h2><button type="button" aria-expanded="false" aria-controls="etape-5"><span class="an">2022-2024</span> <span class="quoi">BTS Systèmes numériques<small>Lycée Vauban, Brest</small></span></button></h2>
-        <div class="plus" id="etape-5"><div><dl><div><dt>Option</dt><dd>Informatique et réseaux</dd></div><div><dt>Durée</dt><dd>Deux ans</dd></div><div><dt>Outils</dt><dd><span class="vide">à compléter</span></dd></div></dl></div></div>
-      </li>
-    </ol>
+  <section class="hero">
+    <div class="hero-content">
+      <div class="audiences" role="tablist" aria-label="Voir où un outil a servi" data-molette>
+        <button class="active" role="tab" aria-selected="true" data-outil="">Tout</button>
+        <button role="tab" aria-selected="false" data-outil="After Effects">After Effects</button>
+        <button role="tab" aria-selected="false" data-outil="Figma">Figma</button>
+        <button role="tab" aria-selected="false" data-outil="Blender">Blender</button>
+        <button role="tab" aria-selected="false" data-outil="GitHub">GitHub</button>
+        <button role="tab" aria-selected="false" data-outil="Vercel">Vercel</button>
+      </div>
+      <h1>Background</h1>
+    </div>
   </section>
+  <ol class="frise">
+    <li class="etape ouverte"><div class="dedans">
+      <h2><button type="button" aria-expanded="true" aria-controls="etape-1"><span class="an"><span>2022-<br>2024</span></span> <span class="quoi">BTS Systèmes numériques<small>Lycée Vauban, Brest</small></span></button></h2>
+      <div class="plus" id="etape-1"><div><dl>
+          <div><dt>Option</dt><dd>Informatique et réseaux</dd></div>
+          <div><dt>Durée</dt><dd>Deux ans</dd></div>
+          <div><dt>Outils</dt><dd><span class="vide">à compléter</span></dd></div>
+      </dl></div></div>
+    </div></li>
+    <li class="etape"><div class="dedans">
+      <h2><button type="button" aria-expanded="false" aria-controls="etape-2"><span class="an"><span>2024-<br>2025</span></span> <span class="quoi">Licence professionnelle Métiers du numérique<small>Université de Reims, Charleville-Mézières</small></span></button></h2>
+      <div class="plus" id="etape-2"><div><dl>
+          <div><dt>Où</dt><dd>EiSINe</dd></div>
+          <div><dt>Mention</dt><dd>Conception, rédaction et réalisation web</dd></div>
+          <div><dt>Parcours</dt><dd>Webdesign et intégration</dd></div>
+          <div><dt>Outils</dt><dd><span class="vide">à compléter</span></dd></div>
+      </dl></div></div>
+    </div></li>
+    <li class="etape"><div class="dedans">
+      <h2><button type="button" aria-expanded="false" aria-controls="etape-3"><span class="an"><span>2025-<br>2026</span></span> <span class="quoi">Master 1 en design d’expérience et design d’interface<small>Université de Toulon</small></span></button></h2>
+      <div class="plus" id="etape-3"><div><dl>
+          <div><dt>Où</dt><dd>Ingémédia, campus de La Garde</dd></div>
+          <div><dt>Outils</dt><dd><mark data-outil="After Effects">After Effects</mark></dd></div>
+      </dl></div></div>
+    </div></li>
+    <li class="etape"><div class="dedans">
+      <h2><button type="button" aria-expanded="false" aria-controls="etape-4"><span class="an"><span>2026</span></span> <span class="quoi">Stage de six mois, Noctalis Digital<small>Agence digitale, Narbonne</small></span></button></h2>
+      <div class="plus" id="etape-4"><div><dl>
+          <div><dt>Rôle</dt><dd>Stratégie de marque, UX/UI, livrables clients</dd></div>
+          <div><dt>Outils</dt><dd><mark data-outil="Figma">Figma</mark></dd></div>
+          <div><dt>Projet</dt><dd><a href="/collabs/noctalis">Noctalis</a></dd></div>
+      </dl></div></div>
+    </div></li>
+    <li class="etape"><div class="dedans">
+      <h2><button type="button" aria-expanded="false" aria-controls="etape-5"><span class="an"><span>2026-<br>2027</span></span> <span class="quoi">Master 2 en design d’expérience et design d’interface<small>Université de Toulon</small></span></button></h2>
+      <div class="plus" id="etape-5"><div><dl>
+          <div><dt>Où</dt><dd>Ingémédia, campus de La Garde</dd></div>
+          <div><dt>Outils</dt><dd><mark data-outil="Figma">Figma</mark>, <mark data-outil="Blender">Blender</mark>, <mark data-outil="GitHub">GitHub</mark>, <mark data-outil="Vercel">Vercel</mark></dd></div>
+          <div><dt>Projet</dt><dd><a href="/collabs/cr">cr.</a></dd></div>
+      </dl></div></div>
+    </div></li>
+    <li class="filet" aria-hidden="true"><i></i><b></b></li>
+  </ol>
 </main>
 
 <footer class="site-footer">
@@ -134,42 +184,51 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:rgba(0,0,0,.2)}
   <div class="sf-logo" aria-hidden="true"><img src="/img/logo-cr.png" alt="" width="700" height="386" loading="lazy" decoding="async"></div>
 </footer>
 
-<script src="/js/main.js?v=20261224j"></script>
+<script src="/js/main.js?v=20261224k"></script>
 <script src="/js/recherche.js?v=34" defer></script>
 <script>
 (function(){
   const frise = document.querySelector('.frise'), filet = frise.querySelector('.filet'), etapes = [...frise.querySelectorAll('.etape')];
   const doux = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* Le filet suit le défilement : il se remplit jusqu'à un peu plus de la moitié de l'écran, et jusqu'au bout en bas de page */
+  const ouvrir = (e, oui) => { e.classList.toggle('ouverte', oui); e.querySelector('h2 button').setAttribute('aria-expanded', oui); };
+  const atteintes = new Set([etapes[0]]);                       // chaque étape s'ouvre d'elle-même une seule fois, quand le filet l'atteint
+  frise.classList.add('prete');
+
+  /* Le filet suit le défilement : il se remplit jusqu'à un peu plus de la moitié de l'écran, et jusqu'à la dernière étape en bas de page */
   let ici = 0, raf = 0;
-  const fin = () => parseFloat(getComputedStyle(frise).paddingBottom);     // après la dernière étape, le filet s'efface
   const peindre = () => {
     raf = 0;
-    const r = filet.getBoundingClientRect(), h = innerHeight, max = document.documentElement.scrollHeight - h;
-    const but = Math.max(0, Math.min(r.height - fin(), h * (.58 + .42 * Math.max(0, Math.min(1, max > 0 ? scrollY / max : 1))) - r.top));
+    const r = filet.getBoundingClientRect(), bout = r.height - parseFloat(getComputedStyle(frise).paddingBottom);
+    const enBas = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const but = Math.max(0, enBas ? bout : Math.min(bout, innerHeight * .58 - r.top));
     ici = doux && Math.abs(but - ici) > .5 ? ici + (but - ici) * .16 : but;
     filet.style.setProperty('--p', r.height ? ici / r.height : 0); filet.style.setProperty('--y', ici + 'px');
-    etapes.forEach(e => e.classList.toggle('vue', e.offsetTop - filet.offsetTop + 8 <= ici));
+    const triee = frise.classList.contains('triee');
+    etapes.forEach(e => {
+      const la = e.offsetTop <= ici && ici > 0;
+      e.classList.toggle('vue', la);
+      if (la && !triee && !atteintes.has(e)) { atteintes.add(e); ouvrir(e, true); }
+    });
     if (ici !== but) suivre();
   };
   const suivre = () => { if (!raf) raf = requestAnimationFrame(peindre); };
   addEventListener('scroll', suivre, {passive:true}); addEventListener('resize', suivre);
   new ResizeObserver(suivre).observe(frise); suivre();
-  const ouvrir = (e, oui) => { e.classList.toggle('ouverte', oui); e.querySelector('h2 button').setAttribute('aria-expanded', oui); };
+
   etapes.forEach(e => e.querySelector('h2 button').addEventListener('click', () => ouvrir(e, !e.classList.contains('ouverte'))));
-  /* Un outil choisi : les étapes où il a servi s'ouvrent, son nom est surligné, le reste s'efface */
-  const bs = [...document.querySelectorAll('.outils button')];
-  bs.forEach(b => b.addEventListener('click', () => {
-    const o = b.dataset.o;
-    bs.forEach(x => x.setAttribute('aria-pressed', x === b));
+
+  /* Mots-clés : la rangée est celle de l'accueil (main.js gère le glissement et le mot actif) ; ici, on trie les étapes et on surligne l'outil */
+  let fin = 0;
+  document.querySelectorAll('.audiences button').forEach(b => b.addEventListener('click', () => {
+    const o = b.dataset.outil;
+    frise.classList.add('bouge'); clearTimeout(fin); fin = setTimeout(() => frise.classList.remove('bouge'), 600);
     frise.classList.toggle('triee', !!o);
-    etapes.forEach((e, k) => {
+    etapes.forEach(e => {
       let ok = false;
-      e.querySelectorAll('mark').forEach(m => { const la = !!o && m.dataset.o === o; m.classList.toggle('la', la); ok = ok || la; });
-      e.classList.toggle('ok', ok); ouvrir(e, o ? ok : k === 0);
+      e.querySelectorAll('mark').forEach(m => { const la = m.dataset.outil === o; m.classList.toggle('la', la); ok = ok || la; });
+      e.classList.toggle('ok', ok); ouvrir(e, o ? ok : atteintes.has(e));
     });
-    const p = o && etapes.find(e => e.classList.contains('ok'));
-    if (p) setTimeout(() => { const r = p.getBoundingClientRect(); if (r.top > innerHeight * .6) scrollBy({top: r.top - innerHeight * .4, behavior: doux ? 'smooth' : 'instant'}); }, 520);
+    suivre();
   }));
 })();
 </script>

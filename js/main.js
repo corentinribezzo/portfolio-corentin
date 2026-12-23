@@ -95,7 +95,7 @@ document.querySelectorAll('.reveal').forEach(el => rv.observe(el));
   const buzz = b => { if (b !== buzzed) { buzzed = b; tick(); } };
   const nearest = () => { const x0 = box.getBoundingClientRect().left + anchor(); let best = null, bd = Infinity;
     btns.forEach(b => { const d = Math.abs(b.getBoundingClientRect().left - x0); if (d < bd) { bd = d; best = b; } }); return best; };
-  const wheel = () => isMobile() && (isHome || document.body.dataset.page === 'collabs');
+  const wheel = () => isMobile() && (isHome || document.body.dataset.page === 'collabs' || box.hasAttribute('data-molette'));
   /* le mot actif se cale à gauche, sur la marge de la page ; le dernier mot doit pouvoir y venir */
   const anchor = () => parseFloat(getComputedStyle(document.querySelector('.menu-toggle')).left) || 16;
   const pad = () => {
