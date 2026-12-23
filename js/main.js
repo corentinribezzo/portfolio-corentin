@@ -776,7 +776,7 @@ document.querySelectorAll('.cf-themes').forEach(g => {
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(placer);
 })();
 
-/* Page Contact : fenêtre de confirmation après l'envoi ; en la fermant, le formulaire repart à zéro */
+/* Page Contact : fenêtre de confirmation après l'envoi ; en la fermant, on revient à l'accueil */
 (function(){
   const form = document.getElementById('contact-form');
   if (!form) return;
@@ -785,7 +785,7 @@ document.querySelectorAll('.cf-themes').forEach(g => {
   d.innerHTML = '<p class="cf-ok-txt" id="cf-ok-titre">J’ai bien reçu votre message. Je vous réponds au plus vite.</p>'
     + '<button type="button" class="cf-ok-fermer">Fermer</button>';
   document.body.appendChild(d);
-  const fermer = () => { d.classList.remove('est-ouverte'); setTimeout(() => { d.close(); location.reload(); }, 250); };
+  const fermer = () => { d.classList.remove('est-ouverte'); setTimeout(() => { d.close(); location.href = '/'; }, 250);  /* retour à l'accueil */ };
   d.querySelector('.cf-ok-fermer').addEventListener('click', fermer);
   d.addEventListener('click', e => { if (e.target === d) fermer(); });       // clic à côté
   d.addEventListener('cancel', e => { e.preventDefault(); fermer(); });       // touche Échap
