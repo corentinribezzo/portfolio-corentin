@@ -239,11 +239,13 @@ sideNav.addEventListener('touchmove', e => {
   addEventListener('pageshow', e => { if (!e.persisted) suivre(); });
 })();
 
-/* --- Chrome sur iPhone, et lui seul : son « tirer pour actualiser » recharge la page en la laissant décalée sous le menu, puis ne
+/* --- Chrome et l'app Google sur iPhone, et eux seuls : leur « tirer pour actualiser » recharge la page en la laissant décalée sous le menu, puis ne
    répond plus. Ici, le site gère donc lui-même le geste : une ligne se remplit sous le menu, on relâche, la page
    se recharge normalement. (Les autres navigateurs n'ont pas ce défaut : ils gardent leur propre geste.) --- */
 (function(){
-  if (!/CriOS/.test(navigator.userAgent)) return;
+  // l'app Google s'annonce « GSA », Chrome « CriOS » ; Safari, lui, donne son numéro (« Version/ »), les autres leur nom
+  const ua = navigator.userAgent;
+  if (!/CriOS|GSA\//.test(ua) && !(/iPhone|iPad|iPod/.test(ua) && !/Version\/|FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo|Brave|Instagram|FBAN|FBAV|LinkedIn|Snapchat|TikTok|musical_ly/.test(ua))) return;
   const ligne = document.createElement('div'); ligne.className = 'tirer-ligne'; ligne.setAttribute('aria-hidden', 'true');
   document.body.append(ligne);
   const SEUIL = 110, racine = document.documentElement;
