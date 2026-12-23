@@ -1365,15 +1365,24 @@ body:is(.menu-open,.search-open) .search-toggle{visibility:hidden;transition:opa
 body.search-open .menu-toggle span:first-child{top:3px;transform:rotate(45deg)}
 body.search-open .menu-toggle span:last-child{top:18.5px;transform:rotate(-45deg)}
 @media (min-width:821px){   /* ordinateur : la croix n'existe que pendant la recherche */
-  /* même mouvement que dans le menu : les deux barres pivotent en croix, puis se redressent avant de rendre la place à la loupe */
-  .menu-toggle, .project-page .menu-toggle{display:block;opacity:0;visibility:hidden;transition:opacity .15s linear .25s,visibility 0s linear .4s}
-  body.search-open .menu-toggle{opacity:1;visibility:visible;transition:none}
+  /* loupe ⇄ croix, sans passer par les deux barres du menu : une branche de la croix devient le manche de la loupe,
+     l'autre s'efface, et le cercle se dessine ; à l'ouverture, le mouvement inverse */
+  .menu-toggle, .project-page .menu-toggle{display:block;visibility:hidden;mix-blend-mode:normal;transition:visibility 0s linear .3s}
+  body.search-open .menu-toggle{visibility:visible;transition:none}
+  .menu-toggle span{background:var(--encre)}
+  .back-link{z-index:50}
+  .menu-toggle span:first-child{top:3px;transform:translate(12.4px,10.65px) rotate(45deg) scaleX(.302)}
+  .menu-toggle span:last-child{top:18.5px;transform:rotate(-45deg) scaleX(0)}
+  .search-toggle.search-toggle{z-index:50;opacity:1;visibility:visible;transition:opacity .2s}
+  body.search-open .search-toggle.search-toggle{opacity:1;visibility:hidden;transition:visibility 0s linear .3s!important}
+  .search-toggle circle{stroke-dasharray:41.5;stroke-dashoffset:0;transform-origin:7.6px 7.6px;transform:rotate(45deg);transition:stroke-dashoffset .3s var(--ease)}
+  body.search-open .search-toggle circle{stroke-dashoffset:41.5}
+  .search-toggle path{visibility:visible;transition:visibility 0s linear .3s}   /* le manche : celui de la croix, le temps du mouvement */
+  body.search-open .search-toggle path{visibility:hidden;transition:none}
   /* la croix prend la place de la loupe ; la flèche retour, elle, reste utilisable */
   :is(.project-page,.has-back) > .menu-toggle{left:calc(var(--pad) + 42px)}
   body.search-open > :is(.menu-toggle,.back-link){mix-blend-mode:normal!important;z-index:50}
   body.search-open main [id]{scroll-margin-top:67px}
-  .search-toggle{transition:opacity .2s linear .3s}
-  body.search-open .search-toggle{transition:opacity .08s linear,visibility 0s linear .08s!important}
 }
 
 .search-panel{--fond:#141414;--texte:#fff;--gris:#858585;   /* gris : celui du menu, un rien plus clair pour rester lisible en texte courant */
@@ -1413,7 +1422,8 @@ body.search-open .search-fond{transform:translateY(calc(-100% + var(--h,0px)));t
 .search-form, .search-rien, .search-list{opacity:0;filter:blur(3px);transition:opacity .2s ease-out,filter .2s ease-out,transform .25s ease-out}
 body.search-open :is(.search-form,.search-rien,.search-list){opacity:1;filter:none;transition:opacity .4s var(--ease) .22s,filter 0s .22s,transform .4s var(--ease) .22s}
 @media (min-width:821px){   /* (pas sur mobile : l'iPhone placerait mal le curseur pendant le mouvement) */
-  .search-form, .search-rien, .search-list{transform:translateY(-10px)}
+  /* à la fermeture, ce qui est écrit ne remonte pas : il s'efface sur place, au rythme de la croix */
+  .search-form, .search-rien, .search-list{transform:translateY(-10px);transition:opacity .3s var(--ease),filter 0s linear .3s,transform 0s linear .3s}
   body.search-open :is(.search-form,.search-rien,.search-list){transform:none}
 }
 .search-item.est-neuve{animation:search-mot .4s var(--ease) calc(var(--n,0) * .05s) both}
