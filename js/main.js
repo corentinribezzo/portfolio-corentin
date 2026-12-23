@@ -782,8 +782,7 @@ document.querySelectorAll('.cf-themes').forEach(g => {
   if (!form) return;
   const d = document.createElement('dialog');
   d.className = 'cf-ok'; d.setAttribute('aria-labelledby', 'cf-ok-titre');
-  d.innerHTML = '<p class="cf-ok-titre" id="cf-ok-titre">Message envoyé.</p>'
-    + '<p class="cf-ok-txt">Merci, je vous réponds au plus vite.</p>'
+  d.innerHTML = '<p class="cf-ok-txt" id="cf-ok-titre">J’ai bien reçu votre message. Je vous réponds au plus vite.</p>'
     + '<button type="button" class="cf-ok-fermer">Fermer</button>';
   document.body.appendChild(d);
   const fermer = () => { d.classList.remove('est-ouverte'); setTimeout(() => { d.close(); location.reload(); }, 250); };
