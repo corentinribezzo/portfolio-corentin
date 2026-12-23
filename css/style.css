@@ -1317,3 +1317,12 @@ body[data-page=contact] .cf-field--date{display:none}
 html,body,input,textarea,[contenteditable]{caret-color:#00E476}
 .cf-phrase .cf-ecrit{caret-color:#00E476}
 ::-moz-selection{background:#00E476}
+/* « Sélectionner une date. » au-dessus du calendrier : même écriture que « Compléter votre message. » */
+.cf-cal-titre{margin:0;font-size:clamp(15px,1.45vw,22px);font-weight:400;line-height:1.1;letter-spacing:-0.56px;color:var(--muted)}
+/* il prend sa place dans le flux : phrase → (même écart qu'entre la phrase d'accueil et « Derniers projets ») → titre → (une marge) → message et calendrier */
+body[data-page=contact] .contact-form .cf-cal-titre{letter-spacing:-0.56px;line-height:1.1;margin-top:0;margin-bottom:calc(var(--pad,16px) - 1.2vw - .235em)}
+@media (max-width:820px){ body[data-page=contact] .contact-form{margin-top:0} body[data-page=contact] .contact-form .cf-cal-titre{margin-bottom:calc(var(--pad,16px) - 24px - .235em)} }
+@media (min-width:821px){ .cf-cal-titre{margin-left:calc(100% + 1.2vw);width:100%;white-space:nowrap} }
+@media (max-width:820px){ .cf-cal-titre{font-size:21px} }
+/* phrase : même marge basse que la phrase d'accueil (le titre est au même endroit que « Derniers projets ») */
+.cf-phrase{margin-bottom:var(--gap-proj,1.925em)!important}

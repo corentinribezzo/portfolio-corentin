@@ -726,7 +726,9 @@ document.querySelectorAll('.cf-themes').forEach(g => {
     + '<div class="cf-cal-jours" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>'
     + '<div class="cf-cal-grille"></div>';
   const bloc = msg.closest('.cf-field');
-  bloc.before(boite);
+  // petit titre au-dessus du calendrier, même écriture que « Compléter votre message. »
+  const titre = document.createElement('p'); titre.className = 'cf-cal-titre'; titre.textContent = 'Sélectionner une date.';
+  bloc.before(titre, boite);
   let vue = new Date(today.getFullYear(), today.getMonth(), 1), choisi = null;
   const grille = boite.querySelector('.cf-cal-grille'), prec = boite.querySelector('.cf-cal-prec'), mo = boite.querySelector('.cf-cal-mois');
   const dessiner = () => {
@@ -770,6 +772,7 @@ document.querySelectorAll('.cf-themes').forEach(g => {
     msg.style.height = H + 'px'; boite.style.height = H + 'px';
     const f = form.getBoundingClientRect(), a = msg.getBoundingClientRect();
     boite.style.top = (a.top - f.top) + 'px';
+
   };
   dessiner(); ecrire(); placer();
   addEventListener('resize', placer); grand.addEventListener('change', placer);
