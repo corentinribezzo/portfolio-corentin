@@ -1334,3 +1334,5 @@ body[data-page=contact] .contact-form .cf-cal-titre{letter-spacing:-0.56px;line-
 }
 /* « Compléter votre message. » en blanc, opacité 100 % */
 body[data-page=contact] .cf-intro{color:#fff!important;opacity:1!important}
+/* « Sélectionner une date. » en blanc, opacité 100 % (comme « Compléter votre message. ») */
+body[data-page=contact] .contact-form .cf-cal-titre{color:#fff!important;opacity:1!important}
