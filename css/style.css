@@ -1326,3 +1326,9 @@ body[data-page=contact] .contact-form .cf-cal-titre{letter-spacing:-0.56px;line-
 @media (max-width:820px){ .cf-cal-titre{font-size:21px} }
 /* phrase : même marge basse que la phrase d'accueil (le titre est au même endroit que « Derniers projets ») */
 .cf-phrase{margin-bottom:var(--gap-proj,1.925em)!important}
+/* ordinateur : sens de lecture gauche → droite, comme sur mobile : calendrier (et son titre) à gauche, message puis Envoyer à droite */
+@media (min-width:821px){
+  body[data-page=contact] .cf-cal--msg{left:0}
+  body[data-page=contact] .contact-form .cf-cal-titre{margin-left:0}
+  body[data-page=contact] .contact-form .cf-field,body[data-page=contact] .contact-form .cf-actions{position:relative;left:calc(100% + 1.2vw)}
+}
