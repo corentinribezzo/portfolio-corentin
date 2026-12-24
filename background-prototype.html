@@ -21,7 +21,7 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
 /* Prototype : le parcours en frise, du plus ancien (en haut) au plus récent (en bas).
-   - En haut, les mots-clés puis le titre, exactement aux places de l'accueil (.audiences, .hero h1).
+   - En haut, les mots-clés à leur place de l'accueil (.audiences) ; la première année prend celle de la phrase. Le titre n'est lu que par les lecteurs d'écran.
    - Dessous, les deux colonnes égales des pages projets (.case-row) : à gauche les années, à la taille de la phrase d'accueil ; à droite le détail.
    - Tout à gauche, dans la marge, une ligne grise et ses carrés gris (les moules), un par année ; le carré vert descend dessus au défilement ; chaque étape s'allume et s'ouvre quand il l'atteint. */
 @media (min-width:821px){ .hero{min-height:0!important;padding:27vh 0 0!important} }
@@ -29,7 +29,6 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
   .hero{padding-bottom:0!important}
   .hero .audiences{position:absolute!important;top:var(--first-content-y)!important;left:0;right:0;width:auto;margin:0!important;z-index:38;transition:opacity .25s var(--ease)}
   .hero .hero-content{padding-top:calc(1.8 * 21px + 16px)!important}
-  .hero h1{--gap-proj:calc(var(--ecart) - .166em)}
 }
 .frise{--an:clamp(34px,4.9vw,84px);--entre:1.2vw;--noeud:calc(var(--an) * .53);        /* noeud : le milieu de la première ligne d'une année */
   --gris:rgba(255,255,255,.55);--trait:#4a4a4a;--fil:clamp(20px,1.7vw,30px);        /* fil : distance entre la ligne et les textes */
@@ -118,7 +117,7 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
         <button role="tab" aria-selected="false" data-outil="GitHub">GitHub</button>
         <button role="tab" aria-selected="false" data-outil="Vercel">Vercel</button>
       </div>
-      <h1>Background</h1>
+      <h1 class="sr-only">Background</h1>
     </div>
   </section>
   <ol class="frise">
