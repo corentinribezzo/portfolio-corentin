@@ -23,7 +23,7 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 /* Prototype : le parcours en frise, du plus ancien (en haut) au plus récent (en bas).
    - En haut, les mots-clés à leur place de l'accueil (.audiences) ; la première année prend celle de la phrase. Le titre n'est lu que par les lecteurs d'écran.
    - Dessous, les deux colonnes égales des pages projets (.case-row) : à gauche les années, à la taille de la phrase d'accueil ; à droite le détail.
-   - Tout à gauche, dans la marge, une ligne grise et ses carrés gris (les moules), un par année ; le carré vert descend dessus au défilement ; chaque étape s'allume et s'ouvre quand il l'atteint. */
+   - À droite, contre la marge, une ligne grise et ses carrés gris (les moules), un par année ; le carré vert descend dessus au défilement ; chaque étape s'allume et s'ouvre quand il l'atteint. */
 @media (min-width:821px){ .hero{min-height:0!important;padding:27vh 0 0!important} }
 @media (max-width:820px){
   .hero{padding-bottom:0!important}
@@ -31,15 +31,15 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
   .hero .hero-content{padding-top:calc(1.8 * 21px + 16px)!important}
 }
 .frise{--an:clamp(34px,4.9vw,84px);--entre:1.2vw;--noeud:calc(var(--an) * .53);        /* noeud : le milieu de la première ligne d'une année */
-  --gris:rgba(255,255,255,.55);--trait:#4a4a4a;--fil:clamp(20px,1.7vw,30px);        /* fil : distance entre la ligne et les textes */
-  --lettre:clamp(15px,1.45vw,22px);--ep:calc(var(--lettre) * .085);--carre:10px;        /* ep : la ligne a l'épaisseur d'un trait des mots-clés ; carre : les moules et le carré de suivi */
+  --gris:rgba(255,255,255,.55);--trait:#4a4a4a;--lettre:clamp(15px,1.45vw,22px);--ep:calc(var(--lettre) * .085);--carre:10px;--ligne:calc(100% - (var(--carre) + var(--ep)) / 2);        /* ligne : à droite, les carrés contre la marge */
+         /* ep : la ligne a l'épaisseur d'un trait des mots-clés ; carre : les moules et le carré de suivi */
   --vert:#00E476;
   position:relative;list-style:none;margin:0 var(--pad) 0 clamp(170px,13vw,230px);padding-bottom:12vh;
   font-size:var(--lettre);letter-spacing:-.56px;line-height:1.3}
 html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
 
 /* le filet : il part de la première étape et s'efface après la dernière (la suite reste à écrire) */
-.filet{position:absolute;left:calc(var(--fil) * -1);top:var(--noeud);bottom:0;width:var(--ep);box-sizing:border-box;padding-bottom:12vh;background:linear-gradient(var(--trait) calc(100% - 12vh),transparent);
+.filet{position:absolute;left:var(--ligne);top:var(--noeud);bottom:0;width:var(--ep);box-sizing:border-box;padding-bottom:12vh;background:linear-gradient(var(--trait) calc(100% - 12vh),transparent);
   clip-path:inset(calc(var(--carre) / -2) -20px 0)}        /* rien ne dépasse au-dessus du premier moule */
 /* le carré de suivi, de la taille des moules : il part du premier et reste à la même hauteur de l'écran (sticky : aucun calcul pendant le défilement) ;
    c'est la ligne qui défile dessous, et il recouvre chaque moule en passant. --arret : sa hauteur de départ, donnée par le script */
@@ -50,25 +50,21 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
 .etape{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s var(--ease),opacity .35s,visibility .5s}
 .dedans{min-height:0;padding-bottom:clamp(44px,7vh,76px);transition:padding-bottom .5s var(--ease)}
 .etape:nth-last-child(2) .dedans{padding-bottom:0}
-.etape h2{font:inherit}
-.etape h2 button{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--entre);width:100%;text-align:left;color:var(--gris);line-height:inherit;transition:color .5s}
-.etape.vue h2 button{color:inherit}
+.etape h2{font:inherit;letter-spacing:inherit;margin:0;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--entre);width:100%;text-align:left;color:var(--gris);transition:color .5s}
+.etape.vue h2{color:inherit}
 /* à gauche : l'année, sur la même marge que les autres textes */
 .an{position:relative;font-size:var(--an);font-weight:500;letter-spacing:-.06em;line-height:1.06}
 /* le moule : un carré de la ligne, de la même couleur ; vert une fois traversé */
-.an::after{content:"";position:absolute;z-index:1;left:calc((var(--ep) - var(--carre)) / 2 - var(--fil));top:calc(var(--noeud) - var(--carre) / 2);width:var(--carre);height:var(--carre);background:var(--trait)}
-.etape.passee .an::after{background:var(--vert)}
+.etape h2::after{content:"";position:absolute;z-index:1;left:calc(var(--ligne) + (var(--ep) - var(--carre)) / 2);top:calc(var(--noeud) - var(--carre) / 2);width:var(--carre);height:var(--carre);background:var(--trait)}
+.etape.passee h2::after{background:var(--vert)}
 /* à droite : le détail */
 .quoi{padding-top:calc(var(--noeud) - .65em)}
-.quoi::before{content:"";float:right;width:24px;height:1em}      /* place du signe + / −, sur la première ligne seulement */
 .quoi small{display:block;font-size:inherit;color:var(--gris)}
-.etape h2 button::before,.etape h2 button::after{content:"";position:absolute;right:0;top:var(--noeud);width:13px;height:1px;background:currentColor;transition:transform .35s var(--ease)}
-.etape h2 button::after{transform:rotate(90deg)}
-.etape.ouverte h2 button::after{transform:none}
 .plus{display:grid;grid-template-rows:1fr;margin-left:calc(50% + var(--entre) / 2);transition:grid-template-rows .5s var(--ease)}
-.plus > div{min-height:0;overflow:hidden;transition:opacity .4s,visibility .5s}
+.plus > div{min-height:0;overflow:hidden;transition:opacity .4s}
 .frise.prete .etape:not(.ouverte) .plus{grid-template-rows:0fr}
-.frise.prete .etape:not(.ouverte) .plus > div{opacity:0;visibility:hidden}
+.frise.prete .etape:not(.ouverte) .plus > div{opacity:0}
+.quoi,.plus{padding-right:calc(var(--carre) + 16px)}        /* la place de la ligne */
 .plus dl{padding-top:1em}
 .plus dl div{display:grid;grid-template-columns:5em minmax(0,1fr);padding:.1em 0}
 .plus dt{color:var(--gris)}
@@ -79,18 +75,16 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
 /* un mot-clé choisi : seules les étapes où l'outil a servi restent, comme les projets sur Collabs */
 .frise.triee .etape:not(.ok){grid-template-rows:0fr;opacity:0;visibility:hidden}
 .frise.triee .etape:not(.ok) .dedans{padding-bottom:0}
-.frise.triee .etape.ok h2 button{color:inherit}
-.frise:is(.triee,.bouge) .dedans{overflow:hidden;margin-left:calc(var(--fil) * -1 - 10px);padding-left:calc(var(--fil) + 10px)}      /* la place des moules */
-.frise button:focus-visible{outline:1px solid currentColor;outline-offset:-1px}
+.frise.triee .etape.ok h2{color:inherit}
+.frise:is(.triee,.bouge) .dedans{overflow:hidden}
 @media (max-width:820px){
-  .frise{--an:56px;--entre:var(--pad);--lettre:21px;--fil:calc(var(--pad) / 2 + var(--ep) / 2);margin-left:var(--pad)}
+  .frise{--an:56px;--entre:var(--pad);--lettre:21px;margin-left:var(--pad)}
   .dedans{padding-bottom:var(--ecart)}
-  /* une seule colonne : le détail sous l'année, sur la même marge ; le signe + / − reste à droite de l'année */
-  .etape h2 button{display:block}
+  /* une seule colonne : le détail sous l'année, sur la même marge  */
+  .etape h2{display:block}
   .an{display:block}
   .quoi{display:block;padding-top:6px}
-  .quoi::before{content:none}
-  .quoi small{font-size:18px;letter-spacing:-.3px;margin-top:.15em}
+    .quoi small{font-size:18px;letter-spacing:-.3px;margin-top:.15em}
   .plus{margin-left:0;font-size:18px;letter-spacing:-.3px}
   .plus dl{padding-top:.9em}
   .plus dl div{display:block;padding:0 0 .55em}
@@ -131,15 +125,15 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
   </section>
   <ol class="frise">
     <li class="etape ouverte"><div class="dedans">
-      <h2><button type="button" aria-expanded="true" aria-controls="etape-1"><span class="an"><span>2022</span></span> <span class="quoi">BTS Systèmes numériques<small>Lycée Vauban, Brest</small></span></button></h2>
-      <div class="plus" id="etape-1"><div><dl>
+      <h2><span class="an"><span>2022</span></span> <span class="quoi">BTS Systèmes numériques<small>Lycée Vauban, Brest</small></span></h2>
+      <div class="plus"><div><dl>
           <div><dt>Option</dt><dd>Informatique et réseaux</dd></div>
           <div><dt>Outils</dt><dd><span class="vide">à compléter</span></dd></div>
       </dl></div></div>
     </div></li>
     <li class="etape"><div class="dedans">
-      <h2><button type="button" aria-expanded="false" aria-controls="etape-2"><span class="an"><span>2024</span></span> <span class="quoi">Licence professionnelle Métiers du numérique<small>Université de Reims, Charleville-Mézières</small></span></button></h2>
-      <div class="plus" id="etape-2"><div><dl>
+      <h2><span class="an"><span>2024</span></span> <span class="quoi">Licence professionnelle Métiers du numérique<small>Université de Reims, Charleville-Mézières</small></span></h2>
+      <div class="plus"><div><dl>
           <div><dt>Où</dt><dd>EiSINe</dd></div>
           <div><dt>Mention</dt><dd>Conception, rédaction et réalisation web</dd></div>
           <div><dt>Parcours</dt><dd>Webdesign et intégration</dd></div>
@@ -147,23 +141,23 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
       </dl></div></div>
     </div></li>
     <li class="etape"><div class="dedans">
-      <h2><button type="button" aria-expanded="false" aria-controls="etape-3"><span class="an"><span>2025</span></span> <span class="quoi">Master 1 en design d’expérience et design d’interface<small>Université de Toulon</small></span></button></h2>
-      <div class="plus" id="etape-3"><div><dl>
+      <h2><span class="an"><span>2025</span></span> <span class="quoi">Master 1 en design d’expérience et design d’interface<small>Université de Toulon</small></span></h2>
+      <div class="plus"><div><dl>
           <div><dt>Où</dt><dd>Ingémédia, campus de La Garde</dd></div>
           <div><dt>Outils</dt><dd><mark data-outil="After Effects">After Effects</mark></dd></div>
       </dl></div></div>
     </div></li>
     <li class="etape"><div class="dedans">
-      <h2><button type="button" aria-expanded="false" aria-controls="etape-4"><span class="an"><span>2026</span></span> <span class="quoi">Stage de six mois, Noctalis Digital<small>Agence digitale, Narbonne</small></span></button></h2>
-      <div class="plus" id="etape-4"><div><dl>
+      <h2><span class="an"><span>2026</span></span> <span class="quoi">Stage de six mois, Noctalis Digital<small>Agence digitale, Narbonne</small></span></h2>
+      <div class="plus"><div><dl>
           <div><dt>Rôle</dt><dd>Stratégie de marque, UX/UI, livrables clients</dd></div>
           <div><dt>Outils</dt><dd><mark data-outil="Figma">Figma</mark></dd></div>
           <div><dt>Projet</dt><dd><a href="/collabs/noctalis">Noctalis</a></dd></div>
       </dl></div></div>
     </div></li>
     <li class="etape"><div class="dedans">
-      <h2><button type="button" aria-expanded="false" aria-controls="etape-5"><span class="an"><span>2026</span></span> <span class="quoi">Master 2 en design d’expérience et design d’interface<small>Université de Toulon</small></span></button></h2>
-      <div class="plus" id="etape-5"><div><dl>
+      <h2><span class="an"><span>2026</span></span> <span class="quoi">Master 2 en design d’expérience et design d’interface<small>Université de Toulon</small></span></h2>
+      <div class="plus"><div><dl>
           <div><dt>Où</dt><dd>Ingémédia, campus de La Garde</dd></div>
           <div><dt>Outils</dt><dd><mark data-outil="Figma">Figma</mark>, <mark data-outil="Blender">Blender</mark>, <mark data-outil="GitHub">GitHub</mark>, <mark data-outil="Vercel">Vercel</mark></dd></div>
           <div><dt>Projet</dt><dd><a href="/collabs/cr">cr.</a></dd></div>
@@ -191,7 +185,7 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
 <script>
 (function(){
   const frise = document.querySelector('.frise'), filet = frise.querySelector('.filet'), etapes = [...frise.querySelectorAll('.etape')];
-  const ouvrir = (e, oui) => { e.classList.toggle('ouverte', oui); e.querySelector('h2 button').setAttribute('aria-expanded', oui); };
+  const ouvrir = (e, oui) => { e.classList.toggle('ouverte', oui); };
   const atteintes = new Set([etapes[0]]);                       // chaque étape s'ouvre d'elle-même une seule fois, quand le filet l'atteint
   frise.classList.add('prete');
 
@@ -215,7 +209,7 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
   new ResizeObserver(suivre).observe(frise);
   caler(); document.fonts?.ready.then(caler); suivre();
 
-  etapes.forEach(e => e.querySelector('h2 button').addEventListener('click', () => ouvrir(e, !e.classList.contains('ouverte'))));
+  frise.addEventListener('focusin', e => { const x = e.target.closest('.etape'); if (x) ouvrir(x, true); });      // lien atteint au clavier : son étape s'ouvre
 
   /* Mots-clés : la rangée est celle de l'accueil (main.js gère le glissement et le mot actif) ; ici, on trie les étapes et on surligne l'outil */
   let fin = 0;
