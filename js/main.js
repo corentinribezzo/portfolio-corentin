@@ -869,3 +869,41 @@ document.querySelectorAll('.cf-themes').forEach(g => {
   d.addEventListener('cancel', e => { e.preventDefault(); fermer(); });       // touche Échap
   window.cfConfirme = () => { d.showModal(); requestAnimationFrame(() => d.classList.add('est-ouverte')); d.querySelector('.cf-ok-fermer').focus(); };
 })();
+
+/* --- Ordinateur (souris, pavé tactile) : défilement amorti, sur tout le site ---
+   La molette donne une destination, la page la rejoint en douceur (petit décalage). Rien sur mobile : l'iPhone amortit déjà lui-même.
+   Laissé au navigateur : zoom, défilement de côté, zones qui défilent à l'intérieur de la page, visite de la page cr. (elle a son propre
+   pilotage), clavier, barre de défilement, liens, et tout pour qui a demandé moins d'animations. */
+(function(){
+  const ordi = matchMedia('(min-width:821px) and (hover:hover) and (pointer:fine)'), calme = matchMedia('(prefers-reduced-motion: reduce)');
+  const TAU = 130;                                   // ms : plus grand = plus de décalage
+  const racine = document.documentElement;
+  let raf = 0, ici = 0, but = 0, pose = 0, avant = 0;
+  const fond = () => racine.scrollHeight - innerHeight;
+  const arreter = () => { cancelAnimationFrame(raf); raf = 0; };
+  const avancer = t => {
+    if (Math.abs(scrollY - pose) > 2) { raf = 0; return; }        // autre chose a fait défiler la page : on lui laisse la main
+    const dt = Math.min(50, t - avant); avant = t;
+    but = Math.max(0, Math.min(fond(), but));
+    ici += (but - ici) * (1 - Math.exp(-dt / TAU));
+    const fini = Math.abs(but - ici) < .4;
+    if (fini) ici = but;
+    scrollTo({top: ici, behavior: 'instant'}); pose = scrollY;
+    raf = fini ? 0 : requestAnimationFrame(avancer);
+  };
+  const interieur = (e, dy) => {                     // une zone, sous le curseur, qui peut encore défiler dans ce sens
+    for (let n = e.target; n && n !== document.body && n !== racine; n = n.parentElement) {
+      if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY) && (dy > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0)) return true;
+    }
+    return false;
+  };
+  addEventListener('wheel', e => {
+    if (e.defaultPrevented || !e.cancelable || e.ctrlKey || e.metaKey || e.shiftKey || !ordi.matches || calme.matches) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY || racine.classList.contains('cr-pin') || fond() <= 0 || interieur(e, e.deltaY)) return;
+    e.preventDefault();
+    if (!raf) { ici = but = pose = scrollY; }
+    but = Math.max(0, Math.min(fond(), but + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1)));
+    if (!raf) { avant = performance.now(); raf = requestAnimationFrame(avancer); }
+  }, {passive:false});
+  ['keydown', 'pointerdown'].forEach(n => addEventListener(n, arreter, {capture:true, passive:true}));
+})();
