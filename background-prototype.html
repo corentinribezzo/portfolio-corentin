@@ -39,10 +39,13 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
 
 /* le filet : il part de la première étape et s'efface après la dernière (la suite reste à écrire) */
-.filet{position:absolute;left:calc(var(--fil) * -1);top:var(--noeud);bottom:0;width:var(--ep);box-sizing:border-box;padding-bottom:12vh;background:linear-gradient(var(--trait) calc(100% - 12vh),transparent)}
+.filet{position:absolute;left:calc(var(--fil) * -1);top:var(--noeud);bottom:0;width:var(--ep);box-sizing:border-box;padding-bottom:12vh;background:linear-gradient(var(--trait) calc(100% - 12vh),transparent);
+  clip-path:inset(calc(var(--carre) / -2) -20px 0)}        /* rien ne dépasse au-dessus du premier moule */
 /* le carré de suivi, de la taille des moules : il part du premier et reste à la même hauteur de l'écran (sticky : aucun calcul pendant le défilement) ;
    c'est la ligne qui défile dessous, et il recouvre chaque moule en passant. --arret : sa hauteur de départ, donnée par le script */
 .filet b{display:block;position:sticky;top:var(--arret,40vh);z-index:2;width:var(--carre);height:var(--carre);margin:calc(var(--carre) / -2) 0 0 calc((var(--ep) - var(--carre)) / 2);background:var(--vert)}
+/* le chemin parcouru : un trait vert accroché au carré, qui remonte jusqu'au début de la ligne (coupé là par clip-path) */
+.filet b::before{content:"";position:absolute;left:calc((var(--carre) - var(--ep)) / 2);bottom:50%;width:var(--ep);height:9999px;background:inherit}
 
 .etape{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s var(--ease),opacity .35s,visibility .5s}
 .dedans{min-height:0;padding-bottom:clamp(44px,7vh,76px);transition:padding-bottom .5s var(--ease)}
@@ -52,8 +55,9 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
 .etape.vue h2 button{color:inherit}
 /* à gauche : l'année, sur la même marge que les autres textes */
 .an{position:relative;font-size:var(--an);font-weight:500;letter-spacing:-.06em;line-height:1.06}
-/* le moule : un carré de la ligne, de la même couleur */
+/* le moule : un carré de la ligne, de la même couleur ; vert une fois traversé */
 .an::after{content:"";position:absolute;z-index:1;left:calc((var(--ep) - var(--carre)) / 2 - var(--fil));top:calc(var(--noeud) - var(--carre) / 2);width:var(--carre);height:var(--carre);background:var(--trait)}
+.etape.passee .an::after{background:var(--vert)}
 /* à droite : le détail */
 .quoi{padding-top:calc(var(--noeud) - .65em)}
 .quoi::before{content:"";float:right;width:24px;height:1em}      /* place du signe + / −, sur la première ligne seulement */
@@ -195,7 +199,8 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
     raf = 0;
     const triee = frise.classList.contains('triee'), y = carre.getBoundingClientRect().top - filet.getBoundingClientRect().top + carre.offsetHeight / 2, f = frise.getBoundingClientRect().top;
     etapes.forEach(e => {
-      const vue = !(triee && !e.classList.contains('ok')) && y >= e.getBoundingClientRect().top - f - 10;
+      const d = triee && !e.classList.contains('ok') ? -1e6 : y - (e.getBoundingClientRect().top - f), vue = d >= -10;
+      e.classList.toggle('passee', d >= -1);        // le moule change de couleur pendant que le carré le recouvre
       e.classList.toggle('vue', vue);
       if (vue && !triee && !atteintes.has(e)) { atteintes.add(e); ouvrir(e, true); }
     });
