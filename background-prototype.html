@@ -43,7 +43,7 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
 .filet{position:absolute;left:calc(var(--fil) * -1);top:var(--noeud);bottom:0;width:var(--ep);box-sizing:border-box;padding-bottom:12vh;background:linear-gradient(var(--trait) calc(100% - 12vh),transparent)}
 /* le carré de suivi, de la taille des moules : il part du premier et reste à la même hauteur de l'écran (sticky : aucun calcul pendant le défilement) ;
    c'est la ligne qui défile dessous, et il recouvre chaque moule en passant. --arret : sa hauteur de départ, donnée par le script */
-.filet b{display:block;position:sticky;top:var(--arret,40vh);z-index:2;width:var(--carre);height:var(--carre);margin:calc(var(--carre) / -2) 0 0 calc((var(--ep) - var(--carre)) / 2);background:var(--vert);will-change:translate}
+.filet b{display:block;position:sticky;top:var(--arret,40vh);z-index:2;width:var(--carre);height:var(--carre);margin:calc(var(--carre) / -2) 0 0 calc((var(--ep) - var(--carre)) / 2);background:var(--vert)}
 
 .etape{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s var(--ease),opacity .35s,visibility .5s}
 .dedans{min-height:0;padding-bottom:clamp(44px,7vh,76px);transition:padding-bottom .5s var(--ease)}
@@ -188,27 +188,18 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
   frise.classList.add('prete');
 
   /* Le carré vert tient sa place tout seul (sticky, voir le style). Ici : sa hauteur de départ, celle du premier moule en haut de page,
-     les étapes, qui s'allument et s'ouvrent dès qu'il touche leur moule, et un aimant : à moins de R px d'un moule, il se décale vers lui
-     (nul au bord et au centre, 24 px au plus ; R se réduit si deux moules sont proches). Le décalage dépend seulement de la distance, sans rattrapage : il ne peut pas prendre de retard. */
+     et les étapes, qui s'allument et s'ouvrent dès qu'il touche leur moule. */
   const carre = filet.querySelector('b');
-  const R = 84, FORCE = 1;
-  let raf = 0, ecart = 0;
+  let raf = 0;
   const caler = () => frise.style.setProperty('--arret', Math.min(filet.getBoundingClientRect().top + scrollY - carre.offsetHeight / 2, innerHeight * .6) + 'px');
   const peindre = () => {
     raf = 0;
-    const triee = frise.classList.contains('triee'), y = carre.getBoundingClientRect().top - filet.getBoundingClientRect().top + carre.offsetHeight / 2 - ecart, f = frise.getBoundingClientRect().top;
-    let e1 = 0;
-    const places = etapes.filter(e => !triee || e.classList.contains('ok')).map(e => e.getBoundingClientRect().top - f);
+    const triee = frise.classList.contains('triee'), y = carre.getBoundingClientRect().top - filet.getBoundingClientRect().top + carre.offsetHeight / 2, f = frise.getBoundingClientRect().top;
     etapes.forEach(e => {
-      const la = !(triee && !e.classList.contains('ok')), d = y - (e.getBoundingClientRect().top - f), vue = la && d >= -10;
+      const vue = !(triee && !e.classList.contains('ok')) && y >= e.getBoundingClientRect().top - f - 10;
       e.classList.toggle('vue', vue);
       if (vue && !triee && !atteintes.has(e)) { atteintes.add(e); ouvrir(e, true); }
     });
-    places.forEach((p, k) => {
-      const d = y - p, voisin = places[d < 0 ? k - 1 : k + 1], r = voisin === undefined ? R : Math.min(R, Math.abs(voisin - p) / 2);
-      if (Math.abs(d) < r) e1 = -FORCE * d * (1 - (d / r) ** 2) ** 2;
-    });
-    if (e1 !== ecart) { ecart = e1; carre.style.translate = '0 ' + ecart.toFixed(2) + 'px'; }
   };
   const suivre = () => { if (!raf) raf = requestAnimationFrame(peindre); };
   addEventListener('scroll', suivre, {passive:true}); addEventListener('resize', () => { caler(); suivre(); });
