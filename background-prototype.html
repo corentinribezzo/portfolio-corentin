@@ -22,8 +22,8 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 <style>
 /* Prototype : le parcours en frise, du plus ancien (en haut) au plus récent (en bas).
    - En haut, les mots-clés à leur place de l'accueil (.audiences) ; la première année prend celle de la phrase. Le titre n'est lu que par les lecteurs d'écran.
-   - Dessous, les deux colonnes égales des pages projets (.case-row) : à gauche les années, à la taille de la phrase d'accueil ; à droite le détail.
-   - À droite, contre la marge, une ligne grise et ses carrés gris (les moules), un par année ; le carré vert descend dessus au défilement ; chaque étape s'allume et s'ouvre quand il l'atteint. */
+   - Dessous, les deux colonnes égales des pages projets (.case-row) ; les années ont la taille de la phrase d'accueil.
+   - À droite, contre la marge, une ligne grise et ses carrés gris (les moules), un par année ; le carré vert descend dessus au défilement ; chaque étape s'allume quand il l'atteint. */
 @media (min-width:821px){ .hero{min-height:0!important;padding:27vh 0 0!important} }
 @media (max-width:820px){
   .hero{padding-bottom:0!important}
@@ -48,49 +48,34 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
 .filet b::before{content:"";position:absolute;left:calc((var(--carre) - var(--ep)) / 2);bottom:50%;width:var(--ep);height:9999px;background:inherit}
 
 .etape{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s var(--ease),opacity .35s,visibility .5s}
-.dedans{min-height:0;padding-bottom:clamp(44px,7vh,76px);transition:padding-bottom .5s var(--ease)}
+.dedans{position:relative;min-height:0;padding-bottom:clamp(44px,7vh,76px);transition:padding-bottom .5s var(--ease)}
 .etape:nth-last-child(2) .dedans{padding-bottom:0}
-.etape h2{font:inherit;letter-spacing:inherit;margin:0;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--entre);width:100%;text-align:left;color:var(--gris);transition:color .5s}
-.etape.vue h2{color:inherit}
-/* à gauche : l'année, sur la même marge que les autres textes */
-.an{position:relative;font-size:var(--an);font-weight:500;letter-spacing:-.06em;line-height:1.06}
+.etape h2{font:inherit;letter-spacing:inherit;margin:0}
+.etape :is(h2,.ou){color:var(--gris);transition:color .5s}
+.etape.vue :is(h2,.ou){color:inherit}
+.an{display:block;font-size:var(--an);font-weight:500;letter-spacing:-.06em;line-height:1.06}
+.quoi{display:block;padding-top:.4em}
+.etape small{display:block;font-size:inherit;color:var(--gris)}
+.quoi,.ou{padding-right:calc(var(--carre) + 16px)}        /* la place de la ligne */
 /* le moule : un carré de la ligne, de la même couleur ; vert une fois traversé */
 .etape h2::after{content:"";position:absolute;z-index:1;left:calc(var(--ligne) + (var(--ep) - var(--carre)) / 2);top:calc(var(--noeud) - var(--carre) / 2);width:var(--carre);height:var(--carre);background:var(--trait)}
 .etape.passee h2::after{background:var(--vert)}
-/* ordinateur : les années au bord droit de leur colonne, contre le détail (le retrait compense l'approche négative du dernier chiffre) */
-@media (min-width:821px){ .an{text-align:right;padding-right:.06em} }
-/* à droite : le détail */
-.quoi{padding-top:calc(var(--noeud) - .65em)}
-.quoi small{display:block;font-size:inherit;color:var(--gris)}
-.plus{display:grid;grid-template-rows:1fr;margin-left:calc(50% + var(--entre) / 2);transition:grid-template-rows .5s var(--ease)}
-.plus > div{min-height:0;overflow:hidden;transition:opacity .4s}
-.frise.prete .etape:not(.ouverte) .plus{grid-template-rows:0fr}
-.frise.prete .etape:not(.ouverte) .plus > div{opacity:0}
-.quoi,.plus{padding-right:calc(var(--carre) + 16px)}        /* la place de la ligne */
-.plus dl{padding-top:1em}
-.plus dl div{display:grid;grid-template-columns:5em minmax(0,1fr);padding:.1em 0}
-.plus dt{color:var(--gris)}
-.plus a{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
-.plus .vide{color:var(--gris)}
-.plus mark{color:inherit;background:linear-gradient(var(--vert),var(--vert)) 0 50%/0 100% no-repeat;transition:background-size .5s var(--ease) .2s,color .3s .2s;padding:0 .1em;margin:0 -.1em}
-.plus mark.la{background-size:100% 100%;color:#000}
+/* ordinateur : à gauche l'année, la formation et la spécialité ; à droite, à hauteur de la formation, l'établissement et la ville */
+@media (min-width:821px){
+  .dedans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--entre)}
+  .ou{padding-top:calc(var(--an) * 1.06 + .4em)}
+}
 /* un mot-clé choisi : seules les étapes où l'outil a servi restent, comme les projets sur Collabs */
 .frise.triee .etape:not(.ok){grid-template-rows:0fr;opacity:0;visibility:hidden}
 .frise.triee .etape:not(.ok) .dedans{padding-bottom:0}
-.frise.triee .etape.ok h2{color:inherit}
+.frise.triee .etape.ok :is(h2,.ou){color:inherit}
 .frise:is(.triee,.bouge) .dedans{overflow:hidden}
 @media (max-width:820px){
   .frise{--an:56px;--entre:var(--pad);--lettre:21px;margin-left:var(--pad)}
   .dedans{padding-bottom:var(--ecart)}
-  /* une seule colonne : le détail sous l'année, sur la même marge  */
-  .etape h2{display:block}
-  .an{display:block}
-  .quoi{display:block;padding-top:6px}
-    .quoi small{font-size:18px;letter-spacing:-.3px;margin-top:.15em}
-  .plus{margin-left:0;font-size:18px;letter-spacing:-.3px}
-  .plus dl{padding-top:.9em}
-  .plus dl div{display:block;padding:0 0 .55em}
-  .plus dl div:last-child{padding-bottom:0}
+  /* une seule colonne : tout sous l'année */
+  .quoi{padding-top:6px}
+  .ou{padding-top:.5em}
 }
 @media (max-resolution:1.4dppx){ .frise{--ep:2px} }        /* écran ordinaire : un nombre entier de pixels, sinon le trait bave */
 @media (prefers-reduced-motion:reduce){ .frise *,.frise *::before,.frise *::after{transition:none!important} }
@@ -126,44 +111,25 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
     </div>
   </section>
   <ol class="frise">
-    <li class="etape ouverte"><div class="dedans">
-      <h2><span class="an"><span>2022</span></span> <span class="quoi">BTS Systèmes numériques<small>Lycée Vauban, Brest</small></span></h2>
-      <div class="plus"><div><dl>
-          <div><dt>Option</dt><dd>Informatique et réseaux</dd></div>
-          <div><dt>Outils</dt><dd><span class="vide">à compléter</span></dd></div>
-      </dl></div></div>
+    <li class="etape" data-outils=""><div class="dedans">
+      <h2><span class="an">2022</span> <span class="quoi">BTS Systèmes numériques<small>Informatique et réseaux</small></span></h2>
+      <p class="ou">Lycée Vauban<small>Brest</small></p>
     </div></li>
-    <li class="etape"><div class="dedans">
-      <h2><span class="an"><span>2024</span></span> <span class="quoi">Licence professionnelle Métiers du numérique<small>Université de Reims, Charleville-Mézières</small></span></h2>
-      <div class="plus"><div><dl>
-          <div><dt>Où</dt><dd>EiSINe</dd></div>
-          <div><dt>Mention</dt><dd>Conception, rédaction et réalisation web</dd></div>
-          <div><dt>Parcours</dt><dd>Webdesign et intégration</dd></div>
-          <div><dt>Outils</dt><dd><span class="vide">à compléter</span></dd></div>
-      </dl></div></div>
+    <li class="etape" data-outils=""><div class="dedans">
+      <h2><span class="an">2024</span> <span class="quoi">Licence professionnelle Métiers du numérique<small>Webdesign et intégration</small></span></h2>
+      <p class="ou">EiSINe, Université de Reims<small>Charleville-Mézières</small></p>
     </div></li>
-    <li class="etape"><div class="dedans">
-      <h2><span class="an"><span>2025</span></span> <span class="quoi">Master 1 en design d’expérience et design d’interface<small>Université de Toulon</small></span></h2>
-      <div class="plus"><div><dl>
-          <div><dt>Où</dt><dd>Ingémédia, campus de La Garde</dd></div>
-          <div><dt>Outils</dt><dd><mark data-outil="After Effects">After Effects</mark></dd></div>
-      </dl></div></div>
+    <li class="etape" data-outils="After Effects"><div class="dedans">
+      <h2><span class="an">2025</span> <span class="quoi">Master 1<small>Design d’expérience et design d’interface</small></span></h2>
+      <p class="ou">Ingémédia, Université de Toulon<small>La Garde</small></p>
     </div></li>
-    <li class="etape"><div class="dedans">
-      <h2><span class="an"><span>2026</span></span> <span class="quoi">Stage de six mois, Noctalis Digital<small>Agence digitale, Narbonne</small></span></h2>
-      <div class="plus"><div><dl>
-          <div><dt>Rôle</dt><dd>Stratégie de marque, UX/UI, livrables clients</dd></div>
-          <div><dt>Outils</dt><dd><mark data-outil="Figma">Figma</mark></dd></div>
-          <div><dt>Projet</dt><dd><a href="/collabs/noctalis">Noctalis</a></dd></div>
-      </dl></div></div>
+    <li class="etape" data-outils="Figma"><div class="dedans">
+      <h2><span class="an">2026</span> <span class="quoi">Stage de six mois<small>Stratégie de marque et UX/UI</small></span></h2>
+      <p class="ou">Noctalis Digital<small>Narbonne</small></p>
     </div></li>
-    <li class="etape"><div class="dedans">
-      <h2><span class="an"><span>2026</span></span> <span class="quoi">Master 2 en design d’expérience et design d’interface<small>Université de Toulon</small></span></h2>
-      <div class="plus"><div><dl>
-          <div><dt>Où</dt><dd>Ingémédia, campus de La Garde</dd></div>
-          <div><dt>Outils</dt><dd><mark data-outil="Figma">Figma</mark>, <mark data-outil="Blender">Blender</mark>, <mark data-outil="GitHub">GitHub</mark>, <mark data-outil="Vercel">Vercel</mark></dd></div>
-          <div><dt>Projet</dt><dd><a href="/collabs/cr">cr.</a></dd></div>
-      </dl></div></div>
+    <li class="etape" data-outils="Figma,Blender,GitHub,Vercel"><div class="dedans">
+      <h2><span class="an">2026</span> <span class="quoi">Master 2<small>Design d’expérience et design d’interface</small></span></h2>
+      <p class="ou">Ingémédia, Université de Toulon<small>La Garde</small></p>
     </div></li>
     <li class="filet" aria-hidden="true"><b></b></li>
   </ol>
@@ -187,12 +153,8 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
 <script>
 (function(){
   const frise = document.querySelector('.frise'), filet = frise.querySelector('.filet'), etapes = [...frise.querySelectorAll('.etape')];
-  const ouvrir = (e, oui) => { e.classList.toggle('ouverte', oui); };
-  const atteintes = new Set([etapes[0]]);                       // chaque étape s'ouvre d'elle-même une seule fois, quand le filet l'atteint
-  frise.classList.add('prete');
-
   /* Le carré vert tient sa place tout seul (sticky, voir le style). Ici : sa hauteur de départ, celle du premier moule en haut de page,
-     et les étapes, qui s'allument et s'ouvrent dès qu'il touche leur moule. */
+     et les étapes, qui s'allument dès qu'il touche leur moule. */
   const carre = filet.querySelector('b');
   let raf = 0;
   const caler = () => frise.style.setProperty('--arret', Math.min(filet.getBoundingClientRect().top + scrollY - carre.offsetHeight / 2, innerHeight * .6) + 'px');
@@ -203,7 +165,6 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
       const d = triee && !e.classList.contains('ok') ? -1e6 : y - (e.getBoundingClientRect().top - f), vue = d >= -10;
       e.classList.toggle('passee', d >= -1);        // le moule change de couleur pendant que le carré le recouvre
       e.classList.toggle('vue', vue);
-      if (vue && !triee && !atteintes.has(e)) { atteintes.add(e); ouvrir(e, true); }
     });
   };
   const suivre = () => { if (!raf) raf = requestAnimationFrame(peindre); };
@@ -211,19 +172,14 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
   new ResizeObserver(suivre).observe(frise);
   caler(); document.fonts?.ready.then(caler); suivre();
 
-  frise.addEventListener('focusin', e => { const x = e.target.closest('.etape'); if (x) ouvrir(x, true); });      // lien atteint au clavier : son étape s'ouvre
 
-  /* Mots-clés : la rangée est celle de l'accueil (main.js gère le glissement et le mot actif) ; ici, on trie les étapes et on surligne l'outil */
+  /* Mots-clés : la rangée est celle de l'accueil (main.js gère le glissement et le mot actif) ; ici, on trie les étapes */
   let fin = 0;
   document.querySelectorAll('.audiences button').forEach(b => b.addEventListener('click', () => {
     const o = b.dataset.outil;
     frise.classList.add('bouge'); clearTimeout(fin); fin = setTimeout(() => frise.classList.remove('bouge'), 600);
     frise.classList.toggle('triee', !!o);
-    etapes.forEach(e => {
-      let ok = false;
-      e.querySelectorAll('mark').forEach(m => { const la = m.dataset.outil === o; m.classList.toggle('la', la); ok = ok || la; });
-      e.classList.toggle('ok', ok); ouvrir(e, o ? ok : atteintes.has(e));
-    });
+    etapes.forEach(e => e.classList.toggle('ok', !!o && e.dataset.outils.split(',').includes(o)));
     suivre();
   }));
 })();
