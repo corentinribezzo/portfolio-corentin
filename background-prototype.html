@@ -188,21 +188,25 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
   frise.classList.add('prete');
 
   /* Le carré vert tient sa place tout seul (sticky, voir le style). Ici : sa hauteur de départ, celle du premier moule en haut de page,
-     les étapes, qui s'allument et s'ouvrent dès qu'il touche leur moule, et un léger aimant : à moins de R px d'un moule, il se décale vers lui
-     (nul au bord et au centre, 11 px au plus). Le décalage dépend seulement de la distance, sans rattrapage : il ne peut pas prendre de retard. */
+     les étapes, qui s'allument et s'ouvrent dès qu'il touche leur moule, et un aimant : à moins de R px d'un moule, il se décale vers lui
+     (nul au bord et au centre, 24 px au plus ; R se réduit si deux moules sont proches). Le décalage dépend seulement de la distance, sans rattrapage : il ne peut pas prendre de retard. */
   const carre = filet.querySelector('b');
-  const R = 48, FORCE = .8;
+  const R = 84, FORCE = 1;
   let raf = 0, ecart = 0;
   const caler = () => frise.style.setProperty('--arret', Math.min(filet.getBoundingClientRect().top + scrollY - carre.offsetHeight / 2, innerHeight * .6) + 'px');
   const peindre = () => {
     raf = 0;
     const triee = frise.classList.contains('triee'), y = carre.getBoundingClientRect().top - filet.getBoundingClientRect().top + carre.offsetHeight / 2 - ecart, f = frise.getBoundingClientRect().top;
     let e1 = 0;
+    const places = etapes.filter(e => !triee || e.classList.contains('ok')).map(e => e.getBoundingClientRect().top - f);
     etapes.forEach(e => {
       const la = !(triee && !e.classList.contains('ok')), d = y - (e.getBoundingClientRect().top - f), vue = la && d >= -10;
-      if (la && Math.abs(d) < R) e1 = -FORCE * d * (1 - (d / R) ** 2) ** 2;
       e.classList.toggle('vue', vue);
       if (vue && !triee && !atteintes.has(e)) { atteintes.add(e); ouvrir(e, true); }
+    });
+    places.forEach((p, k) => {
+      const d = y - p, voisin = places[d < 0 ? k - 1 : k + 1], r = voisin === undefined ? R : Math.min(R, Math.abs(voisin - p) / 2);
+      if (Math.abs(d) < r) e1 = -FORCE * d * (1 - (d / r) ** 2) ** 2;
     });
     if (e1 !== ecart) { ecart = e1; carre.style.translate = '0 ' + ecart.toFixed(2) + 'px'; }
   };
