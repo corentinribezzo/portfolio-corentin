@@ -50,7 +50,6 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:rgba(0,0,0,.2)}
 .etape.vue h2 button{color:inherit}
 /* à gauche : l'année, en retrait du filet et reliée à lui par une branche */
 .an{position:relative;padding-left:var(--retrait);font-size:var(--an);font-weight:500;letter-spacing:-.06em;line-height:1.06}
-.an br{display:none}
 .an::before{content:"";position:absolute;left:0;top:calc(var(--noeud) - .5px);width:calc(var(--retrait) * .68);height:1px;background:linear-gradient(var(--vert),var(--vert)) 0 0/0 100% no-repeat var(--trait);transition:background-size .5s var(--ease)}
 .etape.vue .an::before{background-size:100% 100%}
 /* à droite : le détail */
@@ -86,15 +85,6 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:rgba(0,0,0,.2)}
   .plus dl div{display:block;padding:0 0 .55em}
   .plus dl div:last-child{padding-bottom:0}
 }
-/* téléphone : l'année sur deux lignes (2022- / 2024), sans repousser le détail à droite ; une étape fait au moins la hauteur de son année */
-@media (max-width:640px){
-  .an br{display:inline}
-  .an{position:absolute;left:0;top:0;width:calc(50% - var(--entre) / 2)}
-  .quoi{grid-column:2}
-  .dedans{min-height:calc(var(--an) * 2.12 + var(--ecart));transition:padding-bottom .5s var(--ease),min-height .5s var(--ease)}
-  .frise.triee .etape:not(.ok) .dedans{min-height:0}
-}
-@media (max-width:350px){ .frise{--an:46px} }
 @media (prefers-reduced-motion:reduce){ .frise *,.frise *::before,.frise *::after{transition:none!important} }
 </style>
 </head>
@@ -129,14 +119,14 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:rgba(0,0,0,.2)}
   </section>
   <ol class="frise">
     <li class="etape ouverte"><div class="dedans">
-      <h2><button type="button" aria-expanded="true" aria-controls="etape-1"><span class="an"><span>2022-<br>2024</span></span> <span class="quoi">BTS Systèmes numériques<small>Lycée Vauban, Brest</small></span></button></h2>
+      <h2><button type="button" aria-expanded="true" aria-controls="etape-1"><span class="an"><span>2022</span></span> <span class="quoi">BTS Systèmes numériques<small>Lycée Vauban, Brest</small></span></button></h2>
       <div class="plus" id="etape-1"><div><dl>
           <div><dt>Option</dt><dd>Informatique et réseaux</dd></div>
           <div><dt>Outils</dt><dd><span class="vide">à compléter</span></dd></div>
       </dl></div></div>
     </div></li>
     <li class="etape"><div class="dedans">
-      <h2><button type="button" aria-expanded="false" aria-controls="etape-2"><span class="an"><span>2024-<br>2025</span></span> <span class="quoi">Licence professionnelle Métiers du numérique<small>Université de Reims, Charleville-Mézières</small></span></button></h2>
+      <h2><button type="button" aria-expanded="false" aria-controls="etape-2"><span class="an"><span>2024</span></span> <span class="quoi">Licence professionnelle Métiers du numérique<small>Université de Reims, Charleville-Mézières</small></span></button></h2>
       <div class="plus" id="etape-2"><div><dl>
           <div><dt>Où</dt><dd>EiSINe</dd></div>
           <div><dt>Mention</dt><dd>Conception, rédaction et réalisation web</dd></div>
@@ -145,7 +135,7 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:rgba(0,0,0,.2)}
       </dl></div></div>
     </div></li>
     <li class="etape"><div class="dedans">
-      <h2><button type="button" aria-expanded="false" aria-controls="etape-3"><span class="an"><span>2025-<br>2026</span></span> <span class="quoi">Master 1 en design d’expérience et design d’interface<small>Université de Toulon</small></span></button></h2>
+      <h2><button type="button" aria-expanded="false" aria-controls="etape-3"><span class="an"><span>2025</span></span> <span class="quoi">Master 1 en design d’expérience et design d’interface<small>Université de Toulon</small></span></button></h2>
       <div class="plus" id="etape-3"><div><dl>
           <div><dt>Où</dt><dd>Ingémédia, campus de La Garde</dd></div>
           <div><dt>Outils</dt><dd><mark data-outil="After Effects">After Effects</mark></dd></div>
@@ -160,7 +150,7 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:rgba(0,0,0,.2)}
       </dl></div></div>
     </div></li>
     <li class="etape"><div class="dedans">
-      <h2><button type="button" aria-expanded="false" aria-controls="etape-5"><span class="an"><span>2026-<br>2027</span></span> <span class="quoi">Master 2 en design d’expérience et design d’interface<small>Université de Toulon</small></span></button></h2>
+      <h2><button type="button" aria-expanded="false" aria-controls="etape-5"><span class="an"><span>2026</span></span> <span class="quoi">Master 2 en design d’expérience et design d’interface<small>Université de Toulon</small></span></button></h2>
       <div class="plus" id="etape-5"><div><dl>
           <div><dt>Où</dt><dd>Ingémédia, campus de La Garde</dd></div>
           <div><dt>Outils</dt><dd><mark data-outil="Figma">Figma</mark>, <mark data-outil="Blender">Blender</mark>, <mark data-outil="GitHub">GitHub</mark>, <mark data-outil="Vercel">Vercel</mark></dd></div>
