@@ -57,6 +57,8 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
 /* le moule : un carré de la ligne, de la même couleur ; vert une fois traversé */
 .etape h2::after{content:"";position:absolute;z-index:1;left:calc(var(--ligne) + (var(--ep) - var(--carre)) / 2);top:calc(var(--noeud) - var(--carre) / 2);width:var(--carre);height:var(--carre);background:var(--trait)}
 .etape.passee h2::after{background:var(--vert)}
+/* ordinateur : les années au bord droit de leur colonne, contre le détail (le retrait compense l'approche négative du dernier chiffre) */
+@media (min-width:821px){ .an{text-align:right;padding-right:.06em} }
 /* à droite : le détail */
 .quoi{padding-top:calc(var(--noeud) - .65em)}
 .quoi small{display:block;font-size:inherit;color:var(--gris)}
