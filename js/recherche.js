@@ -365,15 +365,14 @@ if (typeof document !== 'undefined') (() => {
     loupe.setAttribute('aria-expanded', String(o));
     croix.setAttribute('aria-label', o ? 'Fermer la recherche' : 'Ouvrir le menu');
   };
-  const ouvrir = e => {
+  const ouvrir = () => {
     if (ouvert) return;
     if (corps.classList.contains('menu-open')) setMenu(false);
     champ.value = ''; replie = false; rien.hidden = true; montrer([], ''); mesurer();
     void panneau.offsetHeight;                                  // (départ de l'animation)
     etat(true); retenir();
-    // ordinateur : on peut écrire tout de suite. Mobile : on voit d'abord « Rechercher sur … » ; toucher le champ fait venir le curseur et le clavier
-    if (!mobile.matches) champ.focus({ preventScroll: true });
-    else if (e && !e.detail) champ.focus({ preventScroll: true });   // ouverte au clavier ou au lecteur d'écran
+    // on peut écrire tout de suite ; sur mobile, le clavier s'ouvre du même appui (à faire ici même : l'iPhone le refuse s'il y a une attente)
+    champ.focus({ preventScroll: true });
     charger();
   };
   const fermer = () => {
@@ -384,7 +383,7 @@ if (typeof document !== 'undefined') (() => {
   };
   window.Recherche = { ouvrir, fermer, get fermeeA() { return fermer.a || -1e9; } };
 
-  loupe.addEventListener('click', e => !ouvert ? ouvrir(e) : mobile.matches ? champ.focus({ preventScroll: true }) : fermer());
+  loupe.addEventListener('click', () => !ouvert ? ouvrir() : mobile.matches ? champ.focus({ preventScroll: true }) : fermer());
   addEventListener('pageshow', e => { if (e.persisted) retrouver(); });
   /* mobile : toucher ailleurs que le champ ou la liste de résultats ferme la recherche, comme la croix ; la page dessous ne reçoit rien */
   const ailleursDedans = t => ouvert && (mobile.matches ? !t.closest('.search-form, .search-list') : !dedans.contains(t));
