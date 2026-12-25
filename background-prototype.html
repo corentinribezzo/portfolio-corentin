@@ -122,6 +122,8 @@ main{min-height:100vh;min-height:100svh;padding-bottom:12vh}
     if (!pages[k].hidden) return;
     pages.forEach((p, i) => { p.hidden = i !== k; p.classList.toggle('entre', anime && i === k); });
     scrollTo({top:0, behavior:'instant'});
+    /* l'année reste dans l'adresse (#2027) : la page rechargée, ou partagée, s'ouvre sur la même */
+    if (anime) history.replaceState(null, '', location.pathname + location.search + (k ? '#' + annees[k].dataset.ancre : ''));
   };
   annees.forEach((b, k) => b.addEventListener('click', () => ouvrir(k, true)));
   ouvrir(annees.findIndex(b => b.classList.contains('active')), false);        // arrivée sur une année précise : /background#2024
