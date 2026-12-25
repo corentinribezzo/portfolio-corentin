@@ -368,6 +368,7 @@ if (typeof document !== 'undefined') (() => {
   const ouvrir = () => {
     if (ouvert) return;
     if (corps.classList.contains('menu-open')) setMenu(false);
+    finir();                                                    // (rouverte pendant qu'elle se ferme)
     champ.value = ''; replie = false; rien.hidden = true; montrer([], ''); mesurer();
     void panneau.offsetHeight;                                  // (départ de l'animation)
     etat(true); retenir();
@@ -379,8 +380,15 @@ if (typeof document !== 'undefined') (() => {
     if (!ouvert) return;
     champ.blur(); etat(false); retenir(); dire('');
     fermer.a = performance.now();                               // (la visite de cr. ignore le toucher qui a fermé la recherche)
-    champ.value = ''; replie = false; rien.hidden = true; montrer([], ''); mesurer();   // tout disparaît d'un coup
+    const vider = () => { champ.value = ''; replie = false; rien.hidden = true; montrer([], ''); mesurer(); };
+    if (!mobile.matches || matchMedia('(prefers-reduced-motion:reduce)').matches) { vider(); return; }   // ordinateur : tout disparaît d'un coup
+    // mobile : l'ouverture, à l'envers (classe « search-ferme », style.css). Ce qui est écrit n'est vidé qu'une fois effacé
+    panneau.style.setProperty('--h0', panneau.style.getPropertyValue('--h') || 'var(--barh)');
+    corps.classList.add('search-ferme'); couvrir(false);
+    fermeture = [setTimeout(vider, 180), setTimeout(finir, 520)];
   };
+  let fermeture = [];
+  const finir = () => { fermeture.forEach(clearTimeout); fermeture = []; corps.classList.remove('search-ferme'); };
   window.Recherche = { ouvrir, fermer, get fermeeA() { return fermer.a || -1e9; } };
 
   loupe.addEventListener('click', () => !ouvert ? ouvrir() : mobile.matches ? champ.focus({ preventScroll: true }) : fermer());

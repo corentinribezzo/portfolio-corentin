@@ -1518,7 +1518,29 @@ body[data-page=legal] main section[id]{scroll-margin-top:var(--pad)}
 @keyframes croix-arrive{from{opacity:0}}
 @keyframes icone-sort{from{opacity:1}}
 @keyframes loupe-glisse{from{transform:none;opacity:1}}   /* en glissant, elle passe à 30 %, comme l'indication du champ */
-/* fermeture : instantanée */
+/* mobile, fermeture : la même chose à l'envers. Le texte et la croix s'effacent, la page redevient nette, la loupe glisse vers la droite jusqu'à
+   sa place, puis le burger et les autres icônes réapparaissent (classe « search-ferme », posée une demi-seconde par recherche.js) */
+@media (max-width:820px) and (prefers-reduced-motion:no-preference){
+  body.search-ferme .search-panel{visibility:visible;z-index:47;pointer-events:none}
+  body.search-ferme .search-fond{animation:fond-remonte .32s cubic-bezier(.3,0,.1,1) both,fond-part .14s ease-out .36s forwards}
+  body.search-ferme :is(.search-form,.search-rien,.search-list){animation:texte-part .16s ease-out both}
+  body.search-ferme .page-floue{visibility:visible;transition:none;animation:page-nette .32s ease-out both}
+  body.search-ferme > .search-toggle{animation:loupe-revient .24s cubic-bezier(.3,0,.1,1) .12s both}
+  body.search-ferme > .menu-toggle{animation:icone-revient .14s ease-out .36s both,croix-part .36s linear}
+  body.search-ferme > .menu-toggle span:first-child{animation:croix-barre-1 .36s linear}
+  body.search-ferme > .menu-toggle span:last-child{animation:croix-barre-2 .36s linear}
+  body.search-ferme > :is(.contact-icon,.profil-icon,.back-link){animation:icone-revient .14s ease-out .36s both}
+}
+@keyframes fond-remonte{from{transform:translateY(calc(-100% + var(--h0,var(--barh))))}to{transform:translateY(calc(-100% + var(--barh)))}}
+@keyframes page-nette{from{opacity:1}to{opacity:0}}
+@keyframes fond-part{to{opacity:0}}
+@keyframes texte-part{from{opacity:1;filter:none}to{opacity:0;filter:none}}
+@keyframes loupe-revient{from{transform:translateX(calc(-1 * var(--place)));opacity:.3}to{transform:none;opacity:1}}
+@keyframes icone-revient{from{opacity:0}}
+@keyframes croix-part{from{opacity:1;left:calc(100% - var(--pad) - 17px)}45%,to{opacity:0;left:calc(100% - var(--pad) - 17px)}}
+@keyframes croix-barre-1{from,to{top:3px;transform:rotate(45deg)}}
+@keyframes croix-barre-2{from,to{top:18.5px;transform:rotate(-45deg)}}
+/* (ordinateur : la fermeture est instantanée) */
 body:not(.search-open) :is(.search-panel,.search-fond,.search-form,.search-rien,.search-list){transition:none!important}
 @media (prefers-reduced-motion:reduce){ .search-panel, body.search-open .search-panel, .search-panel *{transition:none!important;animation:none!important} }
 
