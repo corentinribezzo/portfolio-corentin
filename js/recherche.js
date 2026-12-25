@@ -425,13 +425,21 @@ if (typeof document !== 'undefined') (() => {
     e.preventDefault();
     if (mobile.matches) fermer(); else if (champ.hasAttribute('aria-activedescendant')) lignes()[actif]?.click();
   });
-  /* iPhone : le ✓ au-dessus du clavier n'envoie rien, il retire seulement le curseur du champ. Curseur parti sans que la page ait été touchée
-     (ni résultat, ni défilement) et sans changer d'app : c'est lui, la recherche se ferme aussi. */
-  let toucher = -1e9;
+  /* iPhone : le ✓ au-dessus du clavier n'envoie rien, il retire le curseur du champ et range le clavier. L'un ou l'autre, sans que la page
+     ait été touchée (ni résultat, ni défilement) : c'est lui, la recherche se ferme aussi.
+     (pas de document.hasFocus() ici : l'iPhone répond « non » après ce ✓, comme si on avait changé d'app) */
+  let toucher = -1e9, clavier = false;
   ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(n => addEventListener(n, () => { toucher = performance.now(); }, { capture: true, passive: true }));
+  const pasTouchee = ms => performance.now() - toucher > ms;
   champ.addEventListener('blur', () => {
-    if (!mobile.matches || performance.now() - toucher < 400) return;
-    setTimeout(() => { if (ouvert && document.activeElement !== champ && document.visibilityState === 'visible' && document.hasFocus()) fermer(); }, 80);
+    if (!mobile.matches || !pasTouchee(400)) return;
+    setTimeout(() => { if (ouvert && document.activeElement !== champ && document.visibilityState === 'visible') fermer(); }, 60);
+  });
+  const vue = window.visualViewport;
+  if (vue && /iP(hone|ad|od)/.test(navigator.userAgent)) vue.addEventListener('resize', () => {
+    const la = innerHeight - vue.height * vue.scale > 150 || document.documentElement.clientHeight - vue.height * vue.scale > 150, avant = clavier;
+    clavier = la;
+    if (avant && !la && ouvert && mobile.matches && pasTouchee(1000)) setTimeout(() => { if (ouvert && !clavier && document.visibilityState === 'visible') fermer(); }, 60);
   });
   liste.addEventListener('pointermove', e => {                  // souris : la ligne survolée devient la ligne choisie
     const a = e.pointerType === 'mouse' && e.target.closest('.search-item');
