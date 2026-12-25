@@ -23,8 +23,8 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 /* Prototype : le parcours, une étape à la fois, du plus ancien au plus récent.
    La page défile mais la scène reste sur place (sticky) : au passage d'une étape à l'autre, l'année roule et la formation change. Les autres
    étapes ne se voient pas. À droite, contre la marge, une ligne et un carré par étape : elle se remplit de vert au défilement.
-   Les mots-clés gardent leur place de l'accueil, l'année prend celle de la phrase ; le titre n'est lu que par les lecteurs d'écran. */
-.piste{--n:4;height:calc(100vh + var(--n) * 60vh);height:calc(100svh + var(--n) * 60svh)}
+   En haut, les années (à la place des mots-clés de l'accueil) mènent à leur étape et suivent le défilement ; l'année prend celle de la phrase ; le titre n'est lu que par les lecteurs d'écran. */
+.piste{--n:6;height:calc(100vh + var(--n) * 50vh);height:calc(100svh + var(--n) * 50svh)}
 .scene{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;overflow:clip}
 @media (min-width:821px){ .hero{min-height:0!important;padding:27vh 0 0!important} }
 @media (max-width:820px){
@@ -42,7 +42,7 @@ html[data-theme=light] .frise{--trait:#c4c4c4}
 
 /* la ligne, ses carrés (placés par le script) et son remplissage */
 .filet{position:absolute;left:var(--ligne);top:var(--noeud);bottom:max(var(--pad),6vh);width:var(--ep);background:var(--trait)}
-.filet.seule{background:none}
+.filet.saut b{transition:transform .55s var(--ease)}        /* année touchée en haut : la ligne la rejoint */
 .filet b{position:absolute;inset:0;background:var(--vert);transform:scaleY(var(--p,0));transform-origin:50% 0;will-change:transform}
 .filet i{position:absolute;left:calc((var(--ep) - var(--carre)) / 2);width:var(--carre);height:var(--carre);margin-top:calc(var(--carre) / -2);background:var(--trait)}
 .filet i.vue{background:var(--vert)}
@@ -90,35 +90,43 @@ html[data-theme=light] .frise{--trait:#c4c4c4}
   <div class="piste"><div class="scene">
   <section class="hero">
     <div class="hero-content">
-      <div class="audiences" role="tablist" aria-label="Voir où un outil a servi" data-molette>
-        <button class="active" role="tab" aria-selected="true" data-outil="">Tout</button>
-        <button role="tab" aria-selected="false" data-outil="After Effects">After Effects</button>
-        <button role="tab" aria-selected="false" data-outil="Figma">Figma</button>
-        <button role="tab" aria-selected="false" data-outil="Blender">Blender</button>
-        <button role="tab" aria-selected="false" data-outil="GitHub">GitHub</button>
-        <button role="tab" aria-selected="false" data-outil="Vercel">Vercel</button>
+      <div class="audiences" role="tablist" aria-label="Choisir une année" data-molette>
+        <button class="active" role="tab" aria-selected="true">2022</button>
+        <button role="tab" aria-selected="false">2023</button>
+        <button role="tab" aria-selected="false">2024</button>
+        <button role="tab" aria-selected="false">2025</button>
+        <button role="tab" aria-selected="false">2026</button>
+        <button role="tab" aria-selected="false">2027</button>
       </div>
       <h1 class="sr-only">Background</h1>
     </div>
   </section>
   <ol class="frise">
-    <li class="etape la" data-outils=""><div class="dedans">
+    <li class="etape la"><div class="dedans">
       <h2><span class="an"><span>2022</span></span> <span class="quoi">BTS Systèmes numériques, informatique et réseaux</span></h2>
       <p class="recit">Tout commence ici ! Avant de dessiner des sites, j’ai voulu savoir ce qui se passe derrière.</p>
     </div></li>
-    <li class="etape apres" data-outils=""><div class="dedans">
+    <li class="etape apres"><div class="dedans">
+      <h2><span class="an"><span>2023</span></span> <span class="quoi">BTS Systèmes numériques, informatique et réseaux</span></h2>
+      <p class="recit">On continue ! Deuxième année de BTS, toujours les mains dans les machines.</p>
+    </div></li>
+    <li class="etape apres"><div class="dedans">
       <h2><span class="an"><span>2024</span></span> <span class="quoi">Licence professionnelle Métiers du numérique : conception, rédaction et réalisation web, parcours webdesign et intégration</span></h2>
       <p class="recit">Nouveau cap, le webdesign ! J’ai traversé la France pour cette formation, et elle valait bien le voyage.</p>
     </div></li>
-    <li class="etape apres" data-outils="After Effects,Figma,Blender,GitHub,Vercel"><div class="dedans">
+    <li class="etape apres"><div class="dedans">
       <h2><span class="an"><span>2025</span></span> <span class="quoi">Master Création numérique, parcours design d’expérience et design d’interface</span></h2>
       <p class="recit">Et je reprends la route ! Cette fois, pour apprendre à dessiner des sites et des applis qu’on a plaisir à utiliser.</p>
     </div></li>
-    <li class="etape apres" data-outils="Figma"><div class="dedans">
+    <li class="etape apres"><div class="dedans">
       <h2><span class="an"><span>2026</span></span> <span class="quoi">Stage de six mois, stratégie de marque et UX/UI</span></h2>
       <p class="recit">Place au concret ! De vrais projets, pour de vrais clients.</p>
     </div></li>
-    <li class="filet" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i></li>
+    <li class="etape apres"><div class="dedans">
+      <h2><span class="an"><span>2027</span></span> <span class="quoi">Master Création numérique, parcours design d’expérience et design d’interface</span></h2>
+      <p class="recit">Dernière ligne droite ! Le diplôme en vue, et la suite à écrire.</p>
+    </div></li>
+    <li class="filet" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i><i></i></li>
   </ol>
   </div></div>
 </main>
@@ -141,37 +149,34 @@ html[data-theme=light] .frise{--trait:#c4c4c4}
 <script>
 (function(){
   const piste = document.querySelector('.piste'), scene = piste.querySelector('.scene'), filet = piste.querySelector('.filet');
-  const etapes = [...piste.querySelectorAll('.etape')], carres = [...filet.querySelectorAll('i')];
-  let liste = etapes, ici = -1, raf = 0;
-  /* La liste des étapes à parcourir (toutes, ou celles d'un mot-clé) : longueur du défilement et place des carrés */
-  const preparer = l => {
-    liste = l; ici = -1;
-    piste.style.setProperty('--n', l.length > 1 ? l.length : 0);
-    filet.classList.toggle('seule', l.length < 2);
-    carres.forEach((c, k) => { c.hidden = k >= l.length; c.style.top = (l.length > 1 ? k / (l.length - 1) * 100 : 0) + '%'; });
-  };
+  const etapes = [...piste.querySelectorAll('.etape')], carres = [...filet.querySelectorAll('i')], annees = [...piste.querySelectorAll('.audiences button')];
+  const n = etapes.length;
+  let ici = -1, raf = 0, suivi = false, sautT = 0;
+  piste.style.setProperty('--n', n);
+  carres.forEach((c, k) => { c.style.top = k / (n - 1) * 100 + '%'; });
+  const course = () => piste.offsetHeight - scene.offsetHeight;
   /* La ligne atteint un carré au moment où son étape s'affiche ; la dernière étape garde aussi son temps de lecture */
   const peindre = () => {
     raf = 0;
-    const n = liste.length, course = piste.offsetHeight - scene.offsetHeight;
-    const q = course > 0 ? Math.max(0, Math.min(1, scrollY / course)) * n : 0, k = Math.min(n - 1, Math.floor(q + .001));
-    filet.style.setProperty('--p', n > 1 ? Math.min(1, q / (n - 1)) : 0);
+    const q = Math.max(0, Math.min(1, scrollY / course())) * n, k = Math.min(n - 1, Math.floor(q + .001));
+    filet.style.setProperty('--p', Math.min(1, q / (n - 1)));
     if (k === ici) return;
     ici = k;
-    const x = etapes.indexOf(liste[k]);
-    etapes.forEach((e, i) => { e.classList.toggle('la', i === x); e.classList.toggle('avant', i < x); e.classList.toggle('apres', i > x); });
+    etapes.forEach((e, i) => { e.classList.toggle('la', i === k); e.classList.toggle('avant', i < k); e.classList.toggle('apres', i > k); });
     carres.forEach((c, i) => c.classList.toggle('vue', i <= k));
+    /* l'année du haut suit : main.js l'active et, sur mobile, la cale à gauche */
+    if (!annees[k].classList.contains('active')) { suivi = true; annees[k].click(); suivi = false; }
   };
-  const suivre = () => { if (!raf) raf = requestAnimationFrame(peindre); };
-  addEventListener('scroll', suivre, {passive:true}); addEventListener('resize', suivre);
-  preparer(etapes); peindre();
-
-  /* Mots-clés : la rangée est celle de l'accueil (main.js gère le glissement et le mot actif) ; ici, on ne parcourt que les étapes où l'outil a servi */
-  document.querySelectorAll('.audiences button').forEach(b => b.addEventListener('click', () => {
-    const o = b.dataset.outil, l = o ? etapes.filter(e => e.dataset.outils.split(',').includes(o)) : etapes;
-    if (l.length === liste.length && l.every((e, i) => e === liste[i])) return;
-    preparer(l); scrollTo({top:0, behavior:'instant'}); peindre();
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(peindre); }, {passive:true});
+  addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(peindre); });
+  /* Une année touchée (ou calée en faisant glisser la rangée) : on va droit à son étape, sans passer par les autres */
+  annees.forEach((b, k) => b.addEventListener('click', () => {
+    if (suivi || k === ici) return;
+    filet.classList.add('saut'); clearTimeout(sautT); sautT = setTimeout(() => filet.classList.remove('saut'), 600);
+    scrollTo({top: k ? Math.ceil(course() * k / n) + 1 : 0, behavior: 'instant'});
+    peindre();
   }));
+  peindre();
 })();
 </script>
 </body>
