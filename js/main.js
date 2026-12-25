@@ -46,9 +46,7 @@ function setMenu(open){
   if (!open && navGroup) navGroup.classList.remove('open');
 }
 toggleBtn.addEventListener('click', () => {
-  if (document.body.classList.contains('search-open')) {   // recherche ouverte : ordinateur, c'est la croix, elle la referme ; mobile, c'est toujours le burger, le menu la remplace
-    window.Recherche.fermer(); if (matchMedia('(min-width:821px)').matches) return;
-  }
+  if (document.body.classList.contains('search-open')) { window.Recherche.fermer(); return; }   // recherche ouverte : la croix la referme
   setMenu(!document.body.classList.contains('menu-open'));
 });
 /* Un clic en dehors du panneau le referme */

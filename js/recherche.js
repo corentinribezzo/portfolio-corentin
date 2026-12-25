@@ -224,12 +224,12 @@ if (typeof document !== 'undefined') (() => {
     }
     flouPose = o;
   }).observe(corps, { attributes: true, attributeFilter: ['class'] });
-  loupe.firstElementChild.insertAdjacentHTML('beforeend', '<path class="croix" d="M1.3 1.3l15.4 15.4M16.7 1.3L1.3 16.7"/>');
-  const libelle = () => { champ.placeholder = mobile.matches ? 'Rechercher…' : 'Rechercher sur corentinribezzo.fr'; };   // mobile : la place de la phrase entière manque
+  const etroit = matchMedia('(max-width:384px)');
+  const libelle = () => { champ.placeholder = etroit.matches ? 'Rechercher…' : 'Rechercher sur corentinribezzo.fr'; };   // petits téléphones : la place de la phrase entière manque
   loupe.after(panneau);                                        // juste après la loupe : l'ordre de tabulation reste logique
   const dedans = panneau.lastChild, formulaire = panneau.querySelector('form'), champ = panneau.querySelector('input'),
     rien = panneau.querySelector('.search-rien'), liste = panneau.querySelector('.search-list'), annonce = panneau.querySelector('[role=status]');
-  libelle(); mobile.addEventListener('change', libelle);
+  libelle(); etroit.addEventListener('change', libelle);
 
   /* L'index n'est chargé que quand on s'approche de la loupe (rien à télécharger pour qui ne cherche pas) */
   let prets = null, attente = null, ouvert = false, actif = 0, annonceT = 0;
@@ -367,9 +367,7 @@ if (typeof document !== 'undefined') (() => {
     corps.classList.add('icones-nettes'); corps.classList.toggle('search-open', o);
     void corps.offsetHeight; corps.classList.remove('icones-nettes');   // loupe ⇄ croix d'un coup, sans transition
     loupe.setAttribute('aria-expanded', String(o));
-    // mobile : la loupe elle-même devient la croix, le burger reste le burger
-    loupe.setAttribute('aria-label', o && mobile.matches ? 'Fermer la recherche' : 'Rechercher');
-    croix.setAttribute('aria-label', o && !mobile.matches ? 'Fermer la recherche' : 'Ouvrir le menu');
+    croix.setAttribute('aria-label', o ? 'Fermer la recherche' : 'Ouvrir le menu');
   };
   const ouvrir = () => {
     if (ouvert) return;
@@ -393,7 +391,7 @@ if (typeof document !== 'undefined') (() => {
   addEventListener('pageshow', e => { if (e.persisted) retrouver(); });
   /* mobile : toucher ailleurs que le champ ou la liste de résultats ferme la recherche, comme la croix ; la page dessous ne reçoit rien */
   const ailleursDedans = t => ouvert && (mobile.matches ? !t.closest('.search-form, .search-list') : !dedans.contains(t));
-  const ailleurs = t => ouvert && mobile.matches && !panneau.contains(t) && !t.closest('.menu-toggle, .search-toggle, .back-link, .contact-icon');
+  const ailleurs = t => ouvert && mobile.matches && !panneau.contains(t) && !croix.contains(t) && !loupe.contains(t);
   ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'click', 'wheel'].forEach(n => flou.addEventListener(n, e => {
     if (!ouvert) { if (n === 'touchmove' && corps.classList.contains('menu-open') && e.cancelable) e.preventDefault(); return; }   // menu ouvert : pareil
     e.stopPropagation();
