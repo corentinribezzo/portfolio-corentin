@@ -17,8 +17,8 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 <link rel="preload" href="/img/logo-cr.png?v=1796945137" as="image">
 <script>/* Ouverture : fond noir et logo à sa place dès la première image, le temps que la visite s'installe (retiré par cr-aimant.js) */
 (function(){var r=document.documentElement,e=0;try{if(performance.getEntriesByType("navigation")[0].type==="reload")e=+sessionStorage.getItem("cr-etape")}catch(_){}
-if(window.crVue||e)return;r.classList.add("cr-ouvre");setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
-<link rel="stylesheet" href="/css/style.css?v=20261226a">
+if(window.crVue||e)return;r.classList.add("cr-ouvre");if(innerWidth<821)document.querySelector('meta[name="theme-color"]').content="#000000";setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
+<link rel="stylesheet" href="/css/style.css?v=20261226b">
 <!-- CSS -->
 <style>
   /* carré de marque : noir, logo blanc (mode sombre : déjà un carré sombre au logo blanc, inchangé) */
@@ -697,10 +697,10 @@ if(window.crVue||e)return;r.classList.add("cr-ouvre");setTimeout(function(){r.cl
 </footer>
 
 
-<script src="/js/main.js?v=20261226a"></script>
+<script src="/js/main.js?v=20261226b"></script>
 <script src="/js/recherche.js?v=45" defer></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220e"></script>
-<script src="/js/cr-aimant.js?v=112" defer></script>
+<script src="/js/cr-aimant.js?v=113" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=32"></script>
 </body>
 </html>

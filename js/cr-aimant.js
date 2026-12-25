@@ -780,13 +780,13 @@
     // fond sombre : carré noir déployé et logo (ouverture), puis le gros plan du maillot noir avant le zoom blanc
     const dark = u >= .2 && u < pos[1] - .55;
     nav.dataset.ton = nav.hidden ? (dark ? 'sombre' : 'clair') : tonSous(nav);
-    // mobile : dès que le carré noir a atteint le haut et le bas de l'écran, la barre du haut prend son noir
+    // mobile : dès l'arrivée, tout l'écran est noir d'un coup, barre d'état et bas de l'écran compris
     // (jusqu'à ce que la vue suivante la recouvre) ; idem pour la couleur de la barre d'état du navigateur
     const tsStart = (ti >= 0 ? pos[ti] : pos[1]) - 1;                // début du zoom dans le point vert
-    const barNoire = !desk.matches && u >= .2 && u < tsStart + .43;   // jusqu'à ce que le vert atteigne le haut
+    const barNoire = !desk.matches && u < tsStart + .43;   // jusqu'à ce que le vert atteigne le haut
     // Safari (iOS 26) peint le haut (sous l'heure) et le bas (sous sa barre) avec la couleur de fond de la page :
-    // on lui donne la couleur de la vue affichée (noir pendant l'ouverture, puis le vert), pour que ces bandes se fondent
-    let fondVue = u < .2 || u > last + .5 ? '' : u < tsStart + .43 ? '#000' : '';
+    // on lui donne la couleur de la vue affichée (noir dès l'arrivée sur la page, puis le vert), pour que ces bandes se fondent
+    let fondVue = u > last + .5 ? '' : u < tsStart + .43 ? '#000' : '';
     if (fondVue === '' && u >= .2 && u <= last + .5) {
       const v = vueCourante && vueCourante !== head ? vueCourante : shirt, c = v ? getComputedStyle(v).backgroundColor : '';
       fondVue = !c || c === 'transparent' || /,\s*0\)$/.test(c) ? lastFond || '' : c;

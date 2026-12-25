@@ -908,10 +908,10 @@ document.querySelectorAll('.cf-themes').forEach(g => {
   ['keydown', 'pointerdown'].forEach(n => addEventListener(n, arreter, {capture:true, passive:true}));
 })();
 
-/* --- Ouverture de cr. : la page est chargée à l'avance, puis le carré s'agrandit en plein écran et la page prend le relais --- */
+/* --- Ouverture de cr. : la page est chargée à l'avance, puis elle s'ouvre d'un coup en plein écran --- */
 (() => {
   const carres = [...document.querySelectorAll('a.project-tile--cr[href="/collabs/cr"]')];
-  if (!carres.length || !window.fetch || !Element.prototype.animate) return;
+  if (!carres.length || !window.fetch) return;
   let pret = null;
   // la page, ses styles, ses scripts et ses logos : tout ce que montre la première vue
   const charger = () => pret = pret || fetch('/collabs/cr').then(r => r.text()).then(t => {
@@ -923,11 +923,11 @@ document.querySelectorAll('.cf-themes').forEach(g => {
     const io = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting)) { io.disconnect(); charger(); } });
     carres.forEach(a => io.observe(a));
   });
-  let voile = null, enCours = false;
+  let enCours = false;
   carres.forEach(a => {
     a.addEventListener('pointerdown', charger, { passive: true });
     a.addEventListener('click', async e => {
-      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       if (enCours) return;
       enCours = true;
@@ -936,21 +936,8 @@ document.querySelectorAll('.cf-themes').forEach(g => {
       const souffle = logo.animate([{ opacity: 1 }, { opacity: .35 }, { opacity: 1 }], { duration: 1200, delay: 250, iterations: Infinity, easing: 'ease-in-out' });
       await Promise.race([charger(), new Promise(ok => setTimeout(ok, 5000))]);
       souffle.cancel();
-      const c = a.getBoundingClientRect(), g = logo.getBoundingClientRect();
-      voile = document.createElement('div'); voile.className = 'vers-cr'; voile.style.top = scrollY + 'px';
-      const fond = document.createElement('i'), img = document.createElement('img');
-      img.src = logo.currentSrc || logo.src; img.alt = '';
-      voile.append(fond, img); document.documentElement.append(voile);
-      try { await img.decode(); } catch (err) {}
-      const v = voile.getBoundingClientRect(), f = img.getBoundingClientRect();
-      const o = { duration: 850, easing: 'cubic-bezier(.65,0,.15,1)', fill: 'both' };
-      voile.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, fill: 'both' });
-      const fin = fond.animate([{ transform: `translate(${c.left - v.left}px,${c.top - v.top}px) scale(${c.width / v.width},${c.height / v.height})` }, { transform: 'none' }], o);
-      img.animate([{ transform: `translate(${g.left + g.width / 2 - f.left - f.width / 2}px,${g.top + g.height / 2 - f.top - f.height / 2}px) scale(${g.width / f.width})` }, { transform: 'none' }], o);
-      await Promise.race([fin.finished, new Promise(ok => setTimeout(ok, 1200))]);
       location.href = a.href;
     });
   });
-  // retour en arrière : la page revient telle quelle, sans le plein écran noir
-  addEventListener('pageshow', e => { if (e.persisted) { voile?.remove(); voile = null; enCours = false; } });
+  addEventListener('pageshow', e => { if (e.persisted) enCours = false; });
 })();
