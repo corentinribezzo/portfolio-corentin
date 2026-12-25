@@ -19,6 +19,14 @@
    Ordinateur : vues plein écran ; un geste de molette = une vue, et la page se pose en douceur sur la vue la plus proche.
    Mobile : vues épinglées sous la barre du haut ; un geste du doigt = une vue, via l'accroche native du défilement
    (des points d'accroche invisibles, un par vue, sont placés dans l'espaceur). */
+/* Ouverture : un seul zoom continu, du premier logo blanc jusqu'à ce que le carré vert couvre l'écran.
+   u = position dans la visite (0 → 1 : les couleurs du logo, 1 → 1,5 : l'entrée dans le carré vert) ; rend l'avancée du zoom, de 0 à 1.
+   Il se voit dès la première couleur (le logo a doublé quand arrive le point vert), puis accélère sans jamais s'arrêter. */
+const CR_COULEURS = 1500, CR_CARRE = 1950;                     // durées (ms) des deux temps ; le vert couvre l'écran à la moitié du second
+const crZoom = u => {
+  const t = Math.max(0, Math.min(1, (u <= 1 ? u * CR_COULEURS : CR_COULEURS + (u - 1) * CR_CARRE) / (CR_COULEURS + CR_CARRE / 2)));
+  return .18 * t + .82 * Math.pow(t, 3.8);                     // une part régulière, visible dès le blanc et le gris, puis l'accélération
+};
 (() => {
   const root = document.documentElement;
   const desk = matchMedia('(min-width: 821px)');
@@ -70,7 +78,7 @@
     // Sans découpe au repos, le modèle peut précharger dès la première vue.
     shirt.style.clipPath = 'none';
     shirt.style.opacity = p === 0 ? '0' : '';
-    if (logo) logo.style.transform = 'translate(-50%, -50%)';
+    if (logo && p) logo.style.transform = 'translate(-50%, -50%)';   // à 0, le zoom des couleurs (plus bas) tient déjà le logo
     if (!logo || !p || p === 1 || reduce.matches) {
       fit.style.opacity = '';
       if (reduce.matches && p > 0 && p < 1) shirt.style.opacity = String(p);
@@ -88,7 +96,7 @@
     // grandit exactement depuis le point du logo, sans décalage, et reste un carré jusqu'à couvrir l'écran
     const lr = logo.getBoundingClientRect(), sr = shirt.getBoundingClientRect();
     const ox = lr.left + lr.width / 2 - sr.left, oy = lr.top + lr.height / 2 - sr.top;
-    const z = Math.min(1, p / .5);                            // le zoom dans le carré vert occupe la première moitié
+    const z = p >= .5 ? 1 : crZoom(1 + p);                    // suite du zoom commencé avec les couleurs ; il occupe la première moitié
     const reach = 2 * Math.max(ox, W - ox, oy, H - oy) + 4;
     const scale = Math.pow(reach / side, z);
     const cx = ox + dx * (1 - z), cy = oy + dy * (1 - z);
@@ -395,7 +403,7 @@
     root.classList.add('cr-glisse');                          // mobile : l'aimantation natif ne doit pas contrarier le glissement
     // Le glissement et le zoom ont déjà chacun leur accélération dans cr-jersey.js.
     // départ franc (pas de lente mise en route) puis arrivée en douceur : l'animation réagit dès l'appui
-    const ease = zoom ? x => x : x => 1 - Math.pow(1 - x, 3);
+    const ease = typeof zoom === 'function' ? zoom : zoom ? x => x : x => 1 - Math.pow(1 - x, 3);
     const tick = now => {
       const x = Math.min(1, (now - t0) / dur);
       st(from + (top - from) * ease(x));
@@ -409,12 +417,18 @@
     lastDir = dir; bouge = true;
     clearTimeout(autoNext);
     const y = (sy() - start) / step;
+    // ouverture : les couleurs du logo et le zoom dans le carré vert s'enchaînent d'un seul mouvement, à l'aller comme au retour
+    if (layers[1] === shirt && pos[1] === 2 && (dir > 0 ? y < 2 - 1e-3 : y > 1e-3 && y <= 2 + 1e-3)) {
+      const temps = u => u <= 1 ? u * CR_COULEURS : CR_COULEURS + (u - 1) * CR_CARRE;
+      const place = t => t <= CR_COULEURS ? t / CR_COULEURS : 1 + (t - CR_COULEURS) / CR_CARRE;
+      const but = dir > 0 ? 2 : 0, t0 = temps(y), t1 = temps(but), dur = Math.abs(t1 - t0);
+      until = performance.now() + dur + 50;
+      hideNavFor(dur);
+      glide(start + but * step, dur, x => x >= 1 ? 1 : (place(t0 + (t1 - t0) * x) - y) / (but - y));
+      return dur;
+    }
     const next = Math.max(0, Math.min(stops - 1, dir > 0 ? Math.floor(y + 1e-3) + 1 : Math.ceil(y - 1e-3) - 1));
     const dur = duration(Math.round(y), next);
-    // ouverture (zoom vers le carré vert) : la visite enchaîne seule sur la suite après 2 s de pause
-    if (dir > 0 && next === 1 && Math.round(y) === 0 && stops > 2) {
-      autoNext = setTimeout(() => { if (Math.abs((sy() - start) / step - 1) < .02) go(1); }, dur + 50 + 2000);
-    }
     until = performance.now() + dur + 50;
     hideNavFor(dur);
     const entering = layers[pos.indexOf(dir > 0 ? next : next + 1)];
@@ -876,7 +890,8 @@
     let k = null;
     try { k = sessionStorage.getItem('cr-etape'); sessionStorage.removeItem('cr-etape'); } catch (e) {}
     if (k === null || !layers.length) { if (!bouge) allerVue(window.crVue, true); return; }
-    const n = Math.max(0, Math.min(stops - 1, +k || 0));
+    let n = Math.max(0, Math.min(stops - 1, +k || 0));
+    if (n === 1 && pos[1] === 2) n = 0;                         // milieu du zoom d'ouverture : on repart du début
     if (n > 0) { until = performance.now() + 200; st(start + n * step); }
   };
   addEventListener('load', () => requestAnimationFrame(restore), { once: true });
@@ -905,7 +920,7 @@
    1) le carré s'étend progressivement jusqu'à couvrir toute la partie visible ;
    2) puis, dans la foulée, le logo passe en fondu continu d'une déclinaison à l'autre
       (blanc, gris, vert, blanc au point vert), sans palier, et grandit en même temps.
-   Sur ordinateur, un seul geste lance les deux étapes puis le zoom sur le point vert. */
+   Un seul geste lance les couleurs puis, sans pause, le zoom dans le point vert. */
 (() => {
   const head = document.querySelector('.cr-head');
   const tile = head?.querySelector('.project-tile--cr');
@@ -930,9 +945,9 @@
     const T = Math.max(0, Math.min(2, e.detail * 2 / (+head.dataset.holds || 2)));
     if (T <= 0) { grow.style.display = 'none'; tile.style.visibility = ''; base = null; return; }
     if (!base) {
-      const h = head.getBoundingClientRect(), r = tile.getBoundingClientRect(), cs = getComputedStyle(tile);
+      const h = head.getBoundingClientRect(), r = tile.getBoundingClientRect(), cs = getComputedStyle(tile), l = logo.getBoundingClientRect();
       base = { x: r.left - h.left, y: r.top - h.top, w: r.width, h: r.height, W: h.width, H: h.height,
-               lw: logo.getBoundingClientRect().width };
+               lw: l.width, ox: l.left + l.width / 2 - h.left, oy: l.top + l.height / 2 - h.top };
       // taille d'arrivée : la hauteur qu'avait le bloc des quatre déclinaisons (≈ 85 % de la vue),
       // sans dépasser 90 % de la largeur
       const gh = base.H * 0.85;
@@ -954,9 +969,13 @@
     const i = Math.min(n - 1, Math.floor(v - 1e-9)), f = v - i;
     // chaque déclinaison reste affichée, puis passe à la suivante en fondu sur le dernier quart de son intervalle
     const mm = Math.max(0, Math.min(1, (f - .75) / .25)), m = q >= 1 ? 1 : mm * mm * (3 - 2 * mm);
-    const size = base.lw;                                        // plus de zoom : le logo garde sa taille, seules les déclinaisons se succèdent
+    const size = base.lw;
+    // zoom vers le point vert, commun à toutes les couleurs ; revealShirt le poursuit jusqu'au plein écran vert (mêmes mesures)
+    const unit = size / 234, dx = 92.8955 * unit, dy = 36.353 * unit, z = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : crZoom(T / 2);
+    const echelle = Math.pow((2 * Math.max(base.ox, base.W - base.ox, base.oy, base.H - base.oy) + 4) / (48.209 * unit), z), sh = 1 - z - echelle;
     imgs.forEach((img, k) => {
       img.style.width = size + 'px';
+      img.style.transform = `translate(calc(-50% + var(--sortie, 0px)), -50%) translate(${dx * sh}px, ${dy * sh}px) scale(${echelle})`;
       img.style.opacity = T <= 0 ? (k ? 0 : 1) : k === i ? (m >= 0.999 ? 0 : 1) : k === i + 1 ? m : 0;   // la suivante se pose par-dessus (pas de creux), puis la précédente est masquée
     });
     tile.style.visibility = 'hidden';
