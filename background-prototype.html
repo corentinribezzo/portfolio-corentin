@@ -20,10 +20,12 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
   <link rel="icon" type="image/png" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
-/* Prototype : le parcours en frise, du plus ancien (en haut) au plus récent (en bas).
-   - En haut, les mots-clés à leur place de l'accueil (.audiences) ; la première année prend celle de la phrase. Le titre n'est lu que par les lecteurs d'écran.
-   - Dessous, les deux colonnes égales des pages projets (.case-row) ; les années ont la taille de la phrase d'accueil.
-   - À droite, contre la marge, une ligne grise et ses carrés gris (les moules), un par année ; le carré vert descend dessus au défilement ; chaque étape s'allume quand il l'atteint. */
+/* Prototype : le parcours, une étape à la fois, du plus ancien au plus récent.
+   La page défile mais la scène reste sur place (sticky) : au passage d'une étape à l'autre, l'année roule et la formation change. Les autres
+   étapes ne se voient pas. À droite, contre la marge, une ligne et un carré par étape : elle se remplit de vert au défilement.
+   Les mots-clés gardent leur place de l'accueil, l'année prend celle de la phrase ; le titre n'est lu que par les lecteurs d'écran. */
+.piste{--n:5;height:calc(100vh + var(--n) * 60vh);height:calc(100svh + var(--n) * 60svh)}
+.scene{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;overflow:clip}
 @media (min-width:821px){ .hero{min-height:0!important;padding:27vh 0 0!important} }
 @media (max-width:820px){
   .hero{padding-bottom:0!important}
@@ -32,54 +34,48 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 }
 .frise{--an:clamp(34px,4.9vw,84px);--entre:1.2vw;--noeud:calc(var(--an) * .53);        /* noeud : le milieu de la première ligne d'une année */
   --gris:rgba(255,255,255,.55);--trait:#4a4a4a;--lettre:clamp(15px,1.45vw,22px);--ep:calc(var(--lettre) * .085);--carre:10px;--ligne:calc(100% - (var(--carre) + var(--ep)) / 2);        /* ligne : à droite, les carrés contre la marge */
-         /* ep : la ligne a l'épaisseur d'un trait des mots-clés ; carre : les moules et le carré de suivi */
+         /* ep : la ligne a l'épaisseur d'un trait des mots-clés ; carre : la taille des carrés */
   --vert:#00E476;
-  position:relative;list-style:none;margin:0 var(--pad) 0 clamp(170px,13vw,230px);padding-bottom:12vh;
+  position:relative;flex:1;min-height:0;list-style:none;margin:0 var(--pad) 0 clamp(170px,13vw,230px);
   font-size:var(--lettre);letter-spacing:-.56px;line-height:1.3}
 html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
 
-/* le filet : il part de la première étape et s'efface après la dernière (la suite reste à écrire) */
-.filet{position:absolute;left:var(--ligne);top:var(--noeud);bottom:0;width:var(--ep);box-sizing:border-box;padding-bottom:12vh;background:linear-gradient(var(--trait) calc(100% - 12vh),transparent);
-  clip-path:inset(calc(var(--carre) / -2) -20px 0)}        /* rien ne dépasse au-dessus du premier moule */
-/* le carré de suivi, de la taille des moules : il part du premier et reste à la même hauteur de l'écran (sticky : aucun calcul pendant le défilement) ;
-   c'est la ligne qui défile dessous, et il recouvre chaque moule en passant. --arret : sa hauteur de départ, donnée par le script */
-.filet b{display:block;position:sticky;top:var(--arret,40vh);z-index:2;width:var(--carre);height:var(--carre);margin:calc(var(--carre) / -2) 0 0 calc((var(--ep) - var(--carre)) / 2);background:var(--vert)}
-/* le chemin parcouru : un trait vert accroché au carré, qui remonte jusqu'au début de la ligne (coupé là par clip-path) */
-.filet b::before{content:"";position:absolute;left:calc((var(--carre) - var(--ep)) / 2);bottom:50%;width:var(--ep);height:9999px;background:inherit}
+/* la ligne, ses carrés (placés par le script) et son remplissage */
+.filet{position:absolute;left:var(--ligne);top:var(--noeud);bottom:max(var(--pad),6vh);width:var(--ep);background:var(--trait)}
+.filet.seule{background:none}
+.filet b{position:absolute;inset:0;background:var(--vert);transform:scaleY(var(--p,0));transform-origin:50% 0;will-change:transform}
+.filet i{position:absolute;left:calc((var(--ep) - var(--carre)) / 2);width:var(--carre);height:var(--carre);margin-top:calc(var(--carre) / -2);background:var(--trait)}
+.filet i.vue{background:var(--vert)}
 
-.etape{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s var(--ease),opacity .35s,visibility .5s}
-.dedans{position:relative;min-height:0;padding-bottom:clamp(44px,7vh,76px);transition:padding-bottom .5s var(--ease)}
-.etape:nth-last-child(2) .dedans{padding-bottom:0}
+.etape{position:absolute;inset:0 0 auto;pointer-events:none}
+.etape.la{pointer-events:auto}
 .etape h2{font:inherit;letter-spacing:inherit;margin:0}
-.etape :is(h2,.ou){color:var(--gris);transition:color .5s}
-.etape.vue :is(h2,.ou){color:inherit}
-.an{display:block;font-size:var(--an);font-weight:500;letter-spacing:-.06em;line-height:1.06}
-.quoi{display:block;padding-top:.4em}
 .etape small{display:block;font-size:inherit;color:var(--gris)}
-.quoi,.ou{padding-right:calc(var(--carre) + 16px)}        /* la place de la ligne */
-/* le moule : un carré de la ligne, de la même couleur ; vert une fois traversé */
-.etape h2::after{content:"";position:absolute;z-index:1;left:calc(var(--ligne) + (var(--ep) - var(--carre)) / 2);top:calc(var(--noeud) - var(--carre) / 2);width:var(--carre);height:var(--carre);background:var(--trait)}
-.etape.passee h2::after{background:var(--vert)}
+.an{display:block;overflow:hidden;font-size:var(--an);font-weight:500;letter-spacing:-.06em;line-height:1.06}
+.an > span{display:block;transition:transform .55s var(--ease)}
+.quoi{display:block;padding-top:.4em}
+.quoi,.ou{padding-right:calc(var(--carre) + 16px);transition:opacity .3s .14s,transform .55s var(--ease)}        /* à droite, la place de la ligne */
+/* avant / après l'étape affichée : l'année attend au-dessus ou au-dessous, cachée ; le texte est effacé */
+.etape.avant .an > span{transform:translateY(-105%)}
+.etape.apres .an > span{transform:translateY(105%)}
+.etape:not(.la) :is(.quoi,.ou){opacity:0;transition:opacity .14s,transform .55s var(--ease)}   /* l'ancien texte part avant que le nouveau arrive */
+.etape.avant :is(.quoi,.ou){transform:translateY(-14px)}
+.etape.apres :is(.quoi,.ou){transform:translateY(14px)}
 /* ordinateur : à gauche l'année, la formation et la spécialité ; à droite, à hauteur de la formation, l'établissement et la ville */
 @media (min-width:821px){
   .dedans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--entre)}
   .ou{padding-top:calc(var(--an) * 1.06 + .4em)}
 }
-/* un mot-clé choisi : seules les étapes où l'outil a servi restent, comme les projets sur Collabs */
-.frise.triee .etape:not(.ok){grid-template-rows:0fr;opacity:0;visibility:hidden}
-.frise.triee .etape:not(.ok) .dedans{padding-bottom:0}
-.frise.triee .etape.ok :is(h2,.ou){color:inherit}
-.frise:is(.triee,.bouge) .dedans{overflow:hidden}
 @media (max-width:820px){
   .frise{--an:56px;--entre:var(--pad);--lettre:21px;margin-left:var(--pad)}
-  .dedans{padding-bottom:var(--ecart)}
   /* une seule colonne : tout sous l'année */
   .quoi{padding-top:6px}
   .ou{padding-top:.5em}
 }
 @media (max-resolution:1.4dppx){ .frise{--ep:2px} }        /* écran ordinaire : un nombre entier de pixels, sinon le trait bave */
-@media (prefers-reduced-motion:reduce){ .frise *,.frise *::before,.frise *::after{transition:none!important} }
+@media (prefers-reduced-motion:reduce){ .frise *{transition:none!important} }
 </style>
+<noscript><style>.piste,.scene{height:auto!important;position:static!important}.etape{position:static!important;margin-bottom:46px}.etape *{opacity:1!important;transform:none!important}.filet{display:none}</style></noscript>
 </head>
 <body data-page="background" data-menu-fixe>
 
@@ -97,6 +93,7 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
 <a class="profil-icon" href="/background" aria-label="Profil : mon parcours" aria-current="page"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="5" r="4"/><path d="M1 17c.4-3.9 3.6-6 8-6s7.6 2.1 8 6"/></svg></a>
 
 <main>
+  <div class="piste"><div class="scene">
   <section class="hero">
     <div class="hero-content">
       <div class="audiences" role="tablist" aria-label="Voir où un outil a servi" data-molette>
@@ -111,28 +108,29 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
     </div>
   </section>
   <ol class="frise">
-    <li class="etape" data-outils=""><div class="dedans">
-      <h2><span class="an">2022</span> <span class="quoi">BTS Systèmes numériques<small>Informatique et réseaux</small></span></h2>
+    <li class="etape la" data-outils=""><div class="dedans">
+      <h2><span class="an"><span>2022</span></span> <span class="quoi">BTS Systèmes numériques<small>Informatique et réseaux</small></span></h2>
       <p class="ou">Lycée Vauban<small>Brest</small></p>
     </div></li>
-    <li class="etape" data-outils=""><div class="dedans">
-      <h2><span class="an">2024</span> <span class="quoi">Licence professionnelle Métiers du numérique<small>Webdesign et intégration</small></span></h2>
+    <li class="etape apres" data-outils=""><div class="dedans">
+      <h2><span class="an"><span>2024</span></span> <span class="quoi">Licence professionnelle Métiers du numérique<small>Webdesign et intégration</small></span></h2>
       <p class="ou">EiSINe, Université de Reims<small>Charleville-Mézières</small></p>
     </div></li>
-    <li class="etape" data-outils="After Effects"><div class="dedans">
-      <h2><span class="an">2025</span> <span class="quoi">Master 1<small>Design d’expérience et design d’interface</small></span></h2>
+    <li class="etape apres" data-outils="After Effects"><div class="dedans">
+      <h2><span class="an"><span>2025</span></span> <span class="quoi">Master 1<small>Design d’expérience et design d’interface</small></span></h2>
       <p class="ou">Ingémédia, Université de Toulon<small>La Garde</small></p>
     </div></li>
-    <li class="etape" data-outils="Figma"><div class="dedans">
-      <h2><span class="an">2026</span> <span class="quoi">Stage de six mois<small>Stratégie de marque et UX/UI</small></span></h2>
+    <li class="etape apres" data-outils="Figma"><div class="dedans">
+      <h2><span class="an"><span>2026</span></span> <span class="quoi">Stage de six mois<small>Stratégie de marque et UX/UI</small></span></h2>
       <p class="ou">Noctalis Digital<small>Narbonne</small></p>
     </div></li>
-    <li class="etape" data-outils="Figma,Blender,GitHub,Vercel"><div class="dedans">
-      <h2><span class="an">2026</span> <span class="quoi">Master 2<small>Design d’expérience et design d’interface</small></span></h2>
+    <li class="etape apres" data-outils="Figma,Blender,GitHub,Vercel"><div class="dedans">
+      <h2><span class="an"><span>2026</span></span> <span class="quoi">Master 2<small>Design d’expérience et design d’interface</small></span></h2>
       <p class="ou">Ingémédia, Université de Toulon<small>La Garde</small></p>
     </div></li>
-    <li class="filet" aria-hidden="true"><b></b></li>
+    <li class="filet" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i></li>
   </ol>
+  </div></div>
 </main>
 
 <footer class="site-footer">
@@ -152,35 +150,37 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
 <script src="/js/recherche.js?v=34" defer></script>
 <script>
 (function(){
-  const frise = document.querySelector('.frise'), filet = frise.querySelector('.filet'), etapes = [...frise.querySelectorAll('.etape')];
-  /* Le carré vert tient sa place tout seul (sticky, voir le style). Ici : sa hauteur de départ, celle du premier moule en haut de page,
-     et les étapes, qui s'allument dès qu'il touche leur moule. */
-  const carre = filet.querySelector('b');
-  let raf = 0;
-  const caler = () => frise.style.setProperty('--arret', Math.min(filet.getBoundingClientRect().top + scrollY - carre.offsetHeight / 2, innerHeight * .6) + 'px');
+  const piste = document.querySelector('.piste'), scene = piste.querySelector('.scene'), filet = piste.querySelector('.filet');
+  const etapes = [...piste.querySelectorAll('.etape')], carres = [...filet.querySelectorAll('i')];
+  let liste = etapes, ici = -1, raf = 0;
+  /* La liste des étapes à parcourir (toutes, ou celles d'un mot-clé) : longueur du défilement et place des carrés */
+  const preparer = l => {
+    liste = l; ici = -1;
+    piste.style.setProperty('--n', l.length > 1 ? l.length : 0);
+    filet.classList.toggle('seule', l.length < 2);
+    carres.forEach((c, k) => { c.hidden = k >= l.length; c.style.top = (l.length > 1 ? k / (l.length - 1) * 100 : 0) + '%'; });
+  };
+  /* La ligne atteint un carré au moment où son étape s'affiche ; la dernière étape garde aussi son temps de lecture */
   const peindre = () => {
     raf = 0;
-    const triee = frise.classList.contains('triee'), y = carre.getBoundingClientRect().top - filet.getBoundingClientRect().top + carre.offsetHeight / 2, f = frise.getBoundingClientRect().top;
-    etapes.forEach(e => {
-      const d = triee && !e.classList.contains('ok') ? -1e6 : y - (e.getBoundingClientRect().top - f), vue = d >= -10;
-      e.classList.toggle('passee', d >= -1);        // le moule change de couleur pendant que le carré le recouvre
-      e.classList.toggle('vue', vue);
-    });
+    const n = liste.length, course = piste.offsetHeight - scene.offsetHeight;
+    const q = course > 0 ? Math.max(0, Math.min(1, scrollY / course)) * n : 0, k = Math.min(n - 1, Math.floor(q + .001));
+    filet.style.setProperty('--p', n > 1 ? Math.min(1, q / (n - 1)) : 0);
+    if (k === ici) return;
+    ici = k;
+    const x = etapes.indexOf(liste[k]);
+    etapes.forEach((e, i) => { e.classList.toggle('la', i === x); e.classList.toggle('avant', i < x); e.classList.toggle('apres', i > x); });
+    carres.forEach((c, i) => c.classList.toggle('vue', i <= k));
   };
   const suivre = () => { if (!raf) raf = requestAnimationFrame(peindre); };
-  addEventListener('scroll', suivre, {passive:true}); addEventListener('resize', () => { caler(); suivre(); });
-  new ResizeObserver(suivre).observe(frise);
-  caler(); document.fonts?.ready.then(caler); suivre();
+  addEventListener('scroll', suivre, {passive:true}); addEventListener('resize', suivre);
+  preparer(etapes); peindre();
 
-
-  /* Mots-clés : la rangée est celle de l'accueil (main.js gère le glissement et le mot actif) ; ici, on trie les étapes */
-  let fin = 0;
+  /* Mots-clés : la rangée est celle de l'accueil (main.js gère le glissement et le mot actif) ; ici, on ne parcourt que les étapes où l'outil a servi */
   document.querySelectorAll('.audiences button').forEach(b => b.addEventListener('click', () => {
-    const o = b.dataset.outil;
-    frise.classList.add('bouge'); clearTimeout(fin); fin = setTimeout(() => frise.classList.remove('bouge'), 600);
-    frise.classList.toggle('triee', !!o);
-    etapes.forEach(e => e.classList.toggle('ok', !!o && e.dataset.outils.split(',').includes(o)));
-    suivre();
+    const o = b.dataset.outil, l = o ? etapes.filter(e => e.dataset.outils.split(',').includes(o)) : etapes;
+    if (l.length === liste.length && l.every((e, i) => e === liste[i])) return;
+    preparer(l); scrollTo({top:0, behavior:'instant'}); peindre();
   }));
 })();
 </script>
