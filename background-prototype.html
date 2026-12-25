@@ -21,9 +21,9 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
 /* Prototype : le parcours, une étape à la fois, du plus ancien au plus récent.
-   La page défile mais la scène reste sur place (sticky) : au passage d'une étape à l'autre, l'année roule et la formation change. Les autres
+   La page défile mais la scène reste sur place (sticky) : au passage d'une année à l'autre, la phrase et la formation changent. Les autres
    étapes ne se voient pas. À droite, contre la marge, une ligne et un carré par étape : elle se remplit de vert au défilement.
-   En haut, les années (à la place des mots-clés de l'accueil) mènent à leur étape et suivent le défilement ; l'année prend celle de la phrase ; le titre n'est lu que par les lecteurs d'écran. */
+   En haut, les années (à la place des mots-clés de l'accueil) mènent à leur étape et suivent le défilement, à la même place ; le texte prend celle de la phrase ; le titre n'est lu que par les lecteurs d'écran. */
 .piste{--n:6;height:calc(100vh + var(--n) * 50vh);height:calc(100svh + var(--n) * 50svh)}
 .scene{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;overflow:clip}
 @media (min-width:821px){ .hero{min-height:0!important;padding:27vh 0 0!important} }
@@ -32,7 +32,7 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
   .hero .audiences{position:absolute!important;top:var(--first-content-y)!important;left:0;right:0;width:auto;margin:0!important;z-index:38;transition:opacity .25s var(--ease)}
   .hero .hero-content{padding-top:calc(1.8 * 21px + 16px)!important}
 }
-.frise{--an:clamp(34px,4.9vw,84px);--entre:1.2vw;--noeud:calc(var(--an) * .53);        /* noeud : le milieu de la première ligne d'une année */
+.frise{--an:min(clamp(34px,4.9vw,84px),11vh);--entre:1.2vw;--noeud:calc(var(--an) * .53);        /* noeud : le milieu de la première ligne d'une année */
   --trait:#4a4a4a;--lettre:clamp(15px,1.45vw,22px);--ep:calc(var(--lettre) * .085);--carre:10px;--ligne:calc(100% - (var(--carre) + var(--ep)) / 2);        /* ligne : à droite, les carrés contre la marge */
          /* ep : la ligne a l'épaisseur d'un trait des mots-clés ; carre : la taille des carrés */
   --vert:#00E476;
@@ -49,22 +49,16 @@ html[data-theme=light] .frise{--trait:#c4c4c4}
 
 .etape{position:absolute;inset:0 0 auto;pointer-events:none}
 .etape.la{pointer-events:auto}
-.etape h2{font:inherit;letter-spacing:inherit;margin:0}
-.an{display:block;overflow:hidden;font-size:var(--an);font-weight:500;letter-spacing:-.06em;line-height:1.06}
-.an > span{display:block;transition:transform .55s var(--ease)}
-.quoi{display:block;padding-top:.4em;text-wrap:pretty}
-.quoi,.recit{padding-right:calc(var(--carre) + 16px);transition:opacity .3s .14s,transform .55s var(--ease)}        /* à droite, la place de la ligne */
-/* avant / après l'étape affichée : l'année attend au-dessus ou au-dessous, cachée ; le texte est effacé */
-.etape.avant .an > span{transform:translateY(-105%)}
-.etape.apres .an > span{transform:translateY(105%)}
-.etape:not(.la) :is(.quoi,.recit){opacity:0;transition:opacity .14s,transform .55s var(--ease)}   /* l'ancien texte part avant que le nouveau arrive */
-.etape.avant :is(.quoi,.recit){transform:translateY(-14px)}
-.etape.apres :is(.quoi,.recit){transform:translateY(14px)}
-/* sous l'année et la formation, à la ligne, une phrase raconte l'étape : même taille, même graisse et même couleur que le nom de la formation */
-.recit{max-width:36em;margin:0;text-wrap:pretty}
+/* l'année en une phrase, au style de celle de l'accueil ; dessous, le nom de la formation */
+.recit{margin:0;font-size:var(--an);font-weight:500;letter-spacing:-.06em;line-height:1.06}
+.quoi{margin:0;padding-top:1.2em;text-wrap:pretty}
+.recit,.quoi{padding-right:calc(var(--carre) + 16px);transition:opacity .35s .14s,transform .55s var(--ease)}        /* à droite, la place de la ligne */
+/* avant / après l'étape affichée : effacé, et décalé du côté d'où il viendra */
+.etape:not(.la) > *{opacity:0;transition:opacity .14s,transform .55s var(--ease)}   /* l'ancien texte part avant que le nouveau arrive */
+.etape.avant > *{transform:translateY(-22px)}
+.etape.apres > *{transform:translateY(22px)}
 @media (max-width:820px){
-  .frise{--an:56px;--entre:var(--pad);--lettre:21px;margin-left:var(--pad)}
-  .quoi{padding-top:6px}
+  .frise{--an:min(40px,5.9svh);--entre:var(--pad);--lettre:21px;margin-left:var(--pad)}
 }
 @media (max-resolution:1.4dppx){ .frise{--ep:2px} }        /* écran ordinaire : un nombre entier de pixels, sinon le trait bave */
 @media (prefers-reduced-motion:reduce){ .frise *{transition:none!important} }
@@ -102,30 +96,30 @@ html[data-theme=light] .frise{--trait:#c4c4c4}
     </div>
   </section>
   <ol class="frise">
-    <li class="etape la"><div class="dedans">
-      <h2><span class="an"><span>2022</span></span> <span class="quoi">BTS Systèmes numériques, informatique et réseaux</span></h2>
-      <p class="recit">Tout commence ici ! Avant de dessiner des sites, j’ai voulu savoir ce qui se passe derrière.</p>
-    </div></li>
-    <li class="etape apres"><div class="dedans">
-      <h2><span class="an"><span>2023</span></span> <span class="quoi">BTS Systèmes numériques, informatique et réseaux</span></h2>
-      <p class="recit">On continue ! Deuxième année de BTS, toujours les mains dans les machines.</p>
-    </div></li>
-    <li class="etape apres"><div class="dedans">
-      <h2><span class="an"><span>2024</span></span> <span class="quoi">Licence professionnelle Métiers du numérique : conception, rédaction et réalisation web, parcours webdesign et intégration</span></h2>
-      <p class="recit">Nouveau cap, le webdesign ! J’ai traversé la France pour cette formation, et elle valait bien le voyage.</p>
-    </div></li>
-    <li class="etape apres"><div class="dedans">
-      <h2><span class="an"><span>2025</span></span> <span class="quoi">Master Création numérique, parcours design d’expérience et design d’interface</span></h2>
-      <p class="recit">Et je reprends la route ! Cette fois, pour apprendre à dessiner des sites et des applis qu’on a plaisir à utiliser.</p>
-    </div></li>
-    <li class="etape apres"><div class="dedans">
-      <h2><span class="an"><span>2026</span></span> <span class="quoi">Stage de six mois, stratégie de marque et UX/UI</span></h2>
-      <p class="recit">Place au concret ! De vrais projets, pour de vrais clients.</p>
-    </div></li>
-    <li class="etape apres"><div class="dedans">
-      <h2><span class="an"><span>2027</span></span> <span class="quoi">Master Création numérique, parcours design d’expérience et design d’interface</span></h2>
-      <p class="recit">Dernière ligne droite ! Le diplôme en vue, et la suite à écrire.</p>
-    </div></li>
+    <li class="etape la">
+      <h2 class="recit"><span class="sr-only">2022. </span>Je pars à Brest, en Bretagne. L’informatique a tant de spécialités que je ne sais pas laquelle choisir : je prends une formation large, pour en découvrir plusieurs !</h2>
+      <p class="quoi">BTS Systèmes numériques, informatique et réseaux</p>
+    </li>
+    <li class="etape apres">
+      <h2 class="recit"><span class="sr-only">2023. </span>Le déclic ! Pendant un gros projet pour une association, je m’oriente vers la conception d’interface. On fait déjà de l’UX et de l’UI, sans jamais dire les mots.</h2>
+      <p class="quoi">BTS Systèmes numériques, informatique et réseaux</p>
+    </li>
+    <li class="etape apres">
+      <h2 class="recit"><span class="sr-only">2024. </span>Je traverse la France pour apprendre le webdesign. Ça valait le voyage !</h2>
+      <p class="quoi">Licence professionnelle Métiers du numérique : conception, rédaction et réalisation web, parcours webdesign et intégration</p>
+    </li>
+    <li class="etape apres">
+      <h2 class="recit"><span class="sr-only">2025. </span>Je reprends la route, cap sur le design d’expérience et d’interface !</h2>
+      <p class="quoi">Master Création numérique, parcours design d’expérience et design d’interface</p>
+    </li>
+    <li class="etape apres">
+      <h2 class="recit"><span class="sr-only">2026. </span>Place au concret : six mois de stage, de vrais projets, de vrais clients !</h2>
+      <p class="quoi">Stage de six mois, stratégie de marque et UX/UI</p>
+    </li>
+    <li class="etape apres">
+      <h2 class="recit"><span class="sr-only">2027. </span>Dernière ligne droite ! Le diplôme en vue, et la suite à écrire.</h2>
+      <p class="quoi">Master Création numérique, parcours design d’expérience et design d’interface</p>
+    </li>
     <li class="filet" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i><i></i></li>
   </ol>
   </div></div>
