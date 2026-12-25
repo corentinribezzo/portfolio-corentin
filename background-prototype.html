@@ -24,7 +24,7 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
    La page défile mais la scène reste sur place (sticky) : au passage d'une étape à l'autre, l'année roule et la formation change. Les autres
    étapes ne se voient pas. À droite, contre la marge, une ligne et un carré par étape : elle se remplit de vert au défilement.
    Les mots-clés gardent leur place de l'accueil, l'année prend celle de la phrase ; le titre n'est lu que par les lecteurs d'écran. */
-.piste{--n:5;height:calc(100vh + var(--n) * 60vh);height:calc(100svh + var(--n) * 60svh)}
+.piste{--n:4;height:calc(100vh + var(--n) * 60vh);height:calc(100svh + var(--n) * 60svh)}
 .scene{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;overflow:clip}
 @media (min-width:821px){ .hero{min-height:0!important;padding:27vh 0 0!important} }
 @media (max-width:820px){
@@ -33,12 +33,12 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
   .hero .hero-content{padding-top:calc(1.8 * 21px + 16px)!important}
 }
 .frise{--an:clamp(34px,4.9vw,84px);--entre:1.2vw;--noeud:calc(var(--an) * .53);        /* noeud : le milieu de la première ligne d'une année */
-  --gris:rgba(255,255,255,.55);--trait:#4a4a4a;--lettre:clamp(15px,1.45vw,22px);--ep:calc(var(--lettre) * .085);--carre:10px;--ligne:calc(100% - (var(--carre) + var(--ep)) / 2);        /* ligne : à droite, les carrés contre la marge */
+  --trait:#4a4a4a;--lettre:clamp(15px,1.45vw,22px);--ep:calc(var(--lettre) * .085);--carre:10px;--ligne:calc(100% - (var(--carre) + var(--ep)) / 2);        /* ligne : à droite, les carrés contre la marge */
          /* ep : la ligne a l'épaisseur d'un trait des mots-clés ; carre : la taille des carrés */
   --vert:#00E476;
   position:relative;flex:1;min-height:0;list-style:none;margin:0 var(--pad) 0 clamp(170px,13vw,230px);
   font-size:var(--lettre);letter-spacing:-.56px;line-height:1.3}
-html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
+html[data-theme=light] .frise{--trait:#c4c4c4}
 
 /* la ligne, ses carrés (placés par le script) et son remplissage */
 .filet{position:absolute;left:var(--ligne);top:var(--noeud);bottom:max(var(--pad),6vh);width:var(--ep);background:var(--trait)}
@@ -60,12 +60,11 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
 .etape:not(.la) :is(.quoi,.recit){opacity:0;transition:opacity .14s,transform .55s var(--ease)}   /* l'ancien texte part avant que le nouveau arrive */
 .etape.avant :is(.quoi,.recit){transform:translateY(-14px)}
 .etape.apres :is(.quoi,.recit){transform:translateY(14px)}
-/* sous l'année et la formation (en blanc, spécialité comprise), une phrase raconte l'étape, dans l'esprit de celle de la page Contact */
-.recit{max-width:23em;margin:0;padding-top:.7em;font-size:clamp(22px,2.7vw,46px);font-weight:500;letter-spacing:-.05em;line-height:1.16;color:var(--gris);text-wrap:pretty}
+/* sous l'année et la formation, une phrase raconte l'étape : même taille, même graisse et même couleur que le nom de la formation */
+.recit{max-width:36em;margin:0;padding-top:1.3em;text-wrap:pretty}
 @media (max-width:820px){
   .frise{--an:56px;--entre:var(--pad);--lettre:21px;margin-left:var(--pad)}
   .quoi{padding-top:6px}
-  .recit{font-size:28px}
 }
 @media (max-resolution:1.4dppx){ .frise{--ep:2px} }        /* écran ordinaire : un nombre entier de pixels, sinon le trait bave */
 @media (prefers-reduced-motion:reduce){ .frise *{transition:none!important} }
@@ -105,25 +104,21 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
   <ol class="frise">
     <li class="etape la" data-outils=""><div class="dedans">
       <h2><span class="an"><span>2022</span></span> <span class="quoi">BTS Systèmes numériques, informatique et réseaux</span></h2>
-      <p class="recit">Tout commence à Brest, au lycée Vauban. Avant de dessiner des sites, j’ai voulu savoir ce qui se passe derrière.</p>
+      <p class="recit">Tout commence ici ! Avant de dessiner des sites, j’ai voulu savoir ce qui se passe derrière.</p>
     </div></li>
     <li class="etape apres" data-outils=""><div class="dedans">
       <h2><span class="an"><span>2024</span></span> <span class="quoi">Licence professionnelle Métiers du numérique : conception, rédaction et réalisation web, parcours webdesign et intégration</span></h2>
-      <p class="recit">Je traverse la France, direction Charleville-Mézières et EiSINe, Université de Reims ! La bonne formation valait bien le voyage.</p>
+      <p class="recit">Nouveau cap, le webdesign ! J’ai traversé la France pour cette formation, et elle valait bien le voyage.</p>
     </div></li>
-    <li class="etape apres" data-outils="After Effects"><div class="dedans">
-      <h2><span class="an"><span>2025</span></span> <span class="quoi">Master 1, design d’expérience et design d’interface</span></h2>
-      <p class="recit">Cap au sud ! Je pose mes valises à La Garde, chez Ingémédia, Université de Toulon, pour apprendre à dessiner des sites et des applis qu’on a plaisir à utiliser.</p>
+    <li class="etape apres" data-outils="After Effects,Figma,Blender,GitHub,Vercel"><div class="dedans">
+      <h2><span class="an"><span>2025</span></span> <span class="quoi">Master Création numérique, parcours design d’expérience et design d’interface</span></h2>
+      <p class="recit">Et je reprends la route ! Cette fois, pour apprendre à dessiner des sites et des applis qu’on a plaisir à utiliser.</p>
     </div></li>
     <li class="etape apres" data-outils="Figma"><div class="dedans">
       <h2><span class="an"><span>2026</span></span> <span class="quoi">Stage de six mois, stratégie de marque et UX/UI</span></h2>
-      <p class="recit">Place au concret ! À Narbonne, chez Noctalis Digital, je travaille sur de vrais projets, pour de vrais clients.</p>
+      <p class="recit">Place au concret ! De vrais projets, pour de vrais clients.</p>
     </div></li>
-    <li class="etape apres" data-outils="Figma,Blender,GitHub,Vercel"><div class="dedans">
-      <h2><span class="an"><span>2026</span></span> <span class="quoi">Master 2, design d’expérience et design d’interface</span></h2>
-      <p class="recit">Retour à La Garde, chez Ingémédia, pour la dernière ligne droite. Avec encore plus d’envie !</p>
-    </div></li>
-    <li class="filet" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i></li>
+    <li class="filet" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i></li>
   </ol>
   </div></div>
 </main>
