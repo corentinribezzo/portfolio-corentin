@@ -182,7 +182,7 @@ const crZoom = u => {
   let procedurePhase = 'away';
   function positionProcedure(el, progress) {
     if (desk.matches) return;
-    const phase = progress <= 0 || progress >= 1.5 ? 'away'
+    const phase = progress <= 0 ? 'away'                       // dernière vue : en remontant du pied de page, on la retrouve où on l'a laissée
       : progress < .999 ? 'entering' : 'reading';
     if (phase === procedurePhase) return;
     const previous = procedurePhase;
@@ -230,19 +230,6 @@ const crZoom = u => {
         if (p >= .75 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
         return;
       }
-      if (el.id === 'supports' && layers[j - 1].id === 'procede') {
-        // Mouvement miroir de l'entrée du procédé. Les mains suivent la vue verte.
-        const prev = layers[j - 1];
-        const move = reduce.matches ? (p >= .5 ? 100 : 0) : 100 * p * p * (3 - 2 * p);
-        el.classList.add('cr-rideau');
-        el.style.clipPath = 'none';
-        el.style.visibility = move > 0 ? '' : 'hidden';
-        el.style.transform = move >= 100 ? '' : `translate3d(${move - 100}%,0,0)`;
-        prev.style.translate = move > 0 ? `${move}% 0` : '';
-        el.dispatchEvent(new CustomEvent('cr:entree', { detail: move > 0 ? 1 : 0 }));
-        if (p >= .6 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
-        return;
-      }
       if (el.dataset.entree === 'montee') {
         // la carte monte depuis le bas, pendant que « Bref, une signature sobre. » remonte à la place du texte effacé
         // (après une autre vue que les t-shirts, comme « Le procédé » : la vue verte se dévoile en rideau, les mains montent dedans)
@@ -273,6 +260,7 @@ const crZoom = u => {
         el.style.transform = e < 1 ? `translate3d(${((1 - e) * 100).toFixed(3)}%,0,0)` : '';
         el.style.visibility = p > 0 ? '' : 'hidden';
         if (layers[j - 1] === shirt) shirt.dispatchEvent(new CustomEvent('cr:sortie', { detail: reduce.matches ? 0 : e }));
+        else if (layers[j - 1].id === 'supports') layers[j - 1].style.translate = e > 0 ? `${(-e * 100).toFixed(3)}% 0` : '';   // le grand cr. sort à gauche, sur le vert
         if (p >= .6 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
         return;
       }
@@ -653,14 +641,16 @@ const crZoom = u => {
     if (e.pointerType === 'touch' || e.button || !dansVisite() || horsVisite(e.target)) return;
     e.preventDefault(); navGo(1);
   }, true);
-  let tx0 = 0, ty0 = 0, tt0 = 0, tCible = null;
-  document.addEventListener('touchstart', e => { const t = e.touches[0]; tx0 = t.clientX; ty0 = t.clientY; tt0 = performance.now(); tCible = e.target; }, { passive: true, capture: true });
+  let tx0 = 0, ty0 = 0, tt0 = 0, tCible = null, auBord = 0;
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; tx0 = t.clientX; ty0 = t.clientY; tt0 = performance.now(); tCible = e.target;
+    auBord = !tCible.closest?.('#procede') ? 0 : !defileur(tCible, 1) ? 1 : !defileur(tCible, -1) ? -1 : 0; }, { passive: true, capture: true });
   document.addEventListener('touchend', e => {
     const t = e.changedTouches[0]; if (!t || e.touches.length || !tCible || horsVisite(tCible) || !dansVisite()) return;
     const dx = t.clientX - tx0, dy = t.clientY - ty0, ax = Math.abs(dx), ay = Math.abs(dy);
     if (ax < 12 && ay < 12 && performance.now() - tt0 < 600) { e.preventDefault(); navGo(1); return; }   // toucher
     if (Math.max(ax, ay) < 40) return;
-    if (ay >= ax && tCible.closest?.('#procede') && defileur(tCible, 0)) return;   // glissé = défilement du procédé, pas changement de vue
+    // « Le procédé » : le glissé fait défiler son contenu ; déjà en bas, il mène au pied de page, déjà en haut, à la vue précédente
+    if (ay >= ax && tCible.closest?.('#procede') && defileur(tCible, 0)) { if (auBord && auBord === (dy < 0 ? 1 : -1)) navGo(auBord); return; }
     const dir = ay >= ax ? (dy < 0 ? 1 : -1) : (dx < 0 ? 1 : -1);
     const y = sy() - start, last = (stops - 1) * step;
     if (dir > 0 && y >= last - 2) return;                      // dernière vue : le glissé fait défiler vers le pied de page
@@ -803,7 +793,7 @@ const crZoom = u => {
     let fondVue = u > last + .5 ? '' : u < tsStart + .43 ? '#000' : '';
     if (fondVue === '' && u >= .2 && u <= last + .5) {
       const v = vueCourante && vueCourante !== head ? vueCourante : shirt, c = v ? getComputedStyle(v).backgroundColor : '';
-      fondVue = !c || c === 'transparent' || /,\s*0\)$/.test(c) ? lastFond || '' : c;
+      fondVue = !c || c === 'transparent' || /,\s*0\)$/.test(c) ? '#00e476' : c;                // vue transparente (cartes) : posée sur le vert
     }
     if (fondVue !== lastFond) {
       lastFond = fondVue;
@@ -847,8 +837,9 @@ const crZoom = u => {
     if (!frame) frame = requestAnimationFrame(paint);
     if (performance.now() >= until) later();
   }, { passive: true });
-  addEventListener('touchstart', () => {
+  addEventListener('touchstart', e => {
     touching = true; clearTimeout(timer);
+    if (Y() <= .5 && e.target.closest?.('#procede') && defileur(e.target, 0)) return;   // son contenu défile : rien ne bouge sous le doigt
     // dernière vue : elle se fixe avant que le doigt ne fasse défiler la page, pour que le pied de page passe par-dessus
     if (virt() && layers.length && sy() - start >= (stops - 1) * step - 2) pied(true);
   }, { passive: true });
