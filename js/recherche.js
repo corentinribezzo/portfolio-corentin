@@ -419,11 +419,11 @@ if (typeof document !== 'undefined') (() => {
     champ.setAttribute('aria-activedescendant', l[actif].id);
     l[actif].scrollIntoView({ block: 'nearest' });
   });
-  /* « Entrée » ne lance pas de recherche : les résultats sont déjà là. Mobile : elle range seulement le clavier.
+  /* « Entrée » ne lance pas de recherche : les résultats sont déjà là. Mobile : elle ferme la recherche, comme la croix.
      Clavier d'ordinateur : elle ouvre la ligne choisie avec les flèches, s'il y en a une. */
   formulaire.addEventListener('submit', e => {
     e.preventDefault();
-    if (mobile.matches) champ.blur(); else if (champ.hasAttribute('aria-activedescendant')) lignes()[actif]?.click();
+    if (mobile.matches) fermer(); else if (champ.hasAttribute('aria-activedescendant')) lignes()[actif]?.click();
   });
   liste.addEventListener('pointermove', e => {                  // souris : la ligne survolée devient la ligne choisie
     const a = e.pointerType === 'mouse' && e.target.closest('.search-item');
