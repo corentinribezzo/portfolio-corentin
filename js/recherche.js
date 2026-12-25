@@ -461,7 +461,7 @@ if (typeof document !== 'undefined') (() => {
 
   /* ---------- à l'arrivée : ce qui était en vert dans le résultat l'est aussi dans la page ----------
      On retient les mots surlignés du résultat choisi, avec la suite de la phrase ; dans la page, ils sont surlignés du même trait qui avance,
-     dès qu'ils sont à l'écran, puis le trait se retire. Un logo (« Unity ») : c'est son carré qui passe au vert. */
+     dès qu'ils sont à l'écran, et jusqu'à ce qu'on touche l'écran. Un logo (« Unity ») : c'est son carré qui passe au vert. */
   const CLE_T = 'recherche-trouve', plat1 = t => t.replace(/[\s\u00a0]+/g, ' ');
   const retenirTrouve = a => {
     const ex = a.querySelector('.search-extrait'), mots = [];
@@ -511,9 +511,14 @@ if (typeof document !== 'undefined') (() => {
       if (e.tagName !== 'MARK') { e.classList.remove('trouve'); return; }
       const p = e.parentNode; if (p) { e.replaceWith(...e.childNodes); p.normalize(); }
     }, 600); };
+    /* le vert reste tant qu'on n'a pas touché l'écran (ordinateur : clic, molette ou touche du clavier) */
+    const auToucher = e => {
+      const gestes = ['pointerdown', 'touchstart', 'wheel', 'keydown'], fin = () => { gestes.forEach(g => removeEventListener(g, fin, true)); retirer(e); };
+      gestes.forEach(g => addEventListener(g, fin, { capture: true, passive: true }));
+    };
     const io = new IntersectionObserver(l => l.forEach(x => {
       if (!x.isIntersecting) return;
-      io.unobserve(x.target); setTimeout(() => x.target.classList.add('va'), 120); setTimeout(retirer, 4200, x.target);
+      io.unobserve(x.target); setTimeout(() => x.target.classList.add('va'), 120); setTimeout(auToucher, 700, x.target);
     }), { threshold: .5 });
     poses.forEach(e => io.observe(e));
     // hors de l'écran : on y va (sauf dans la visite de cr., qui se place toute seule)
