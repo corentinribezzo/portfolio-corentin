@@ -204,6 +204,7 @@ if (typeof document !== 'undefined') (() => {
   panneau.innerHTML = '<div class="search-fond"></div><div class="search-in"><form class="search-form" role="search" action="/">'
     + '<input class="search-champ" type="text" name="recherche" placeholder="Rechercher sur corentinribezzo.fr" aria-label="Rechercher sur le site" role="combobox" aria-autocomplete="list"'
     + ' aria-expanded="false" aria-controls="search-list" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" maxlength="80">'
+    + '<button class="search-vider" type="button" aria-label="Effacer"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9"/><path d="M6.2 6.2l5.6 5.6M11.8 6.2l-5.6 5.6"/></svg></button>'
     + '</form><p class="search-rien" hidden></p><div class="search-list" id="search-list" role="listbox" aria-label="Suggestions" hidden>'
     + '<div class="search-groupe" role="group" aria-label="Meilleur résultat"><p class="search-grand" aria-hidden="true">Meilleur résultat.</p></div>'
     + '<div class="search-groupe" role="group" aria-label="Autres résultats"><p class="search-grand" aria-hidden="true">Autres résultats.</p></div></div>'
@@ -223,9 +224,12 @@ if (typeof document !== 'undefined') (() => {
     }
     flouPose = o;
   }).observe(corps, { attributes: true, attributeFilter: ['class'] });
+  loupe.firstElementChild.insertAdjacentHTML('beforeend', '<path class="croix" d="M1.3 1.3l15.4 15.4M16.7 1.3L1.3 16.7"/>');
+  const libelle = () => { champ.placeholder = mobile.matches ? 'Rechercher…' : 'Rechercher sur corentinribezzo.fr'; };   // mobile : la place de la phrase entière manque
   loupe.after(panneau);                                        // juste après la loupe : l'ordre de tabulation reste logique
   const dedans = panneau.lastChild, formulaire = panneau.querySelector('form'), champ = panneau.querySelector('input'),
     rien = panneau.querySelector('.search-rien'), liste = panneau.querySelector('.search-list'), annonce = panneau.querySelector('[role=status]');
+  libelle(); mobile.addEventListener('change', libelle);
 
   /* L'index n'est chargé que quand on s'approche de la loupe (rien à télécharger pour qui ne cherche pas) */
   let prets = null, attente = null, ouvert = false, actif = 0, annonceT = 0;
@@ -363,12 +367,13 @@ if (typeof document !== 'undefined') (() => {
     corps.classList.add('icones-nettes'); corps.classList.toggle('search-open', o);
     void corps.offsetHeight; corps.classList.remove('icones-nettes');   // loupe ⇄ croix d'un coup, sans transition
     loupe.setAttribute('aria-expanded', String(o));
-    croix.setAttribute('aria-label', o ? 'Fermer la recherche' : 'Ouvrir le menu');
+    // mobile : la loupe elle-même devient la croix, le burger reste le burger
+    loupe.setAttribute('aria-label', o && mobile.matches ? 'Fermer la recherche' : 'Rechercher');
+    croix.setAttribute('aria-label', o && !mobile.matches ? 'Fermer la recherche' : 'Ouvrir le menu');
   };
   const ouvrir = () => {
     if (ouvert) return;
     if (corps.classList.contains('menu-open')) setMenu(false);
-    finir();                                                    // (rouverte pendant qu'elle se ferme)
     champ.value = ''; replie = false; rien.hidden = true; montrer([], ''); mesurer();
     void panneau.offsetHeight;                                  // (départ de l'animation)
     etat(true); retenir();
@@ -380,22 +385,15 @@ if (typeof document !== 'undefined') (() => {
     if (!ouvert) return;
     champ.blur(); etat(false); retenir(); dire('');
     fermer.a = performance.now();                               // (la visite de cr. ignore le toucher qui a fermé la recherche)
-    const vider = () => { champ.value = ''; replie = false; rien.hidden = true; montrer([], ''); mesurer(); };
-    if (!mobile.matches || matchMedia('(prefers-reduced-motion:reduce)').matches) { vider(); return; }   // ordinateur : tout disparaît d'un coup
-    // mobile : l'ouverture, à l'envers (classe « search-ferme », style.css). Ce qui est écrit n'est vidé qu'une fois effacé
-    panneau.style.setProperty('--h0', panneau.style.getPropertyValue('--h') || 'var(--barh)');
-    corps.classList.add('search-ferme'); couvrir(false);
-    fermeture = [setTimeout(vider, 270), setTimeout(finir, 730)];
+    champ.value = ''; replie = false; rien.hidden = true; montrer([], ''); mesurer();   // tout disparaît d'un coup
   };
-  let fermeture = [];
-  const finir = () => { fermeture.forEach(clearTimeout); fermeture = []; corps.classList.remove('search-ferme'); };
   window.Recherche = { ouvrir, fermer, get fermeeA() { return fermer.a || -1e9; } };
 
-  loupe.addEventListener('click', () => !ouvert ? ouvrir() : mobile.matches ? champ.focus({ preventScroll: true }) : fermer());
+  loupe.addEventListener('click', () => ouvert ? fermer() : ouvrir());
   addEventListener('pageshow', e => { if (e.persisted) retrouver(); });
   /* mobile : toucher ailleurs que le champ ou la liste de résultats ferme la recherche, comme la croix ; la page dessous ne reçoit rien */
   const ailleursDedans = t => ouvert && (mobile.matches ? !t.closest('.search-form, .search-list') : !dedans.contains(t));
-  const ailleurs = t => ouvert && mobile.matches && !panneau.contains(t) && !croix.contains(t) && !loupe.contains(t);
+  const ailleurs = t => ouvert && mobile.matches && !panneau.contains(t) && !t.closest('.menu-toggle, .search-toggle, .back-link, .contact-icon');
   ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'click', 'wheel'].forEach(n => flou.addEventListener(n, e => {
     if (!ouvert) { if (n === 'touchmove' && corps.classList.contains('menu-open') && e.cancelable) e.preventDefault(); return; }   // menu ouvert : pareil
     e.stopPropagation();
@@ -416,6 +414,13 @@ if (typeof document !== 'undefined') (() => {
   panneau.addEventListener('touchmove', e => { if (!panneau.classList.contains('est-longue')) e.preventDefault(); }, { passive: false });
 
   /* ---------- la frappe ---------- */
+  /* mobile : le rond à droite efface ce qui est écrit, clavier toujours ouvert ; champ déjà vide, il ferme la recherche */
+  const effacer = panneau.querySelector('.search-vider');
+  ['pointerdown', 'mousedown'].forEach(n => effacer.addEventListener(n, e => e.preventDefault()));   // le curseur reste dans le champ
+  effacer.addEventListener('click', () => {
+    if (!champ.value) { fermer(); return; }
+    champ.value = ''; replie = false; suggerer(); champ.focus({ preventScroll: true });
+  });
   champ.addEventListener('input', () => { replie = false; suggerer(); });
   champ.addEventListener('pointerdown', () => { if (replie) { replie = false; suggerer(); } });
   champ.addEventListener('keydown', e => {
