@@ -4,6 +4,7 @@
   "buildCommand": "node tools/index-recherche.mjs || true",
   "outputDirectory": ".",
   "redirects": [
+    { "source": "/background-prototype", "destination": "/background", "permanent": false },
     { "source": "/noctalis", "destination": "/collabs/noctalis", "permanent": true },
     { "source": "/cr", "destination": "/collabs/cr", "permanent": true },
     { "source": "/ely-light-studio", "destination": "/collabs/ely-light-studio", "permanent": true }

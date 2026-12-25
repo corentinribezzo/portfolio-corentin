@@ -130,13 +130,14 @@ const RechercheMoteur = (() => {
   const chercher = (prets, saisie, max = 5) => {
     const r = classer(prets, saisie);
     if (!r.length) return [];
-    const haut = r[0].score, pris = [];
+    const haut = r[0].score, pris = [], annee = e => /^\d{4}$/.test(e.t);                  // page Background : ses parties sont des années
     const ajoute = e => {
+      if (e.p && pris.some(p => annee(p) && p.l === e.t)) return;                              // l'année trouvée suffit, sans la page en double
       if (pris.length < max && !pris.some(p => p.u === e.u || (p.t === e.t && p.l === e.l))) pris.push(e);
     };
     r.filter(x => x.score >= haut * .24).forEach(x => ajoute(x.e));
     const un = r[0].e, groupe = un.p ? un.t : un.l, page = un.u.split('#')[0];
-    if (groupe) prets.filter(e => e !== un && ((e.p && e.t === groupe) || e.l === groupe || e.u.split('#')[0] === page)).forEach(ajoute);
+    if (groupe) prets.filter(e => e !== un && !annee(e) && ((e.p && e.t === groupe) || e.l === groupe || e.u.split('#')[0] === page)).forEach(ajoute);
     return pris;
   };
 
@@ -292,6 +293,7 @@ if (typeof document !== 'undefined') (() => {
     if (e.reponse) return e.reponse;
     const p = RechercheMoteur.extrait(prets, e, saisie, meilleure ? 118 : mobile.matches ? 38 : 50, !meilleure);
     if (p.some(m => m[1]) || (estPage(e) && p.length)) return p;
+    if (/^\d{4}$/.test(e.t)) return [[e.x.split('. ')[0].replace(/\.?$/, '.'), false]];       // une année : sa phrase plutôt que « 2022 »
     const t = RechercheMoteur.extrait([], { t: '', l: e.l || e.t, u: '', x: e.t, c: e.c }, saisie, 118, true);
     const titre = t.length ? t : [[e.t, false]];
     return meilleure && p.length ? [...titre, [/[.!?]$/.test(e.t) ? ' ' : '. ', false], ...p] : titre;

@@ -11,6 +11,7 @@
      data-lien="…"            adresse à ouvrir (sinon : la page + l'id de l'élément, ou le href du lien)
      data-ancre="…"           pour un bouton de filtre : ce qui suit le # dans l'adresse
      data-texte               dans un élément repéré : seul ce texte compte
+     data-phrase              sur un titre qui est une vraie phrase (page Background) : elle peut être affichée comme le reste du texte
      data-poids="0.8"         sur <main> : page moins importante (pages légales), ses réponses passent après les autres
    Une page sans aucun repère est quand même trouvée, par son titre et son texte.
    Les pages marquées « noindex » (essais, confirmation d'envoi) sont ignorées. */
@@ -75,7 +76,7 @@ function contenu(racine) {
       if (HORS.has(c.tag) || 'hidden' in c.a || c.a['data-recherche'] !== undefined) continue;
       if (c.tag === 'img') { if (c.a.alt) images.push(net(c.a.alt)); continue; }
       if (c.tag === 'br') { bloc += ' '; continue; }
-      if (TITRES.has(c.tag) && !('data-texte' in c.a)) { titres.push(brut(c)); continue; }
+      if (TITRES.has(c.tag) && !('data-texte' in c.a) && !('data-phrase' in c.a)) { titres.push(brut(c)); continue; }
       if (LIGNE.has(c.tag) && c.a.role !== 'option') { va(c); continue; }
       fin(); va(c); fin();
     }
