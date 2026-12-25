@@ -1459,8 +1459,7 @@ body.search-open :is(.search-form,.search-rien,.search-list){opacity:1;filter:no
   .search-in{padding:calc(33.5px + var(--sat,0px) - .71em) var(--pad) calc(var(--pad) * 2)}
   .search-form{margin:0 calc(var(--pad) + 17px) 0 calc(var(--pad) + 18px)}
   .search-champ{box-sizing:border-box;height:calc(1.42em + 24px);margin:-12px 0;padding:12px 0}   /* zone de toucher plus haute que le texte */
-  /* l'indication est pleinement lisible, puis disparaît dès que le curseur est là */
-  .search-champ::placeholder{opacity:1}
+  /* l'indication (à 30 %, comme sur ordinateur) disparaît dès que le curseur est là */
   .search-champ:focus::placeholder{opacity:0}
   /* pages où la barre du haut défile avec la page : la loupe et son panneau aussi (Safari ne teinte pas la zone de l'heure) */
   body:not([data-page=home]):not([data-page=collabs]):not([data-page=contact],[data-menu-fixe]) > :is(.search-toggle,.search-panel){position:absolute}
