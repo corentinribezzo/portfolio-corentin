@@ -50,27 +50,22 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
 .etape{position:absolute;inset:0 0 auto;pointer-events:none}
 .etape.la{pointer-events:auto}
 .etape h2{font:inherit;letter-spacing:inherit;margin:0}
-.etape small{display:block;font-size:inherit;color:var(--gris)}
 .an{display:block;overflow:hidden;font-size:var(--an);font-weight:500;letter-spacing:-.06em;line-height:1.06}
 .an > span{display:block;transition:transform .55s var(--ease)}
-.quoi{display:block;padding-top:.4em}
-.quoi,.ou{padding-right:calc(var(--carre) + 16px);transition:opacity .3s .14s,transform .55s var(--ease)}        /* à droite, la place de la ligne */
+.quoi{display:block;padding-top:.4em;text-wrap:pretty}
+.quoi,.recit{padding-right:calc(var(--carre) + 16px);transition:opacity .3s .14s,transform .55s var(--ease)}        /* à droite, la place de la ligne */
 /* avant / après l'étape affichée : l'année attend au-dessus ou au-dessous, cachée ; le texte est effacé */
 .etape.avant .an > span{transform:translateY(-105%)}
 .etape.apres .an > span{transform:translateY(105%)}
-.etape:not(.la) :is(.quoi,.ou){opacity:0;transition:opacity .14s,transform .55s var(--ease)}   /* l'ancien texte part avant que le nouveau arrive */
-.etape.avant :is(.quoi,.ou){transform:translateY(-14px)}
-.etape.apres :is(.quoi,.ou){transform:translateY(14px)}
-/* ordinateur : à gauche l'année, la formation et la spécialité ; à droite, à hauteur de la formation, l'établissement et la ville */
-@media (min-width:821px){
-  .dedans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--entre)}
-  .ou{padding-top:calc(var(--an) * 1.06 + .4em)}
-}
+.etape:not(.la) :is(.quoi,.recit){opacity:0;transition:opacity .14s,transform .55s var(--ease)}   /* l'ancien texte part avant que le nouveau arrive */
+.etape.avant :is(.quoi,.recit){transform:translateY(-14px)}
+.etape.apres :is(.quoi,.recit){transform:translateY(14px)}
+/* sous l'année et la formation (en blanc, spécialité comprise), une phrase raconte l'étape, dans l'esprit de celle de la page Contact */
+.recit{max-width:23em;margin:0;padding-top:.7em;font-size:clamp(22px,2.7vw,46px);font-weight:500;letter-spacing:-.05em;line-height:1.16;color:var(--gris);text-wrap:pretty}
 @media (max-width:820px){
   .frise{--an:56px;--entre:var(--pad);--lettre:21px;margin-left:var(--pad)}
-  /* une seule colonne : tout sous l'année */
   .quoi{padding-top:6px}
-  .ou{padding-top:.5em}
+  .recit{font-size:28px}
 }
 @media (max-resolution:1.4dppx){ .frise{--ep:2px} }        /* écran ordinaire : un nombre entier de pixels, sinon le trait bave */
 @media (prefers-reduced-motion:reduce){ .frise *{transition:none!important} }
@@ -109,24 +104,24 @@ html[data-theme=light] .frise{--gris:rgba(0,0,0,.6);--trait:#c4c4c4}
   </section>
   <ol class="frise">
     <li class="etape la" data-outils=""><div class="dedans">
-      <h2><span class="an"><span>2022</span></span> <span class="quoi">BTS Systèmes numériques<small>Informatique et réseaux</small></span></h2>
-      <p class="ou">Lycée Vauban<small>Brest</small></p>
+      <h2><span class="an"><span>2022</span></span> <span class="quoi">BTS Systèmes numériques, informatique et réseaux</span></h2>
+      <p class="recit">Tout commence à Brest, au lycée Vauban. Avant de dessiner des sites, j’ai voulu savoir ce qui se passe derrière.</p>
     </div></li>
     <li class="etape apres" data-outils=""><div class="dedans">
-      <h2><span class="an"><span>2024</span></span> <span class="quoi">Licence professionnelle Métiers du numérique<small>Webdesign et intégration</small></span></h2>
-      <p class="ou">EiSINe, Université de Reims<small>Charleville-Mézières</small></p>
+      <h2><span class="an"><span>2024</span></span> <span class="quoi">Licence professionnelle Métiers du numérique : conception, rédaction et réalisation web, parcours webdesign et intégration</span></h2>
+      <p class="recit">Je traverse la France, direction Charleville-Mézières et EiSINe, Université de Reims ! La bonne formation valait bien le voyage.</p>
     </div></li>
     <li class="etape apres" data-outils="After Effects"><div class="dedans">
-      <h2><span class="an"><span>2025</span></span> <span class="quoi">Master 1<small>Design d’expérience et design d’interface</small></span></h2>
-      <p class="ou">Ingémédia, Université de Toulon<small>La Garde</small></p>
+      <h2><span class="an"><span>2025</span></span> <span class="quoi">Master 1, design d’expérience et design d’interface</span></h2>
+      <p class="recit">Cap au sud ! Je pose mes valises à La Garde, chez Ingémédia, Université de Toulon, pour apprendre à dessiner des sites et des applis qu’on a plaisir à utiliser.</p>
     </div></li>
     <li class="etape apres" data-outils="Figma"><div class="dedans">
-      <h2><span class="an"><span>2026</span></span> <span class="quoi">Stage de six mois<small>Stratégie de marque et UX/UI</small></span></h2>
-      <p class="ou">Noctalis Digital<small>Narbonne</small></p>
+      <h2><span class="an"><span>2026</span></span> <span class="quoi">Stage de six mois, stratégie de marque et UX/UI</span></h2>
+      <p class="recit">Place au concret ! À Narbonne, chez Noctalis Digital, je travaille sur de vrais projets, pour de vrais clients.</p>
     </div></li>
     <li class="etape apres" data-outils="Figma,Blender,GitHub,Vercel"><div class="dedans">
-      <h2><span class="an"><span>2026</span></span> <span class="quoi">Master 2<small>Design d’expérience et design d’interface</small></span></h2>
-      <p class="ou">Ingémédia, Université de Toulon<small>La Garde</small></p>
+      <h2><span class="an"><span>2026</span></span> <span class="quoi">Master 2, design d’expérience et design d’interface</span></h2>
+      <p class="recit">Retour à La Garde, chez Ingémédia, pour la dernière ligne droite. Avec encore plus d’envie !</p>
     </div></li>
     <li class="filet" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i></li>
   </ol>
