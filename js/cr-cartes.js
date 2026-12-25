@@ -362,7 +362,11 @@ if (part && stage) {
   // Préchargement dès l'ouverture pour que la carte soit prête au premier scroll.
   // (en montée, le raccord 2D n'est jamais affiché : inutile de télécharger la carte seule)
   if (!montee) loadFaces().catch(error => console.warn('cr. — textures de carte indisponibles', error));
-  mountCards().catch(error => console.warn('cr. — cartes 3D indisponibles', error));
+  ensureBigLogo();
+  const monter = () => mountCards().catch(error => console.warn('cr. — cartes 3D indisponibles', error));
+  // pendant l'ouverture (zoom du logo puis arrivée du menu), la 3D attend : sa préparation bloquerait l'animation
+  if (document.documentElement.classList.contains('cr-ouvre')) addEventListener('cr:ouvert', () => setTimeout(monter, 600), { once: true });
+  else monter();
   apply();
 }
 
