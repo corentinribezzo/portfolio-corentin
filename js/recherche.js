@@ -459,6 +459,70 @@ if (typeof document !== 'undefined') (() => {
     if (a && !a.classList.contains('est-active')) activer(lignes().indexOf(a));
   });
 
+  /* ---------- à l'arrivée : ce qui était en vert dans le résultat l'est aussi dans la page ----------
+     On retient les mots surlignés du résultat choisi, avec la suite de la phrase ; dans la page, ils sont surlignés du même trait qui avance,
+     dès qu'ils sont à l'écran, puis le trait se retire. Un logo (« Unity ») : c'est son carré qui passe au vert. */
+  const CLE_T = 'recherche-trouve', plat1 = t => t.replace(/[\s\u00a0]+/g, ' ');
+  const retenirTrouve = a => {
+    const ex = a.querySelector('.search-extrait'), mots = [];
+    ex.querySelectorAll('mark').forEach(m => {
+      let suite = ''; for (let n = m.nextSibling; n && suite.length < 14; n = n.nextSibling) suite += n.textContent;
+      mots.push([plat1(m.textContent), plat1(suite).replace(/\s*…$/, '').slice(0, 14)]);
+    });
+    try { sessionStorage.setItem(CLE_T, JSON.stringify({ page: chemin(a.pathname), ancre: decodeURIComponent(a.hash.slice(1)), mots, quand: Date.now() })); } catch (e) {}
+  };
+  const montrerTrouve = () => {
+    let v = null; try { v = JSON.parse(sessionStorage.getItem(CLE_T)); sessionStorage.removeItem(CLE_T); } catch (e) {}
+    if (!v || !v.mots.length || v.page !== chemin(location.pathname) || Date.now() - v.quand > 20000) return;
+    const main = document.querySelector('main') || corps;
+    const lieu = v.ancre && (document.getElementById(v.ancre) || document.getElementById('annee-' + v.ancre));
+    const visible = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+    /* où est ce mot ? d'abord suivi de la même suite, sinon le premier qui se présente ; dans la partie visée, sinon dans la page */
+    const chercherDans = (racine, mot, suite) => {
+      const w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, { acceptNode: n => {
+        if (n.nodeType === 3) return NodeFilter.FILTER_ACCEPT;
+        if (n.matches('script,style,noscript,template,svg,button,input,textarea,select,[contenteditable],[hidden],.sr-only,.trouve')) return NodeFilter.FILTER_REJECT;
+        return n.tagName === 'IMG' ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+      } });
+      let simple = null;
+      for (let n; (n = w.nextNode());) {
+        if (n.nodeType === 1) { if (!simple && plat1(n.alt || '').startsWith(mot) && n.closest('.project-tile') && visible(n)) simple = { tuile: n.closest('.project-tile') }; continue; }
+        if (!n.data.trim()) continue;
+        let t = '', ou = [];                                     // le texte aux espaces réunis, et la place de chaque lettre
+        for (let i = 0; i < n.data.length; i++) { const c = /[\s\u00a0]/.test(n.data[i]) ? ' ' : n.data[i]; if (c === ' ' && t.endsWith(' ')) continue; t += c; ou.push(i); }
+        for (let k = t.indexOf(mot); k >= 0; k = t.indexOf(mot, k + 1)) {
+          if (k && /[\p{L}\p{N}]/u.test(t[k - 1])) continue;
+          const exact = suite.trim() && t.startsWith(suite, k + mot.length);
+          if ((!simple || exact) && visible(n.parentElement)) { const r = { n, de: ou[k], a: ou[k + mot.length - 1] + 1 }; if (exact) return r; simple = r; }
+        }
+      }
+      return simple;
+    };
+    const poses = [];
+    for (const [mot, suite] of v.mots) {
+      const r = (lieu && chercherDans(lieu, mot, suite)) || chercherDans(main, mot, suite);
+      if (!r) continue;
+      if (r.tuile) { r.tuile.classList.add('trouve'); poses.push(r.tuile); continue; }
+      const m = cree('mark', 'trouve'), g = document.createRange();
+      g.setStart(r.n, r.de); g.setEnd(r.n, r.a); g.surroundContents(m); poses.push(m);
+    }
+    if (!poses.length) return;
+    const retirer = e => { e.classList.remove('va'); setTimeout(() => {
+      if (e.tagName !== 'MARK') { e.classList.remove('trouve'); return; }
+      const p = e.parentNode; if (p) { e.replaceWith(...e.childNodes); p.normalize(); }
+    }, 600); };
+    const io = new IntersectionObserver(l => l.forEach(x => {
+      if (!x.isIntersecting) return;
+      io.unobserve(x.target); setTimeout(() => x.target.classList.add('va'), 120); setTimeout(retirer, 4200, x.target);
+    }), { threshold: .5 });
+    poses.forEach(e => io.observe(e));
+    // hors de l'écran : on y va (sauf dans la visite de cr., qui se place toute seule)
+    const b = poses[0].getBoundingClientRect(), haut = 90;
+    if (!document.documentElement.classList.contains('cr-pin') && (b.top < haut || b.bottom > innerHeight - 40))
+      scrollTo({ top: scrollY + b.top - Math.max(haut, (innerHeight - b.height) / 2.6), behavior: calme.matches ? 'instant' : 'smooth' });
+  };
+  addEventListener('load', () => setTimeout(montrerTrouve, 500));
+
   /* ---------- aller au résultat ---------- */
   const chemin = p => p.replace(/(\/index)?(\.html)?\/?$/, '') || '/';
   liste.addEventListener('click', e => {
@@ -468,12 +532,14 @@ if (typeof document !== 'undefined') (() => {
     if (mobile.matches) { if (!ailleursQuIci) fermer(); } else if (a.target !== '_blank' && a.protocol !== 'mailto:') { replie = true; champ.blur(); suggerer(); }
     if (a.target === '_blank' || a.protocol === 'mailto:') return;                             // réseaux, sites des marques, PDF, e-mail : s'ouvrent à côté
     e.preventDefault();
+    retenirTrouve(a);
     if (chemin(a.pathname) !== chemin(location.pathname)) {
       location.href = a.href;                                   // mobile : la recherche reste affichée jusqu'à l'arrivée de la page
       return;
     }
     // même page : les mots-clés (main.js) et la visite de cr. (cr-aimant.js) s'en chargent ; sinon on défile jusqu'à la partie
     const ancre = decodeURIComponent(a.hash.slice(1));
+    setTimeout(montrerTrouve, 450);
     if (!dispatchEvent(new CustomEvent('recherche:aller', { detail: ancre, cancelable: true }))) return;
     history.replaceState(null, '', a.pathname + a.hash);
     const cible = ancre && document.getElementById(ancre), behavior = calme.matches ? 'instant' : 'smooth';

@@ -1508,6 +1508,15 @@ html.cr-pin .search-panel{--inverse:#000;--fond:#141414;--texte:#fff;--gris:#858
   html[data-cr-vue] body.search-open.project-page[data-page] > .back-link{color:var(--encre)!important}
   body.search-open[data-page] > .menu-toggle span{background:var(--encre)!important}
 }
+/* arrivé depuis la recherche : les mots trouvés sont surlignés en vert dans la page, du même trait que dans les résultats, puis il se retire
+   (recherche.js, classe « va » pendant qu'il est là) */
+mark.trouve{color:inherit;background:linear-gradient(#00e476,#00e476) 0 50%/0% 1.1em no-repeat;transition:background-size .5s cubic-bezier(.4,0,.2,1),color .2s .1s}
+mark.trouve.va{color:#000;background-size:100% 1.1em}
+.project-tile.trouve{background-image:linear-gradient(#00e476,#00e476);background-repeat:no-repeat;background-size:0% 100%;transition:background-size .5s cubic-bezier(.4,0,.2,1)}
+.project-tile.trouve.va{background-size:100% 100%}
+.project-tile.trouve img{transition:filter .2s .15s}
+.project-tile.trouve.va img{filter:brightness(0)!important}
+@media (prefers-reduced-motion:reduce){ .trouve,.trouve img{transition:none!important} }
 /* les parties atteintes par la recherche se posent sous la barre du haut */
 body[data-page=legal] main section[id]{scroll-margin-top:var(--pad)}
 /* mobile : d'un coup, sans animation, la croix prend la place exacte du burger ; loupe, flèche retour, enveloppe et profil disparaissent.
