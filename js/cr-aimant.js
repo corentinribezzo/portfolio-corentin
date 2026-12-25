@@ -886,6 +886,17 @@
     allerVue(window.crVue, true);
   }, { once: true });
   setup();
+  // la visite est en place : on retire l'écran d'ouverture (même logo, au même endroit), puis les icônes et le texte arrivent en fondu
+  if (root.classList.contains('cr-ouvre')) {
+    const logo = head.querySelector('img');
+    Promise.race([logo?.decode?.().catch(() => {}), new Promise(ok => setTimeout(ok, 1500))]).then(() => {
+      root.classList.remove('cr-ouvre');
+      if (reduce.matches) return;
+      document.querySelectorAll('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .profil-icon, .cr-start').forEach(el => {
+        el.animate([{ opacity: 0 }, { opacity: getComputedStyle(el).opacity }], { duration: 500, easing: 'ease-out' });
+      });
+    });
+  }
 })();
 
 /* cr. — carré de marque, au défilement :
