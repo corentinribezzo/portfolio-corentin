@@ -385,7 +385,7 @@ if (typeof document !== 'undefined') (() => {
     // mobile : l'ouverture, à l'envers (classe « search-ferme », style.css). Ce qui est écrit n'est vidé qu'une fois effacé
     panneau.style.setProperty('--h0', panneau.style.getPropertyValue('--h') || 'var(--barh)');
     corps.classList.add('search-ferme'); couvrir(false);
-    fermeture = [setTimeout(vider, 180), setTimeout(finir, 520)];
+    fermeture = [setTimeout(vider, 270), setTimeout(finir, 730)];
   };
   let fermeture = [];
   const finir = () => { fermeture.forEach(clearTimeout); fermeture = []; corps.classList.remove('search-ferme'); };
