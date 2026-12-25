@@ -1435,10 +1435,10 @@ body.search-open .search-fond{transform:translateY(calc(-100% + var(--h,0px)));t
 .search-titre{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}   /* lu par les lecteurs d'écran */
 /* la phrase est pleinement lisible ; ce qui est tapé y est surligné en vert, d'un trait qui avance de gauche à droite */
 .search-extrait{grid-area:1/1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--texte)}
-.search-extrait mark{color:#000;background:linear-gradient(#00e476,#00e476) 0 0/100% 100% no-repeat;
+.search-extrait mark{color:inherit;background:linear-gradient(#00e476,#00e476) 0 0/100% 100% no-repeat;
   animation:search-surligne .45s cubic-bezier(.4,0,.2,1) calc(.2s + var(--n,0) * .06s) both}
 .search-extrait mark.suite{animation-duration:.2s;animation-delay:0s}
-@keyframes search-surligne{0%{background-size:var(--de,0%) 100%;color:var(--texte)}65%{color:var(--texte)}}   /* les lettres ne passent au noir qu'une fois sur le vert */
+@keyframes search-surligne{from{background-size:var(--de,0%) 100%}}   /* les lettres gardent leur couleur */
 .search-lieu{grid-area:1/2;color:color-mix(in srgb,var(--texte) 55%,transparent);transition:color .2s}
 .search-item.meme-lieu .search-lieu{opacity:0}   /* même page que la ligne du dessus : son nom n'est pas répété */
 .search-groupe + .search-groupe .search-extrait{-webkit-line-clamp:2}
@@ -1508,14 +1508,12 @@ html.cr-pin .search-panel{--inverse:#000;--fond:#141414;--texte:#fff;--gris:#858
   html[data-cr-vue] body.search-open.project-page[data-page] > .back-link{color:var(--encre)!important}
   body.search-open[data-page] > .menu-toggle span{background:var(--encre)!important}
 }
-/* arrivé depuis la recherche : les mots trouvés sont surlignés en vert dans la page, du même trait que dans les résultats, puis il se retire
+/* arrivé depuis la recherche : les mots trouvés sont surlignés en vert dans la page, du même trait que dans les résultats, puis il se retire ; lettres et logos gardent leur couleur
    (recherche.js, classe « va » pendant qu'il est là) */
-mark.trouve{color:inherit;background:linear-gradient(#00e476,#00e476) 0 50%/0% 1.1em no-repeat;transition:background-size .5s cubic-bezier(.4,0,.2,1),color .2s .1s}
-mark.trouve.va{color:#000;background-size:100% 1.1em}
+mark.trouve{color:inherit;background:linear-gradient(#00e476,#00e476) 0 50%/0% 1.1em no-repeat;transition:background-size .5s cubic-bezier(.4,0,.2,1)}
+mark.trouve.va{background-size:100% 1.1em}
 .project-tile.trouve{background-image:linear-gradient(#00e476,#00e476);background-repeat:no-repeat;background-size:0% 100%;transition:background-size .5s cubic-bezier(.4,0,.2,1)}
 .project-tile.trouve.va{background-size:100% 100%}
-.project-tile.trouve img{transition:filter .2s .15s}
-.project-tile.trouve.va img{filter:brightness(0)!important}
 @media (prefers-reduced-motion:reduce){ .trouve,.trouve img{transition:none!important} }
 /* les parties atteintes par la recherche se posent sous la barre du haut */
 body[data-page=legal] main section[id]{scroll-margin-top:var(--pad)}
