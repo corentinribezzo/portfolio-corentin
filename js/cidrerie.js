@@ -285,7 +285,6 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
     vue.width = Math.round(W * ech * d); vue.height = Math.round(H * ech * d);
     vue.style.width = vue.width / d + 'px'; vue.style.height = vue.height / d + 'px';
     scene.classList.toggle('tourne', tourne);
-    croix.style.cssText = pose ? `left:${(L + W * ech) / 2 - 31}px;top:${(HH - H * ech) / 2 - 44}px` : '';   // au-dessus du coin droit de l'écran
     rendre();
   }
   function rendre() {                                                // agrandi en pixels nets, puis réduit à la taille exacte : ni flou ni lignes inégales
