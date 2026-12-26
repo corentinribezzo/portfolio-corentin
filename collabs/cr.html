@@ -132,7 +132,11 @@ if(window.crVue||e)return;r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.
     .cr-panneau-btn::after { content: ""; position: absolute; inset: -13px }
     .cr-panneau-btn svg { display: none; width: 24px; height: 24px; flex: none; stroke-width: 1.4 }
     .cr-panneau-btn.is-open svg { display: block }
+    /* le carré scintille : du noir au vert du fond, puis retour, en douceur (la croix, elle, ne bouge pas) */
+    .cr-panneau-btn:not(.is-open) { animation: cr-noir-vert 2.4s ease-in-out infinite }
   }
+  @keyframes cr-noir-vert { 0%, 100% { opacity: 1 } 50% { opacity: 0 } }
+  @media (min-width: 821px) and (prefers-reduced-motion: reduce) { .cr-panneau-btn:not(.is-open) { animation: none } }
   html body.project-page #presentation[hidden] { display: none !important }   /* partie charte retirée */
   .cr-panneau-cadre { position: fixed; inset: 0; z-index: 62; overflow: hidden; pointer-events: none }
   .cr-panneau { position: absolute; top: 0; right: 0; bottom: 0; pointer-events: auto; width: calc((100vw - 30vw - var(--pad, 24px)) / 2); background: #000; color: #fff;
