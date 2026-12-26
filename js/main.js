@@ -908,16 +908,18 @@ document.querySelectorAll('.cf-themes').forEach(g => {
   ['keydown', 'pointerdown'].forEach(n => addEventListener(n, arreter, {capture:true, passive:true}));
 })();
 
-/* --- Ouverture de cr. : la page est chargée à l'avance, puis elle s'ouvre d'un coup en plein écran --- */
+/* --- Ouverture de cr. et de la Cidrerie : la page est chargée à l'avance, puis elle s'ouvre d'un coup en plein écran --- */
 (() => {
-  const carres = [...document.querySelectorAll('a.project-tile--cr[href="/collabs/cr"]')];
-  if (!carres.length || !window.fetch) return;
+  if (!window.fetch) return;
+  [['/collabs/cr', [2, 3, 4].map(n => `/img/cr-declinaison-${n}.svg?v=1`)], ['/collabs/cidrerie', []]].forEach(([adresse, plus]) => {
+  const carres = [...document.querySelectorAll(`a.project-tile[href="${adresse}"]`)];
+  if (!carres.length) return;
   let pret = null;
   // la page, ses styles, ses scripts et ses logos : tout ce que montre la première vue
-  const charger = () => pret = pret || fetch('/collabs/cr').then(r => r.text()).then(t => {
+  const charger = () => pret = pret || fetch(adresse).then(r => r.text()).then(t => {
     const d = new DOMParser().parseFromString(t, 'text/html');
-    const l = [...d.querySelectorAll('link[rel=stylesheet],script[src],.cr-head img')].map(e => e.getAttribute('href') || e.getAttribute('src'));
-    return Promise.all([...l, ...[2, 3, 4].map(n => `/img/cr-declinaison-${n}.svg?v=1`)].map(u => fetch(u).then(r => r.blob())));
+    const l = [...d.querySelectorAll('link[rel=stylesheet],script[src],.cr-head img,.cid-head img')].map(e => e.getAttribute('href') || e.getAttribute('src'));
+    return Promise.all([...l, ...plus].map(u => fetch(u).then(r => r.blob())));
   }).catch(() => { pret = null; });
   if (window.IntersectionObserver && !navigator.connection?.saveData) addEventListener('load', () => {
     const io = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting)) { io.disconnect(); charger(); } });
@@ -943,4 +945,5 @@ document.querySelectorAll('.cf-themes').forEach(g => {
     });
   });
   addEventListener('pageshow', e => { if (e.persisted) enCours = false; });
+  });
 })();

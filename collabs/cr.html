@@ -18,7 +18,7 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 <script>/* Ouverture : fond noir et logo à sa place dès la première image, le temps que la visite s'installe (retiré par cr-aimant.js) */
 (function(){var r=document.documentElement,e=0,d;try{d=sessionStorage.getItem("cr-depart");sessionStorage.removeItem("cr-depart")}catch(_){}try{if(performance.getEntriesByType("navigation")[0].type==="reload")e=+sessionStorage.getItem("cr-etape")}catch(_){}
 if(window.crVue||e)return;r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.split(",").map(Number);["x","y","l","h"].forEach(function(k,i){r.style.setProperty("--d"+k,d[i]+"px")})}if(innerWidth<821)document.querySelector('meta[name="theme-color"]').content="#000000";setTimeout(function(){if(r.classList.contains("cr-ouvre")){r.classList.remove("cr-ouvre");dispatchEvent(new Event("cr:ouvert"))}},5000)})()</script>
-<link rel="stylesheet" href="/css/style.css?v=20261226l">
+<link rel="stylesheet" href="/css/style.css?v=20261226m">
 <!-- CSS -->
 <style>
   /* carré de marque : noir, logo blanc (mode sombre : déjà un carré sombre au logo blanc, inchangé) */
@@ -700,7 +700,7 @@ if(window.crVue||e)return;r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.
 </footer>
 
 
-<script src="/js/main.js?v=20261226l"></script>
+<script src="/js/main.js?v=20261226m"></script>
 <script src="/js/recherche.js?v=45" defer></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220e"></script>
 <script src="/js/cr-aimant.js?v=122" defer></script>

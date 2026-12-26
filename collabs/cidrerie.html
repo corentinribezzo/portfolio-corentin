@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* Chrome et l'app Google sur iPhone, et eux seuls : pas de rond d'actualisation natif, il laissait la page sous le menu (explication dans js/main.js) */
+(function(u,h){if(navigator.standalone||!(/CriOS|GSA\//.test(u)||/iPhone|iPad|iPod/.test(u)&&!/Version\/|FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo|Brave|Instagram|FBAN|FBAV|LinkedIn|Snapchat|TikTok|musical_ly/.test(u)))return;
+h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none","important");document.querySelector('meta[name="viewport"]').content="width=device-width, initial-scale=1"})(navigator.userAgent,document.documentElement)</script>
+<meta name="theme-color" content="#000000">
+<!-- La Cidrerie de la Baleine : toujours en mode sombre, comme la page Collabs -->
+<title>La Cidrerie de la Baleine — Corentin Ribezzo</title>
+<meta name="description" content="Projet de BTS : l’interface tactile d’une cidrerie, écrite en C avec XForms, à essayer dans la page.">
+<link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("is-loading")</script>
+<link rel="preload" href="/img/logo-cidrerie.svg?v=1" as="image">
+<script>/* Ouverture, comme sur cr. : écran noir et pommes à leur place dans le carré touché, dès la première image */
+(function(){var r=document.documentElement,d;try{d=sessionStorage.getItem("cr-depart");sessionStorage.removeItem("cr-depart")}catch(_){}
+r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.split(",").map(Number);["x","y","l","h"].forEach(function(k,i){r.style.setProperty("--d"+k,d[i]+"px")})}
+setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
+<link rel="stylesheet" href="/css/style.css?v=20261226m">
+<style>
+  html.cr-ouvre::after { background-image: url(/img/logo-cidrerie.svg?v=1) }
+  html, body.project-page { background: #000 }
+  /* mobile : la barre du haut est noire, comme sur cr. */
+  .sb-tint, body.project-page::before { background: #000 !important }
+  /* première vue : les pommes seules, au centre de l'écran */
+  .project-page .project-head.cid-head { position: relative; display: grid; place-items: center; box-sizing: border-box; padding: 0 !important; margin: 0 !important; min-height: 100vh !important; min-height: 100svh !important; background: #000; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+  .cid-lancer { display: grid; place-items: center; width: 100%; height: 100%; position: absolute; inset: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent }
+  .cid-lancer:focus { outline: none }
+  .cid-lancer:focus-visible img { outline: 1px solid #fff; outline-offset: 24px }
+  .cid-lancer img { display: block; width: clamp(150px, 19vw, 34vh); height: auto }
+  .cid-texte { position: absolute; left: 0; right: 0; bottom: calc(var(--pad, 16px) + 12px + env(safe-area-inset-bottom, 0px)); margin: 0; text-align: center; color: #fff; font-size: 14px; line-height: 1; letter-spacing: 0; pointer-events: none }
+  .project-page .site-footer { background: #000 }
+  /* l'interface en plein écran : un bloc de 800 × 480 qui ne se déforme jamais */
+  .cid-scene { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; z-index: 2147483100; background: #000; overflow: hidden; touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+  .cid-scene[hidden] { display: none }
+  .cid-scene canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: 0; transition: opacity .35s; cursor: default }
+  .cid-scene.pret canvas { opacity: 1 }
+  .cid-scene.tourne canvas { transform: translate(-50%, -50%) rotate(90deg) }
+  .cid-fermer { position: absolute; top: 4px; left: 4px; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff; display: grid; place-items: center; cursor: pointer; z-index: 1 }
+  .cid-scene.tourne .cid-fermer { left: auto; right: 4px }
+  .cid-fermer svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5 }
+  .cid-fermer:focus { outline: none }
+  .cid-fermer:focus-visible { outline: 1px solid #fff; outline-offset: -6px }
+  html.cid-joue, html.cid-joue body { overflow: hidden }
+  @media (prefers-reduced-motion: reduce) { .cid-scene canvas { transition: none } }
+</style>
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body data-page="project" class="project-page">
+
+<a class="back-link" href="/collabs" aria-label="Retour aux collabs"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M21 7H1.5M7.5 1L1.5 7l6 6"/></svg></a>
+<button class="search-toggle" type="button" aria-label="Rechercher" aria-expanded="false" aria-controls="search-panel"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.6" cy="7.6" r="6.6"/><path d="M12.4 12.4l4.7 4.7"/></svg></button>
+<a class="contact-icon" href="/contact" aria-label="Contact"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="1.5"/><path d="M1.8 2l10.2 8 10.2-8"/></svg></a>
+<button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="side-nav"><span></span><span></span></button>
+<nav class="side-nav" id="side-nav" aria-label="Menu">
+  <a href="/">Accueil</a>
+  <a href="/collabs" class="active" aria-current="page">Collabs</a>
+  <a href="/background">Background</a>
+  <a href="/contact">Contact</a>
+  <a class="nav-compte" href="/background">Compte</a>
+</nav>
+<a class="profil-icon" href="/background" aria-label="Profil : mon parcours"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="5" r="4"/><path d="M1 17c.4-3.9 3.6-6 8-6s7.6 2.1 8 6"/></svg></a>
+
+<main data-recherche="La Cidrerie de la Baleine" data-lieu="Collabs" data-alias="cidrerie, baleine, bts, xforms" data-mots="pommes jus de pommes interface tactile ihm langage c raspberry pi projet scolaire lycée vauban brest plabennec">
+  <header class="project-head cid-head">
+    <h1 class="sr-only">La Cidrerie de la Baleine</h1>
+    <button class="cid-lancer" type="button" aria-label="Ouvrir l’interface en plein écran"><img src="/img/logo-cidrerie.svg?v=1" width="433" height="361" alt=""></button>
+    <p class="cid-texte" aria-hidden="true">Cliquer pour mettre en plein écran</p>
+  </header>
+</main>
+
+<div class="cid-scene" id="cid-scene" role="dialog" aria-modal="true" aria-label="Interface de la Cidrerie de la Baleine" hidden>
+  <canvas role="img" aria-label="Écran tactile de la cidrerie : récolte, remplissage des bouteilles, pasteurisation et administration"></canvas>
+  <button class="cid-fermer" type="button" aria-label="Fermer l’interface"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16"/></svg></button>
+</div>
+
+<footer class="site-footer">
+  <section class="sf-projet" id="projet" aria-label="À propos du projet" data-recherche="Le projet" data-mots="xforms sqlite raspberry pi langage c brief contexte outils logiciels">
+    <h2 class="sf-titre">Le projet</h2>
+    <dl class="sf-blocs">
+      <div><dt>Pourquoi</dt><dd>À Plabennec, les bénévoles de la Cidrerie de la Baleine transforment des surplus de pommes en jus. Un travail manuel, difficile à suivre, du sac récolté jusqu’à la bouteille.</dd></div>
+      <div><dt>La démarche</dt><dd>Projet de fin de BTS, mené en équipe au lycée Vauban, à Brest. Ma part : l’interface tactile. Déclarer une récolte, compter les bouteilles, surveiller la pasteurisation, gérer les campagnes.</dd></div>
+      <div><dt>Technologies</dt><dd>Langage C, XForms et SQLite, sur un Raspberry Pi. Cette version web reprend les écrans d’origine ; la carte électronique est simulée.</dd></div>
+    </dl>
+  </section>
+  <ul class="sf-contact">
+    <li><a href="https://www.instagram.com/corentin.ribezzo/" target="_blank" rel="noopener">@corentin.ribezzo</a></li>
+    <li><a href="https://www.linkedin.com/in/corentinribezzo/" target="_blank" rel="noopener">in/corentinribezzo</a></li>
+    <li><a href="mailto:contact@corentinribezzo.fr">contact@corentinribezzo.fr</a></li>
+  </ul>
+  <ul class="sf-legal">
+    <li><a href="/confidentialite">Politique de confidentialité</a></li>
+    <li><a href="/mentions-legales">Mentions légales</a></li>
+  </ul>
+  <div class="sf-logo" aria-hidden="true"><img src="/img/logo-cr.png" alt="" width="700" height="386" loading="lazy" decoding="async"></div>
+</footer>
+
+<script src="/js/main.js?v=20261226m"></script>
+<script src="/js/recherche.js?v=45" defer></script>
+<script src="/js/cidrerie.js?v=1"></script>
+<script>
+(() => {
+  const r = document.documentElement, img = document.querySelector('.cid-lancer img'), b = document.querySelector('.cid-lancer'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (matchMedia('(hover: none)').matches) document.querySelector('.cid-texte').textContent = 'Toucher pour mettre en plein écran';
+  b.addEventListener('click', () => { if (!document.body.matches('.menu-open, .search-open')) Cidrerie.lancer(); });
+  // même zoom d'ouverture que cr. : les pommes partent du carré touché et rejoignent le centre ; textes et icônes ensuite
+  Promise.race([img.decode().catch(() => {}), new Promise(ok => setTimeout(ok, 1500))]).then(async () => {
+    r.classList.add('cr-zoome'); r.classList.remove('cr-ouvre');
+    if (!calme) {
+      const d = window.crDepart, q = img.getBoundingClientRect();
+      const zoom = img.animate([{ transform: d ? `translate(${d[0] + d[2] / 2 - q.left - q.width / 2}px, ${d[1] + d[3] / 2 - q.top - q.height / 2}px) scale(${d[2] / q.width})` : 'scale(.4)' }, { transform: 'none' }], { duration: 1000, easing: 'cubic-bezier(.5, 0, .1, 1)', fill: 'backwards' });
+      if (!d) img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out', fill: 'backwards' });
+      await zoom.finished.catch(() => {});
+    }
+    r.classList.remove('cr-zoome');
+    if (!calme) document.querySelectorAll('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .profil-icon, .cid-texte').forEach(e => e.animate([{ opacity: 0 }, { opacity: getComputedStyle(e).opacity }], { duration: 500, easing: 'ease-out' }));
+  });
+  // retour par le bouton « précédent » : la page repart du début
+  addEventListener('pageshow', e => { if (e.persisted) location.replace(location.href); });
+})();
+</script>
+</body>
+</html>
