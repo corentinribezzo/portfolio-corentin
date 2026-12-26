@@ -893,13 +893,23 @@ const crZoom = u => {
     allerVue(window.crVue, true);
   }, { once: true });
   setup();
-  // la visite est en place : on retire l'écran d'ouverture (même logo, au même endroit), puis les icônes et le texte arrivent en fondu
+  // ouverture : écran noir le temps que la visite se mette en place, puis le logo de la visite lui-même zoome, déjà centré
+  // (un seul logo du début à la fin : rien ne peut sauter) ; les icônes et le texte n'arrivent qu'une fois le zoom terminé
   if (root.classList.contains('cr-ouvre')) {
     const logo = head.querySelector('img');
-    const zoom = root.getAnimations?.({ subtree: true }).find(a => a.animationName === 'cr-zoom');   // on attend la fin du zoom (un toucher le termine)
-    const touche = new Promise(ok => ['pointerdown', 'wheel', 'keydown'].forEach(g => addEventListener(g, ok, { once: true, passive: true, capture: true })));
-    Promise.race([Promise.all([logo?.decode?.().catch(() => {}), zoom && new Promise(ok => setTimeout(ok, Math.max(0, 900 - (zoom.currentTime || 0))))]), touche, new Promise(ok => setTimeout(ok, 2000))]).then(() => {
-      root.classList.remove('cr-ouvre'); dispatchEvent(new Event('cr:ouvert'));
+    Promise.race([logo?.decode?.().catch(() => {}), new Promise(ok => setTimeout(ok, 1500))]).then(async () => {
+      root.classList.add('cr-zoome'); root.classList.remove('cr-ouvre');
+      if (logo?.animate && !reduce.matches) {
+        const o = { duration: 1000, easing: 'cubic-bezier(.3, 0, .1, 1)', fill: 'backwards' };
+        const zoom = logo.animate([{ transform: 'scale(.4)' }, { transform: 'none' }], o);
+        logo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out', fill: 'backwards' });
+        const finir = () => zoom.finish();                       // un toucher termine le zoom : la visite démarre aussitôt
+        const gestes = ['pointerdown', 'wheel', 'keydown'];
+        gestes.forEach(g => addEventListener(g, finir, { passive: true, capture: true }));
+        await zoom.finished.catch(() => {});
+        gestes.forEach(g => removeEventListener(g, finir, { capture: true }));
+      }
+      root.classList.remove('cr-zoome'); dispatchEvent(new Event('cr:ouvert'));
       if (reduce.matches) return;
       document.querySelectorAll('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .profil-icon, .cr-start').forEach(el => {
         el.animate([{ opacity: 0 }, { opacity: getComputedStyle(el).opacity }], { duration: 500, easing: 'ease-out' });

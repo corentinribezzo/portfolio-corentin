@@ -936,10 +936,6 @@ document.querySelectorAll('.cf-themes').forEach(g => {
       const souffle = logo.animate([{ opacity: 1 }, { opacity: .35 }, { opacity: 1 }], { duration: 1200, delay: 250, iterations: Infinity, easing: 'ease-in-out' });
       await Promise.race([charger(), new Promise(ok => setTimeout(ok, 5000))]);
       souffle.cancel();
-      // place et taille du logo dans le carré : le zoom de la page cr. part de là
-      const g = logo.getBoundingClientRect(), W = innerWidth, borne = (a, x, b) => Math.max(a, Math.min(x, b)), pad = borne(16, W * .016, 28);
-      const plein = .28 * (W < 821 ? W - 2 * pad : Math.min(innerHeight - 2 * pad - 28 - 1.3 * borne(15, W * .0145, 22), W - 2 * borne(170, W * .13, 230)));
-      try { sessionStorage.setItem('cr-zoom', [g.left + g.width / 2, g.top + g.height / 2, g.width / plein].join()); } catch (err) {}
       location.href = a.href;
     });
   });

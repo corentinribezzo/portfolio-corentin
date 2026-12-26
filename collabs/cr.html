@@ -16,9 +16,9 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 <script>/* Adresse avec une vue (/collabs/cr#procede) : c'est la visite (cr-aimant.js) qui s'y place ; sans le # dans l'adresse, le navigateur ne fait pas défiler la page de son côté */crVue=decodeURIComponent(location.hash.slice(1));if(crVue)history.replaceState(null,"",location.pathname+location.search)</script>
 <link rel="preload" href="/img/logo-cr.png?v=1796945137" as="image">
 <script>/* Ouverture : fond noir et logo à sa place dès la première image, le temps que la visite s'installe (retiré par cr-aimant.js) */
-(function(){var r=document.documentElement,e=0,z;try{z=sessionStorage.getItem("cr-zoom");sessionStorage.removeItem("cr-zoom")}catch(_){}try{if(performance.getEntriesByType("navigation")[0].type==="reload")e=+sessionStorage.getItem("cr-etape")}catch(_){}
-if(window.crVue||e)return;r.classList.add("cr-ouvre");if(z){z=z.split(",");r.style.setProperty("--zx",z[0]+"px");r.style.setProperty("--zy",z[1]+"px");r.style.setProperty("--zs",z[2])}if(innerWidth<821)document.querySelector('meta[name="theme-color"]').content="#000000";setTimeout(function(){if(r.classList.contains("cr-ouvre")){r.classList.remove("cr-ouvre");dispatchEvent(new Event("cr:ouvert"))}},5000)})()</script>
-<link rel="stylesheet" href="/css/style.css?v=20261226c">
+(function(){var r=document.documentElement,e=0;try{if(performance.getEntriesByType("navigation")[0].type==="reload")e=+sessionStorage.getItem("cr-etape")}catch(_){}
+if(window.crVue||e)return;r.classList.add("cr-ouvre");if(innerWidth<821)document.querySelector('meta[name="theme-color"]').content="#000000";setTimeout(function(){if(r.classList.contains("cr-ouvre")){r.classList.remove("cr-ouvre");dispatchEvent(new Event("cr:ouvert"))}},5000)})()</script>
+<link rel="stylesheet" href="/css/style.css?v=20261226k">
 <!-- CSS -->
 <style>
   /* carré de marque : noir, logo blanc (mode sombre : déjà un carré sombre au logo blanc, inchangé) */
@@ -510,7 +510,7 @@ if(window.crVue||e)return;r.classList.add("cr-ouvre");if(z){z=z.split(",");r.sty
      (dans la partie visible). Plus d'agrandissement du carré ; les déclinaisons du logo défilent seules (1 s chacune),
      puis le zoom dans le point vert. Plus de texte invitant à toucher le carré : la visite démarre d'elle-même. */
   html.cr-pin [data-panel="cr"] > .cr-head { background: #000 !important }
-  html.cr-pin body.project-page .cr-head .project-grid { position: absolute !important; inset: 0 !important; width: auto !important; margin: 0 !important; display: block !important }
+  html.cr-pin body.project-page .cr-head .project-grid { position: absolute !important; inset: 0 !important; width: auto !important; max-width: none !important; margin: 0 !important; display: block !important }
   html.cr-pin body.project-page .cr-head .project-tile--cr { position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important;
     aspect-ratio: auto !important; translate: none !important; border: 0 !important; background: #000 !important; cursor: pointer;
     display: grid !important; place-items: center !important; padding: 0 0 var(--crBleed, 0px) 0 !important; box-sizing: border-box }
@@ -700,10 +700,10 @@ if(window.crVue||e)return;r.classList.add("cr-ouvre");if(z){z=z.split(",");r.sty
 </footer>
 
 
-<script src="/js/main.js?v=20261226c"></script>
+<script src="/js/main.js?v=20261226k"></script>
 <script src="/js/recherche.js?v=45" defer></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220e"></script>
-<script src="/js/cr-aimant.js?v=120" defer></script>
+<script src="/js/cr-aimant.js?v=121" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=33"></script>
 </body>
 </html>

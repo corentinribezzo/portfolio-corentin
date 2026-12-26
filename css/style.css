@@ -1579,14 +1579,9 @@ body:not(.search-open) :is(.search-panel,.search-fond,.search-form,.search-rien,
 html[data-theme=light]:not(.cr-pin) .tirer-ligne{--texte-ligne:#000}
 .tirer-ligne.pret{background:#00E476}
 .tirer-ligne.fin{transition:transform .25s var(--ease)}
-/* ===== Ouverture de cr. : tout l'écran est noir d'un coup (barre d'état et bas de l'écran compris), logo déjà à sa place ===== */
-html.cr-ouvre{--logo-plein:calc((100vw - 2 * var(--pad)) * .28)}   /* = taille du logo sur la première vue de cr. */
-@media (min-width:821px){ html.cr-ouvre{--logo-plein:calc(min(100vh - 2 * var(--pad) - 28px - 1.3 * clamp(15px,1.45vw,22px),100vw - 2 * clamp(170px,13vw,230px)) * .28)} }
+/* ===== Ouverture de cr. : tout l'écran est noir d'un coup (barre d'état et bas de l'écran compris), puis le logo zoome au centre (cr-aimant.js) ===== */
 html.cr-ouvre,html.cr-ouvre body{background:#000!important}
 html.cr-ouvre body>*{visibility:hidden!important}
 html.cr-ouvre body::before,html.cr-ouvre .sb-tint{background:#000!important;transition:none!important}
-html.cr-ouvre::after{content:"";position:absolute;top:0;left:0;right:0;height:100vh;height:100lvh;background:url(/img/logo-cr.png?v=1796945137) center/var(--logo-plein) auto no-repeat;z-index:2147483000;will-change:transform;animation:cr-zoom .9s cubic-bezier(.5,0,.1,1) both}
-/* zoom : le logo part de sa place dans le carré touché (ou du centre, en plus petit) et grandit jusqu'à sa taille finale */
-@keyframes cr-zoom{from{transform:translate(calc(var(--zx,50vw) - 50vw),calc(var(--zy,50vh) - 50vh)) scale(var(--zs,.45));transform:translate(calc(var(--zx,50vw) - 50vw),calc(var(--zy,50lvh) - 50lvh)) scale(var(--zs,.45))}to{transform:none}}
-@media (prefers-reduced-motion:reduce){html.cr-ouvre::after{animation:none}}
+html.cr-zoome :is(.side-nav,.menu-toggle,.back-link,.contact-icon,.search-toggle,.profil-icon,.cr-start){opacity:0!important;transition:none!important}
 a.project-tile--cr{-webkit-tap-highlight-color:transparent}
