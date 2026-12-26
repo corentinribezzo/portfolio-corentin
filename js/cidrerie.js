@@ -342,7 +342,8 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
     ouvert = false; plein = false; clearInterval(horloge); clearTimeout(repete); appui = menu = clavier = null; actif = null; souris = null;
     scene.hidden = true; scene.classList.remove('pret'); tete.classList.remove('joue'); document.documentElement.classList.remove('cid-joue');
     if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-    avant?.focus?.({ preventScroll: true });
+    // le bouton des pommes reprend le clavier, sans dessiner son cadre (Échap compte comme une touche : le navigateur l'afficherait)
+    if (avant && avant !== document.body) { avant.classList.add('sans-cadre'); avant.addEventListener('blur', e => e.target.classList.remove('sans-cadre'), { once: true }); avant.focus({ preventScroll: true }); }
   }
   croix.addEventListener('click', fermer);
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, () => { if (plein && !document.fullscreenElement && !document.webkitFullscreenElement) fermer(); }));

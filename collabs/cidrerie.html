@@ -28,7 +28,7 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
   .project-page .project-head.cid-head { position: relative; display: grid; place-items: center; box-sizing: border-box; padding: 0 !important; margin: 0 !important; min-height: 100vh !important; min-height: 100svh !important; background: #000; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
   .cid-lancer { display: grid; place-items: center; width: 100%; height: 100%; position: absolute; inset: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent }
   .cid-lancer:focus { outline: none }
-  .cid-lancer:focus-visible img { outline: 1px solid #fff; outline-offset: 24px }
+  .cid-lancer:focus-visible:not(.sans-cadre) img { outline: 1px solid #fff; outline-offset: 24px }
   .cid-lancer img { display: block; width: clamp(150px, 19vw, 34vh); height: auto }
   .cid-texte { position: absolute; left: 0; right: 0; bottom: calc(var(--pad, 16px) + 12px + env(safe-area-inset-bottom, 0px)); margin: 0; text-align: center; color: #fff; font-size: 14px; line-height: 1; letter-spacing: 0; pointer-events: none }
   .project-page .site-footer { background: #000 }
@@ -145,7 +145,7 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
 
 <script src="/js/main.js?v=20261226m"></script>
 <script src="/js/recherche.js?v=45" defer></script>
-<script src="/js/cidrerie.js?v=4"></script>
+<script src="/js/cidrerie.js?v=5"></script>
 <script>
 (() => {
   const r = document.documentElement, img = document.querySelector('.cid-lancer img'), b = document.querySelector('.cid-lancer'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
