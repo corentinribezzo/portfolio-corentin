@@ -582,6 +582,25 @@ if(window.crVue||e)return;r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.
   /* menu de description : à la fermeture, il disparaît instantanément (plus de glissement vers la droite) */
   .cr-panneau:not(.is-open) { transition: none !important }
   .cr-procede-carre--icone svg { width: 46%; height: auto; display: block }   /* étape Web : icône de code « </> » */
+  /* Écran de départ, comme sur la Cidrerie de la Baleine : la page défile du logo au texte du projet (visite repliée, voir cr-aimant.js) */
+  html.cr-pin.cr-repos body.project-page [data-panel="cr"] { height: 100vh !important; height: 100svh !important; overflow: hidden; overflow: clip }
+  html.cr-pin.cr-repos .cr-start { display: block !important; position: absolute; bottom: auto !important; top: calc(100vh - var(--pad, 16px) - 26px) !important; top: calc(100svh - var(--pad, 16px) - 26px - env(safe-area-inset-bottom, 0px)) !important; color: #fff !important }
+  html.cr-pin.cr-repos body.project-page [data-panel="cr"] > .cr-head { position: absolute !important; left: 0; right: 0 }   /* le logo défile avec la page */
+  html.cr-repos .cr-nav { display: none !important }
+  /* pied de page : noir, comme l'écran de départ ; le projet en deux colonnes égales */
+  html body.project-page .site-footer { --bg: #000; --fg: #fff; background: #000; color: #fff !important }
+  html body.project-page .site-footer .sf-logo img { filter: none }
+  .cid-projet { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vw }
+  .cid-colonne p { margin: 0; text-wrap: pretty }
+  @media (min-width: 821px) { .cid-projet { padding-bottom: 28px } }
+  @media (max-width: 820px) { .cid-projet { grid-template-columns: 1fr; gap: 2.2em } }
+  /* barre de défilement, sur le côté : elle montre qu'il y a une suite sous les pommes */
+  .cid-barre { position: fixed; top: 0; right: 0; bottom: 0; width: 22px; z-index: 40; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent }
+  .cid-barre span { position: absolute; top: 0; right: 0; width: 6px; background: #fff; will-change: transform }
+  .cid-barre[hidden], body:is(.menu-open, .search-open) .cid-barre { display: none }
+  html:not(.cr-repos) .cid-barre { display: none }
+  html.cr-zoome .cid-barre { opacity: 0 }
+  @media (max-width: 820px) { .cid-barre { top: var(--sat, 0px); width: 14px } .cid-barre span { width: 4px } }
   @keyframes cr-fondu { from { opacity: 0 } to { opacity: 1 } }
 </style>
 
@@ -690,14 +709,16 @@ if(window.crVue||e)return;r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.
   </section>
 </main>
 
+<div class="cid-barre" aria-hidden="true"><span></span></div>
+
 <footer class="site-footer">
-  <section class="sf-projet" id="projet" aria-label="À propos du projet" data-recherche="Le projet" data-mots="figma blender github vercel ia brief contexte outils logiciels">
-    <h2 class="sf-titre">Le projet</h2>
-    <dl class="sf-blocs">
-      <div><dt>Pourquoi</dt><dd>Une marque qui me représente. Pas un nom écrit en grand, mais une idée : qu’on comprenne tout de suite, qu’on ait plaisir à regarder, et qui reste. Deux initiales et un carré suffisent à la porter.</dd></div>
-      <div><dt>La démarche</dt><dd>Pas de client, une question : comment se représenter sans se mettre en avant ? Rendre une idée lisible par tous, agréable, puis la faire vivre hors de l’écran, sur un t-shirt et une carte de visite.</dd></div>
-      <div><dt>Technologies</dt><dd>Figma, Blender, GitHub, Vercel et IA générative. Derrière, une réflexion UX approfondie, de la charte jusqu’à cette visite.</dd></div>
-    </dl>
+  <section class="sf-projet cid-projet" id="projet" aria-label="À propos du projet" data-recherche="Le projet" data-mots="pourquoi démarche technologies figma illustrator blender github vercel ia brief contexte outils logiciels">
+    <div class="cid-colonne">
+      <p>Avant d’être un logo, cr. est une question. Comment se représenter sans se mettre en avant ? Il n’y avait cette fois ni client ni brief, seulement l’envie d’une marque qui me ressemble. Plutôt qu’un nom écrit en grand, j’ai donc cherché une idée, que l’on comprenne tout de suite, que l’on ait plaisir à regarder, et qui reste. Deux initiales et un carré suffisent à la porter. Cependant, une marque ne vit pas seulement à l’écran. Elle s’est alors posée sur un t-shirt, puis sur une carte de visite, sans rien perdre de sa sobriété.</p>
+    </div>
+    <div class="cid-colonne">
+      <p>Figma a accompagné toute la réflexion, de la charte jusqu’à cette visite. Le t-shirt, lui, part d’un patron à plat, obtenu avec une IA générative, puis vectorisé dans Illustrator afin que chaque couleur reste réglable. Blender lui donne ensuite son volume. Cependant, un objet en trois dimensions pèse lourd, surtout sur un téléphone. Les formes sont donc devenues des images, prises angle par angle, et l’œil y voit néanmoins du relief. Le site, enfin, est écrit en HTML, CSS et JavaScript, sans framework. Le code est conservé sur GitHub, tandis que Vercel met chaque modification en ligne.</p>
+    </div>
   </section>
   <ul class="sf-contact">
     <li><a href="https://www.instagram.com/corentin.ribezzo/" target="_blank" rel="noopener">@corentin.ribezzo</a></li>
@@ -715,7 +736,31 @@ if(window.crVue||e)return;r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.
 <script src="/js/main.js?v=20261226m"></script>
 <script src="/js/recherche.js?v=45" defer></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220e"></script>
-<script src="/js/cr-aimant.js?v=124" defer></script>
+<script src="/js/cr-aimant.js?v=125" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=33"></script>
+<script>
+(() => {
+  const r = document.documentElement;
+  // barre de défilement : suit la page, se tire à la souris ou au doigt, et un clic sur la piste y mène
+  const barre = document.querySelector('.cid-barre'), pouce = barre.firstElementChild;
+  let prise = null, h = 0;
+  const course = () => r.scrollHeight - innerHeight;
+  const suivre = () => {
+    const c = course(), H = barre.clientHeight || innerHeight;
+    barre.hidden = c < 2; h = Math.max(40, H * innerHeight / r.scrollHeight);
+    pouce.style.height = h + 'px'; pouce.style.transform = `translateY(${Math.max(0, Math.min(1, scrollY / c)) * (H - h)}px)`;
+  };
+  const tirer = y => { const b = barre.getBoundingClientRect(); scrollTo({ top: (y - b.top - prise) / (b.height - h) * course(), behavior: 'instant' }); };
+  barre.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    e.preventDefault(); e.stopPropagation(); barre.setPointerCapture(e.pointerId);
+    const q = pouce.getBoundingClientRect(); prise = e.clientY >= q.top && e.clientY <= q.bottom ? e.clientY - q.top : h / 2; tirer(e.clientY);
+  });
+  barre.addEventListener('pointermove', e => { if (prise !== null) tirer(e.clientY); });
+  ['pointerup', 'pointercancel'].forEach(n => barre.addEventListener(n, () => { prise = null; }));
+  addEventListener('scroll', suivre, { passive: true }); addEventListener('resize', suivre); new ResizeObserver(suivre).observe(document.body); suivre();
+  new MutationObserver(suivre).observe(r, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
 </body>
 </html>

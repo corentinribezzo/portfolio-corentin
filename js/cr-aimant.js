@@ -46,9 +46,18 @@ const crZoom = u => {
   let VU = 0, vueCourante = null;
   const virt = () => root.classList.contains('cr-virt');
   const Y = () => scrollY - (window.cale || 0);                  // cale : app Google déjà décalée, voir main.js (0 partout ailleurs)
-  const sy = () => !virt() ? scrollY : start + (Y() > .5 ? (stops - 1) * step + Y() : VU * step);
+  // Au repos (écran de départ) : la visite est repliée sur sa première vue et la page défile normalement, du logo au texte
+  // du projet, comme sur la Cidrerie de la Baleine. Un clic sur le logo la déplie et la démarre ; revenir au tout début la replie.
+  let repos = false, depart = false;
+  const replier = on => { repos = on; root.classList.toggle('cr-repos', on); };
+  const sy = () => repos ? start : !virt() ? scrollY : start + (Y() > .5 ? (stops - 1) * step + Y() : VU * step);
   const pied = on => root.classList.toggle('cr-pied', on);
   function st(top) {
+    if (repos) {
+      if (top <= start + .5) { scrollTo({ top: 0, behavior: 'instant' }); return; }
+      if (virt() && Y() > .5) scrollTo({ top: 0, behavior: 'instant' });
+      replier(false); depart = true;
+    }
     if (!virt()) { scrollTo({ top, behavior: 'instant' }); return; }
     const last = (stops - 1) * step, y = top - start;
     if (y <= last + .5) {
@@ -132,6 +141,8 @@ const crZoom = u => {
   }
 
   function setup() {
+    const auRepos = repos && scrollY;                                  // mesures prises visite dépliée, puis on revient au même endroit
+    replier(false);
     if (head.parentNode !== panel) panel.prepend(head);                // le carré de marque devient la première vue
     root.classList.add('cr-pin');
     const wasVirt = virt(), wasY = wasVirt ? VU : null;
@@ -175,7 +186,9 @@ const crZoom = u => {
     start = panel.getBoundingClientRect().top + scrollY - top;   /* position réelle (document) */
     defile.delete(head); // Recaler le logo et son point après un changement de format.
     if (wasVirt && !virt()) scrollTo({ top: start + wasY * step, behavior: 'instant' });
+    if (auRepos !== false) { if (scrollY) scrollTo({ top: 0, behavior: 'instant' }); depart = false; }
     paint();
+    if (auRepos && repos) scrollTo({ top: auRepos, behavior: 'instant' });
   }
 
   // vue j (j ≥ 1) : se dévoile entre start + (j-1)·step et start + j·step
@@ -196,8 +209,9 @@ const crZoom = u => {
 
   function paint() {
     frame = 0;
-    if (!layers.length) return;
+    if (!layers.length || repos) return;
     const y = sy() - start;
+    if (y > step * .5) depart = false;
     // vue affichée (pour adapter le menu à son fond) : la dernière dévoilée à plus de moitié
     let vue = layers[0];
     layers.forEach((el, j) => {
@@ -281,13 +295,14 @@ const crZoom = u => {
       el.style.visibility = p > 0 ? '' : 'hidden';                     // une vue pas encore dévoilée ne capte rien
       if (p >= 0.6 && !shown.has(el)) { shown.add(el); el.dispatchEvent(new CustomEvent('cr:vue', { bubbles: true })); }
     });
+    if (y <= .5 && !depart) replier(true);
   }
 
   // Ordinateur seulement : sur mobile, c'est l'accroche native du défilement qui pose la page sur chaque vue
   // Aimant : il va toujours dans le sens du dernier défilement (jamais de retour en arrière non voulu)
   let lastDir = 1;
   function settle() {
-    if (!layers.length || touching || performance.now() < until || document.body.matches(desk.matches ? '.menu-open' : '.menu-open, .search-open')) return;
+    if (!layers.length || repos || touching || performance.now() < until || document.body.matches(desk.matches ? '.menu-open' : '.menu-open, .search-open')) return;
     const y = sy() - start;
     const zone = free.find(([a, b]) => y > a * step + 2 && y < b * step - 2);
     if (zone) {
@@ -445,7 +460,7 @@ const crZoom = u => {
   let steadyRun = 0, lastT = 0, lastD = 0, lockMin = 0, lockAt = 0, locked = false, acc = 0, notch = false;
   const lock = (from, extra = 0) => { lockMin = from + extra + 350; lockAt = from + extra; locked = true; };
   addEventListener('wheel', e => {
-    if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    if (repos || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
     const dir = Math.sign(e.deltaY);
     if (!dir || !layers.length || document.body.classList.contains('menu-open')) return;
     // recherche ouverte : la molette fait défiler ses suggestions, ou la referme, sans toucher à la visite
@@ -512,6 +527,10 @@ const crZoom = u => {
     if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
     const map = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 };
     const dir = map[e.key];
+    if (repos) {                                                 // au repos, ↓ et Espace font défiler la page ; → ou Entrée démarrent la visite
+      if ((e.key === 'ArrowRight' || (e.key === 'Enter' && e.target === document.body)) && !document.body.matches('.menu-open, .search-open')) { e.preventDefault(); demarrer(); }
+      return;
+    }
     if (!dir) return;
     if (introRunning || (introNeedsGesture && (e.repeat || performance.now() < until))) {
       e.preventDefault();
@@ -642,13 +661,20 @@ const crZoom = u => {
   // Plus de boutons de navigation : un clic (ordinateur) ou un toucher (mobile) n'importe où sur la visite passe à la
   // suite ; sur mobile, glisser vers le haut / la gauche = suivant, vers le bas / la droite = précédent ; au clavier,
   // les flèches. Le clic part dès l'appui de la souris ; au doigt, au relâchement (pour distinguer toucher et glissé).
-  const horsVisite = t => t.closest?.('.side-nav, .menu-toggle, .back-link, .contact-icon, .profil-icon, .search-toggle, .search-panel, .site-footer, a, button, input, label, select, textarea, .cr-panneau, .cr-panneau-btn, .cr-panneau-cadre');
-  const dansVisite = () => layers.length && Y() <= .5 + (virt() ? 0 : 1e9) && sy() - start <= (stops - 1) * step + 2
+  const horsVisite = t => t.closest?.('.side-nav, .menu-toggle, .back-link, .contact-icon, .profil-icon, .search-toggle, .search-panel, .site-footer, .cid-barre, a, button, input, label, select, textarea, .cr-panneau, .cr-panneau-btn, .cr-panneau-cadre');
+  const dansVisite = () => layers.length && (repos || Y() <= .5 + (virt() ? 0 : 1e9)) && sy() - start <= (stops - 1) * step + 2
     && !document.body.matches('.menu-open, .search-open')   /* recherche ouverte : ce clic ne fait que la fermer */ && !panel2.classList.contains('is-open') && performance.now() - fermeAt > 700
     && performance.now() - (window.Recherche?.fermeeA ?? -1e9) > 700;          // ce toucher vient de refermer la recherche
+  // départ : si la page a un peu défilé, elle remonte d'abord jusqu'au logo
+  function demarrer() {
+    if (scrollY < 3 || reduce.matches) { navGo(1); return; }
+    scrollTo({ top: 0, behavior: 'smooth' });
+    const t = performance.now(), f = () => scrollY < 3 ? navGo(1) : performance.now() - t < 1500 && requestAnimationFrame(f);
+    f();
+  }
   document.addEventListener('pointerdown', e => {
     if (e.pointerType === 'touch' || e.button || !dansVisite() || horsVisite(e.target)) return;
-    e.preventDefault(); navGo(1);
+    e.preventDefault(); repos ? demarrer() : navGo(1);
   }, true);
   let tx0 = 0, ty0 = 0, tt0 = 0, tCible = null, auBord = 0;
   document.addEventListener('touchstart', e => { const t = e.touches[0]; tx0 = t.clientX; ty0 = t.clientY; tt0 = performance.now(); tCible = e.target;
@@ -656,7 +682,8 @@ const crZoom = u => {
   document.addEventListener('touchend', e => {
     const t = e.changedTouches[0]; if (!t || e.touches.length || !tCible || horsVisite(tCible) || !dansVisite()) return;
     const dx = t.clientX - tx0, dy = t.clientY - ty0, ax = Math.abs(dx), ay = Math.abs(dy);
-    if (ax < 12 && ay < 12 && performance.now() - tt0 < 600) { e.preventDefault(); navGo(1); return; }   // toucher
+    if (ax < 12 && ay < 12 && performance.now() - tt0 < 600) { e.preventDefault(); repos ? demarrer() : navGo(1); return; }   // toucher
+    if (repos) { if (ax > ay && ax >= 40 && dx < 0) demarrer(); return; }   // au repos, le doigt fait défiler la page
     if (Math.max(ax, ay) < 40) return;
     // « Le procédé » : le glissé fait défiler son contenu ; déjà en bas, il mène au pied de page, déjà en haut, à la vue précédente
     if (ay >= ax && tCible.closest?.('#procede') && defileur(tCible, 0)) { if (auBord && auBord === (dy < 0 ? 1 : -1)) navGo(auBord); return; }
@@ -827,7 +854,7 @@ const crZoom = u => {
   let touchY0 = 0;
   addEventListener('touchstart', e => { touchY0 = e.touches?.[0]?.clientY || 0; }, { passive: true });
   addEventListener('touchmove', e => {
-    if (desk.matches || !layers.length || e.target.closest?.('.cr-nav, .site-footer, nav, .menu, .search-panel, [role=dialog]')) return;
+    if (repos || desk.matches || !layers.length || e.target.closest?.('.cr-nav, .site-footer, nav, .menu, .search-panel, [role=dialog]')) return;
     const y = sy() - start, last = (stops - 1) * step, down = (e.touches?.[0]?.clientY || 0) > touchY0;
     // sur le carré de marque (tout en haut), tirer vers le bas reste possible : actualisation de la page
     if (y < 2 && down) return;
@@ -843,6 +870,7 @@ const crZoom = u => {
 
   const later = () => { clearTimeout(timer); timer = setTimeout(settle, 170); };
   addEventListener('scroll', () => {
+    if (repos) return;
     if (virt()) { if (Y() > .5) pied(true); else if (!touching) pied(false); }
     if (!frame) frame = requestAnimationFrame(paint);
     if (performance.now() >= until) later();
@@ -881,8 +909,12 @@ const crZoom = u => {
     root.classList.remove('cr-glisse');
     if (panel2.classList.contains('is-open')) setPanel(false);
     until = performance.now() + 200;
-    st(start + (pp ? stops - 1 : pos[j]) * step);
-    if (pp) { if (virt()) pied(true); pp.scrollIntoView({ behavior: 'instant', block: 'start' }); }
+    if (pp || !j) {                                              // le départ, ou le texte du projet juste en dessous
+      depart = false; st(start);
+      if (pp) pp.scrollIntoView({ behavior: 'instant', block: 'start' });
+      return true;
+    }
+    st(start + pos[j] * step);
     return true;
   }
   addEventListener('recherche:aller', e => { if (allerVue(e.detail)) e.preventDefault(); });
@@ -922,7 +954,7 @@ const crZoom = u => {
       }
       root.classList.remove('cr-zoome'); dispatchEvent(new Event('cr:ouvert'));
       if (reduce.matches) return;
-      document.querySelectorAll('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .profil-icon, .cr-start').forEach(el => {
+      document.querySelectorAll('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .profil-icon, .cr-start, .cid-barre').forEach(el => {
         el.animate([{ opacity: 0 }, { opacity: getComputedStyle(el).opacity }], { duration: 500, easing: 'ease-out' });
       });
     });
