@@ -181,14 +181,15 @@ const crZoom = u => {
   // vue j (j ≥ 1) : se dévoile entre start + (j-1)·step et start + j·step
   let procedurePhase = 'away';
   function positionProcedure(el, progress) {
-    if (desk.matches) return;
-    const phase = progress <= 0 ? 'away'                       // dernière vue : en remontant du pied de page, on la retrouve où on l'a laissée
+    // cachée par le pied de page : elle est remise en haut sans que ça se voie, pour qu'on la retrouve toujours au début
+    const cachee = progress > 1.2 && document.querySelector('.site-footer')?.getBoundingClientRect().top <= innerHeight * .2;
+    const phase = progress <= 0 || cachee ? 'away'
       : progress < .999 ? 'entering' : 'reading';
     if (phase === procedurePhase) return;
     const previous = procedurePhase;
     procedurePhase = phase;
     // Réinitialiser la liste avant le glissement puis à l'arrivée, jamais pendant la lecture.
-    if (phase === 'reading' || (phase === 'entering' && previous === 'away')) {
+    if (phase === 'reading' || phase === 'away' || (phase === 'entering' && previous === 'away')) {
       el.scrollTop = 0;
     }
   }
