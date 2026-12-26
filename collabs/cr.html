@@ -128,7 +128,7 @@ if(window.crVue||e)return;r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.
   .cr-panneau-btn.is-open { background: transparent !important; color: #fff !important }
   /* ordinateur, menu fermé : un simple carré noir, haut comme les icônes de gauche (18 px), sur leur ligne et à la marge de droite ; ouvert : une croix à la même place */
   @media (min-width: 821px) {
-    .cr-panneau-btn { top: 24px; width: 18px; height: 18px }
+    .cr-panneau-btn { top: 24px; width: 18px; height: 18px; transition: none }   /* au clic, le carré disparaît d'un coup, la croix prend sa place */
     .cr-panneau-btn::after { content: ""; position: absolute; inset: -13px }
     .cr-panneau-btn svg { display: none; width: 24px; height: 24px; flex: none; stroke-width: 1.4 }
     .cr-panneau-btn.is-open svg { display: block }
