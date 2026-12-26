@@ -126,17 +126,17 @@ if(window.crVue||e)return;r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.
   .cr-panneau-btn { transition: background-color .3s, color .3s, transform .45s cubic-bezier(.65, 0, .35, 1) }
   /* ordinateur : panneau noir, texte blanc ; menu déployé : croix blanche, sans fond */
   .cr-panneau-btn.is-open { background: transparent !important; color: #fff !important }
-  /* ordinateur, menu fermé : un simple carré noir, haut comme les icônes de gauche (18 px), sur leur ligne et à la marge de droite ; ouvert : une croix à la même place */
+  /* ordinateur : ni carré ni panneau, mais un bouton sans fond, icône et texte, sur la ligne de la flèche et de la loupe, à la marge de droite */
+  .cr-charte { display: none !important }
   @media (min-width: 821px) {
-    .cr-panneau-btn { top: 24px; width: 18px; height: 18px; transition: none }   /* au clic, le carré disparaît d'un coup, la croix prend sa place */
-    .cr-panneau-btn::after { content: ""; position: absolute; inset: -13px }
-    .cr-panneau-btn svg { display: none; width: 24px; height: 24px; flex: none; stroke-width: 1.4 }
-    .cr-panneau-btn.is-open svg { display: block }
-    /* le carré scintille : du noir au vert du fond, puis retour, en douceur (la croix, elle, ne bouge pas) */
-    .cr-panneau-btn:not(.is-open) { animation: cr-noir-vert 2.4s ease-in-out infinite }
+    .cr-panneau-btn, .cr-panneau-cadre { display: none !important }
+    .cr-charte { display: inline-flex !important; position: fixed; top: 24px; right: var(--pad, 24px); z-index: 61; height: 18px; padding: 0 !important; background: none !important; color: #000 !important; line-height: 18px; white-space: nowrap; text-decoration: none }
+    .cr-charte svg { width: 18px; height: 18px; flex: none; stroke-width: 1.5 }
+    .cr-charte::after { content: ""; position: absolute; inset: -13px -10px }
+    .cr-charte.is-out { visibility: hidden; pointer-events: none; transition: none !important }
+    .cr-charte:focus-visible { outline: 1px solid #000; outline-offset: 6px }
+    body.search-open .cr-charte { visibility: hidden }
   }
-  @keyframes cr-noir-vert { 0%, 100% { opacity: 1 } 50% { opacity: 0 } }
-  @media (min-width: 821px) and (prefers-reduced-motion: reduce) { .cr-panneau-btn:not(.is-open) { animation: none } }
   html body.project-page #presentation[hidden] { display: none !important }   /* partie charte retirée */
   .cr-panneau-cadre { position: fixed; inset: 0; z-index: 62; overflow: hidden; pointer-events: none }
   .cr-panneau { position: absolute; top: 0; right: 0; bottom: 0; pointer-events: auto; width: calc((100vw - 30vw - var(--pad, 24px)) / 2); background: #000; color: #fff;
@@ -170,7 +170,7 @@ if(window.crVue||e)return;r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.
   .cr-panneau .cf-submit.cr-panneau-dl { margin-top: clamp(28px, 3vw, 48px); background: #fff; color: #000; text-decoration: none }
   .cr-panneau .cf-submit.cr-panneau-dl:hover { opacity: 1 }
   .cr-panneau .cf-submit.cr-panneau-dl:focus-visible { outline-color: #fff }
-  .cr-panneau .cf-submit.cr-panneau-dl svg { width: .65em; height: 1em }
+  .cr-panneau .cf-submit.cr-panneau-dl svg { width: 1em; height: 1em; flex: none }
   /* ordinateur : même bouton que sur mobile (texte 16px, mêmes marges intérieures, pleine largeur du panneau) */
   @media (min-width: 821px) { .cr-panneau .cf-submit.cr-panneau-dl { font-size: 16px; letter-spacing: -0.56px; line-height: 1.1; width: 100%; justify-content: space-between } }
   /* pas d'effet au toucher ni au survol (croix du panneau, bouton Charte graphique, boutons flottants) */
@@ -715,7 +715,7 @@ if(window.crVue||e)return;r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.
 <script src="/js/main.js?v=20261226m"></script>
 <script src="/js/recherche.js?v=45" defer></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220e"></script>
-<script src="/js/cr-aimant.js?v=123" defer></script>
+<script src="/js/cr-aimant.js?v=124" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=33"></script>
 </body>
 </html>

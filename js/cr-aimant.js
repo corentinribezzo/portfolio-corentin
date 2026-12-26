@@ -568,16 +568,24 @@ const crZoom = u => {
   const panelDl = document.createElement('a');
   panelDl.className = 'cf-submit cr-panneau-dl';
   panelDl.href = srcDl?.getAttribute('href') || '/docs/charte-graphique-cr.pdf';
-  panelDl.setAttribute('download', srcDl?.getAttribute('download') || 'Charte graphique cr. - Corentin Ribezzo.pdf');
-  panelDl.setAttribute('aria-label', srcDl?.getAttribute('aria-label') || 'Télécharger la charte graphique (PDF)');
-  panelDl.innerHTML = 'Charte graphique<svg viewBox="0 0 14 22" aria-hidden="true"><path d="M7 1v19.5M1 14.5l6 6 6-6"/></svg>';
+  // la charte ne se télécharge plus : elle s'ouvre dans un nouvel onglet
+  const versOnglet = a => { a.target = '_blank'; a.rel = 'noopener'; a.title = 'S’ouvre dans un nouvel onglet'; a.setAttribute('aria-label', 'Ouvrir la charte graphique (PDF, dans un nouvel onglet)'); };
+  const ICON_ONGLET = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7.5 3h-6v13.5H15v-6M10.5 1.5h6v6M16.5 1.5L8 10"/></svg>';
+  versOnglet(panelDl);
+  panelDl.innerHTML = 'Ouvrir la charte graphique' + ICON_ONGLET;
+  // ordinateur : pas de carré ni de panneau, un simple bouton icône + texte en haut à droite, comme sur la Cidrerie de la Baleine
+  const charteBtn = document.createElement('a');
+  charteBtn.className = 'cf-submit cr-charte is-out';
+  charteBtn.href = panelDl.href;
+  versOnglet(charteBtn);
+  charteBtn.innerHTML = ICON_ONGLET + 'Ouvrir la charte graphique';
   panel2.append(panelDl);
   panel2.inert = true;
   // cadre fixe qui masque le panneau hors écran (sinon, sur mobile, il élargit la page)
   const panelFrame = document.createElement('div');
   panelFrame.className = 'cr-panneau-cadre';
   panelFrame.append(panel2);
-  document.body.append(panelFrame, panelBtn);
+  document.body.append(panelFrame, panelBtn, charteBtn);
   const setPanel = open => {
     panel2.classList.toggle('is-open', open);
     panel2.inert = !open;
@@ -781,6 +789,7 @@ const crZoom = u => {
     const expo = desk.matches ? Math.abs(tt - holds) < .02 : carousel;
     panelBtn.classList.toggle('is-out', !expo);                   // entre et sort par la droite de l'écran
     panelBtn.tabIndex = expo ? 0 : -1;
+    charteBtn.classList.toggle('is-out', !expo);
     if (!expo && panel2.classList.contains('is-open')) setPanel(false);
     // fond sombre : carré noir déployé et logo (ouverture), puis le gros plan du maillot noir avant le zoom blanc
     const dark = u >= .2 && u < pos[1] - .55;
