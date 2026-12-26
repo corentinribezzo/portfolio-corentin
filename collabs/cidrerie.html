@@ -52,15 +52,14 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
   @media (max-width: 820px) { .cid-projet { grid-template-columns: 1fr; gap: 2.2em } }
   /* barre de défilement, sur le côté : elle montre qu'il y a une suite sous les pommes */
   .cid-barre { position: fixed; top: 0; right: 0; bottom: 0; width: 22px; z-index: 40; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent }
-  .cid-barre::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 6px; background: #262626 }
   .cid-barre span { position: absolute; top: 0; right: 0; width: 6px; background: #fff; will-change: transform }
   .cid-barre[hidden], body:is(.menu-open, .search-open) .cid-barre { display: none }
   html.cr-zoome :is(.cid-barre, .cid-dossier--haut) { opacity: 0 }
-  @media (max-width: 820px) { .cid-barre { top: var(--sat, 0px); width: 14px } .cid-barre::before, .cid-barre span { width: 4px } }
+  @media (max-width: 820px) { .cid-barre { top: var(--sat, 0px); width: 14px } .cid-barre span { width: 4px } }
   /* l'interface en plein écran : un bloc de 800 × 480 qui ne se déforme jamais */
   .cid-scene { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; z-index: 2147483100; background: #000; overflow: hidden; touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
   .cid-scene[hidden] { display: none }
-  .cid-scene canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: 0; transition: opacity .35s; cursor: default }
+  .cid-scene canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: 0; cursor: default }
   .cid-scene canvas:focus { outline: none }
   .cid-scene.pret canvas { opacity: 1 }
   .cid-scene.tourne canvas { transform: translate(-50%, -50%) rotate(90deg) }
@@ -70,17 +69,15 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
   .cid-fermer:focus { outline: none }
   .cid-fermer:focus-visible { outline: 1px solid #fff; outline-offset: -6px }
   html.cid-joue, html.cid-joue body { overflow: hidden }
-  /* ordinateur : les pommes s'effacent, l'écran apparaît à leur place, dans la page */
-  .cid-lancer img, .cid-texte { transition: opacity .3s, scale .3s cubic-bezier(.5, 0, .1, 1) }
+  /* ordinateur : l'écran remplace les pommes d'un coup, dans la page, sans animation */
   .cid-head.joue { cursor: default }
   .cid-head.joue .cid-lancer { pointer-events: none }
-  .cid-head.joue .cid-lancer img { opacity: 0; scale: .8 }
+  .cid-head.joue .cid-lancer img { opacity: 0 }
   .cid-head.joue .cid-texte { opacity: 0 }
   .cid-scene.pose { position: absolute; width: auto; height: auto; z-index: 5; background: none; overflow: visible; pointer-events: none; touch-action: auto; overscroll-behavior: auto }
-  .cid-scene.pose canvas { pointer-events: auto; scale: .96; transition: opacity .35s .25s, scale .5s .25s cubic-bezier(.2, 0, .1, 1) }
-  .cid-scene.pose.pret canvas { scale: 1 }
+  .cid-scene.pose canvas { pointer-events: auto }
   /* la croix : troisième icône en haut à gauche, après la flèche et la loupe, même taille, même ligne, même écart (20 px) */
-  .cid-scene.pose .cid-fermer { position: fixed; top: 24px; left: calc(var(--pad) + 80px); width: 18px; height: 18px; pointer-events: auto; opacity: 0; transition: opacity .35s .4s }
+  .cid-scene.pose .cid-fermer { position: fixed; top: 24px; left: calc(var(--pad) + 80px); width: 18px; height: 18px; pointer-events: auto; opacity: 0 }
   .cid-scene.pose .cid-fermer::after { content: ""; position: absolute; inset: -13px -10px }
   .cid-scene.pose .cid-fermer svg { stroke-linecap: round }
   .cid-scene.pose.pret .cid-fermer { opacity: 1 }
@@ -88,7 +85,6 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
   .cid-scene.pose .cid-fermer:focus-visible { outline-offset: 6px }
   body:is(.search-open, .menu-open) .cid-scene.pose .cid-fermer { visibility: hidden }
   @media (max-width: 820px) { .cid-scene.pose .cid-fermer { position: absolute; top: calc(24px + var(--sat, 0px)); left: calc(var(--pad) + 164px) } }
-  @media (prefers-reduced-motion: reduce) { .cid-scene canvas { transition: none } }
 </style>
 
   <link rel="icon" href="/favicon.ico" sizes="any">
