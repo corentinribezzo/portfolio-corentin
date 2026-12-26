@@ -893,16 +893,18 @@ const crZoom = u => {
     allerVue(window.crVue, true);
   }, { once: true });
   setup();
-  // ouverture : écran noir le temps que la visite se mette en place, puis le logo de la visite lui-même zoome, déjà centré
+  // ouverture : écran noir le temps que la visite se mette en place, le logo restant à sa place dans le carré touché ;
+  // puis le logo de la visite lui-même part de là et rejoint le centre en grandissant (sans carré touché : il grandit au centre)
   // (un seul logo du début à la fin : rien ne peut sauter) ; les icônes et le texte n'arrivent qu'une fois le zoom terminé
   if (root.classList.contains('cr-ouvre')) {
     const logo = head.querySelector('img');
     Promise.race([logo?.decode?.().catch(() => {}), new Promise(ok => setTimeout(ok, 1500))]).then(async () => {
       root.classList.add('cr-zoome'); root.classList.remove('cr-ouvre');
       if (logo?.animate && !reduce.matches) {
-        const o = { duration: 1000, easing: 'cubic-bezier(.3, 0, .1, 1)', fill: 'backwards' };
-        const zoom = logo.animate([{ transform: 'scale(.4)' }, { transform: 'none' }], o);
-        logo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out', fill: 'backwards' });
+        const o = { duration: 1000, easing: 'cubic-bezier(.5, 0, .1, 1)', fill: 'backwards' };
+        const d = window.crDepart, r = logo.getBoundingClientRect();
+        const zoom = logo.animate([{ transform: d ? `translate(${d[0] + d[2] / 2 - r.left - r.width / 2}px, ${d[1] + d[3] / 2 - r.top - r.height / 2}px) scale(${d[2] / r.width})` : 'scale(.4)' }, { transform: 'none' }], o);
+        if (!d) logo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out', fill: 'backwards' });
         const finir = () => zoom.finish();                       // un toucher termine le zoom : la visite démarre aussitôt
         const gestes = ['pointerdown', 'wheel', 'keydown'];
         gestes.forEach(g => addEventListener(g, finir, { passive: true, capture: true }));

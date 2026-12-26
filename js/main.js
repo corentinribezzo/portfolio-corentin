@@ -936,6 +936,9 @@ document.querySelectorAll('.cf-themes').forEach(g => {
       const souffle = logo.animate([{ opacity: 1 }, { opacity: .35 }, { opacity: 1 }], { duration: 1200, delay: 250, iterations: Infinity, easing: 'ease-in-out' });
       await Promise.race([charger(), new Promise(ok => setTimeout(ok, 5000))]);
       souffle.cancel();
+      // place exacte du logo dans le carré : la page cr. l'affiche au même endroit, puis il rejoint le centre en grandissant
+      const g = logo.getBoundingClientRect();
+      try { sessionStorage.setItem('cr-depart', [g.left, g.top, g.width, g.height].join()); } catch (err) {}
       location.href = a.href;
     });
   });
