@@ -280,7 +280,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
     const l = tourne ? HH : L, h = tourne ? L : HH, place = 52;      // la croix a toujours sa place, à côté ou au-dessus du bloc
     ech = Math.min(l / W, h / H);
     if ((l - W * ech) / 2 < place && (h - H * ech) / 2 < place) ech = Math.max(Math.min((l - 2 * place) / W, h / H), Math.min(l / W, (h - 2 * place) / H));
-    if (pose) ech = Math.min(1, (L - 2 * (innerWidth > 820 ? 130 : 16)) / W, (HH - 120) / H);
+    if (pose) ech = Math.min(1, (L - 2 * (innerWidth > 820 ? 130 : 16)) / W, (HH - 180) / H);
     const d = devicePixelRatio || 1;
     vue.width = Math.round(W * ech * d); vue.height = Math.round(H * ech * d);
     vue.style.width = vue.width / d + 'px'; vue.style.height = vue.height / d + 'px';
