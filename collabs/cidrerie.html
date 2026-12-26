@@ -13,14 +13,14 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("is-loading")</script>
-<link rel="preload" href="/img/logo-cidrerie.svg?v=1" as="image">
+<link rel="preload" href="/img/logo-cidrerie.svg?v=3" as="image">
 <script>/* Ouverture, comme sur cr. : écran noir et pommes à leur place dans le carré touché, dès la première image */
 (function(){var r=document.documentElement,d;try{d=sessionStorage.getItem("cr-depart");sessionStorage.removeItem("cr-depart")}catch(_){}
 r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.split(",").map(Number);["x","y","l","h"].forEach(function(k,i){r.style.setProperty("--d"+k,d[i]+"px")})}
 setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
 <link rel="stylesheet" href="/css/style.css?v=20261226m">
 <style>
-  html.cr-ouvre::after { background-image: url(/img/logo-cidrerie.svg?v=1) }
+  html.cr-ouvre::after { background-image: url(/img/logo-cidrerie.svg?v=3) }
   html, body.project-page { background: #000 }
   /* mobile : la barre du haut est noire, comme sur cr. */
   .sb-tint, body.project-page::before { background: #000 !important }
@@ -69,7 +69,7 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
 <main data-recherche="La Cidrerie de la Baleine" data-lieu="Collabs" data-alias="cidrerie, baleine, bts, xforms" data-mots="pommes jus de pommes interface tactile ihm langage c raspberry pi projet scolaire lycée vauban brest plabennec">
   <header class="project-head cid-head">
     <h1 class="sr-only">La Cidrerie de la Baleine</h1>
-    <button class="cid-lancer" type="button" aria-label="Ouvrir l’interface en plein écran"><img src="/img/logo-cidrerie.svg?v=1" width="433" height="361" alt=""></button>
+    <button class="cid-lancer" type="button" aria-label="Ouvrir l’interface en plein écran"><img src="/img/logo-cidrerie.svg?v=3" width="433" height="361" alt=""></button>
     <p class="cid-texte" aria-hidden="true">Cliquer pour mettre en plein écran</p>
   </header>
 </main>
