@@ -42,6 +42,11 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
   .cid-dossier .cf-submit { color: #000 !important; text-decoration: none; -webkit-tap-highlight-color: transparent }
   .cid-dossier .cf-submit svg { width: 1em; height: 1em; flex: none }
   .cid-dossier--haut { position: absolute; top: 24px; right: var(--pad); z-index: 6 }
+  /* en haut : sans fond, l'icône et le texte seuls, en blanc, centrés sur la ligne de la flèche et de la loupe (18 px de haut) */
+  .cid-dossier--haut .cf-submit { position: relative; height: 18px; padding: 0 !important; background: none !important; color: #fff !important; line-height: 18px; white-space: nowrap }
+  .cid-dossier--haut .cf-submit svg { width: 18px; height: 18px; stroke-width: 1.5 }
+  .cid-dossier--haut .cf-submit::after { content: ""; position: absolute; inset: -13px -10px }
+  .cid-dossier--haut .cf-submit:focus-visible { outline: 1px solid #fff; outline-offset: 6px }
   @media (min-width: 821px) { .cid-projet .cid-dossier { display: none } }
   @media (max-width: 820px) { .cid-dossier--haut { display: none } .cid-dossier .cf-submit { justify-content: flex-start } }
   @media (max-width: 820px) { .cid-projet { grid-template-columns: 1fr; gap: 2.2em } }

@@ -121,10 +121,18 @@ if(window.crVue||e)return;r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.
   .cr-panneau-btn { position: fixed; top: calc(var(--pad, 24px) + env(safe-area-inset-top, 0px)); right: var(--pad, 24px); z-index: 63; width: 46px; height: 44px; padding: 0 !important; justify-content: center; background: #000; color: #fff }
   .cr-panneau-btn.is-out { visibility: hidden; pointer-events: none; transition: none !important }   /* disparaît d'un coup, sans partir à droite */
   .cr-panneau-btn { will-change: transform }
+  .cr-panneau-btn.sans-cadre { outline: none !important }   /* pas de cadre autour du carré après Échap */
   .cr-panneau-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5 }
   .cr-panneau-btn { transition: background-color .3s, color .3s, transform .45s cubic-bezier(.65, 0, .35, 1) }
   /* ordinateur : panneau noir, texte blanc ; menu déployé : croix blanche, sans fond */
   .cr-panneau-btn.is-open { background: transparent !important; color: #fff !important }
+  /* ordinateur, menu fermé : un simple carré noir, haut comme les icônes de gauche (18 px), sur leur ligne et à la marge de droite ; ouvert : une croix à la même place */
+  @media (min-width: 821px) {
+    .cr-panneau-btn { top: 24px; width: 18px; height: 18px }
+    .cr-panneau-btn::after { content: ""; position: absolute; inset: -13px }
+    .cr-panneau-btn svg { display: none; width: 24px; height: 24px; flex: none; stroke-width: 1.4 }
+    .cr-panneau-btn.is-open svg { display: block }
+  }
   html body.project-page #presentation[hidden] { display: none !important }   /* partie charte retirée */
   .cr-panneau-cadre { position: fixed; inset: 0; z-index: 62; overflow: hidden; pointer-events: none }
   .cr-panneau { position: absolute; top: 0; right: 0; bottom: 0; pointer-events: auto; width: calc((100vw - 30vw - var(--pad, 24px)) / 2); background: #000; color: #fff;
@@ -703,7 +711,7 @@ if(window.crVue||e)return;r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.
 <script src="/js/main.js?v=20261226m"></script>
 <script src="/js/recherche.js?v=45" defer></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220e"></script>
-<script src="/js/cr-aimant.js?v=122" defer></script>
+<script src="/js/cr-aimant.js?v=123" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=33"></script>
 </body>
 </html>

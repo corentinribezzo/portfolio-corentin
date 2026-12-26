@@ -607,7 +607,7 @@ const crZoom = u => {
     return dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : dy < 0 ? el.scrollTop > 0 : true;
   };
   try { if (sessionStorage.getItem('cr-fleches')) root.classList.add('cr-fleches'); } catch (e) {}                                          // ce toucher a refermé la description : il ne fait pas avancer la visite
-  addEventListener('keydown', e => { if (e.key === 'Escape' && panel2.classList.contains('is-open')) { setPanel(false); panelBtn.focus(); } });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && panel2.classList.contains('is-open')) { setPanel(false); panelBtn.classList.add('sans-cadre'); panelBtn.addEventListener('blur', () => panelBtn.classList.remove('sans-cadre'), { once: true }); panelBtn.focus(); } });
 
   // partie charte graphique : le bouton de téléchargement rejoint les boutons flottants, au milieu
   const pageDl = document.querySelector('#presentation .cr-dl');
