@@ -35,8 +35,8 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
   /* le projet : deux colonnes égales, avec l'écart des captures de Noctalis et de la page Contact */
   .cid-projet { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vw }
   .cid-colonne p { margin: 0; text-wrap: pretty; max-width: 27em }
-  .cid-colonne p + p { margin-top: 1.22em }
-  @media (max-width: 820px) { .cid-projet { grid-template-columns: 1fr; gap: 1.22em } }
+  .cid-colonne p + p { margin-top: .75em }
+  @media (max-width: 820px) { .cid-projet { grid-template-columns: 1fr; gap: 2.2em } }
   /* barre de défilement, sur le côté : elle montre qu'il y a une suite sous les pommes */
   .cid-barre { position: fixed; top: 0; right: 0; bottom: 0; width: 22px; z-index: 40; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent }
   .cid-barre::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 6px; background: #262626 }
@@ -96,13 +96,19 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
 <footer class="site-footer">
   <section class="sf-projet cid-projet" id="projet" aria-label="À propos du projet" data-recherche="Le projet" data-mots="pourquoi démarche technologies xforms sqlite raspberry pi debian langage c brief contexte outils logiciels sondes capteurs">
     <div class="cid-colonne">
-      <p>À Plabennec, les bénévoles de la Cidrerie de la Baleine transforment des surplus de pommes en jus. Un travail manuel, difficile à suivre, du sac récolté jusqu’à la bouteille.</p>
-      <p>Ce projet de fin de BTS, mené en équipe au lycée Vauban, à Brest, leur propose un écran tactile pour tout suivre. Ma part : l’interface. Déclarer une récolte, compter les bouteilles, surveiller la pasteurisation, gérer les campagnes.</p>
+      <p>La Cidrerie de la Baleine, une association de bénévoles à Plabennec</p>
+      <p>Des surplus de pommes transformés en jus, un travail manuel, difficile à suivre du sac à la bouteille</p>
+      <p>Un projet de fin de BTS, en équipe, au lycée Vauban, à Brest</p>
+      <p>Ma part, l’interface tactile</p>
+      <p>Récoltes, bouteilles, pasteurisation, campagnes, toute la production sur un seul écran</p>
     </div>
     <div class="cid-colonne">
-      <p>L’interface est écrite en langage C avec XForms, une bibliothèque qui dessine les boutons, les listes et les cadrans. Elle tourne sous Debian, sur un Raspberry Pi 3 B+ équipé d’un écran tactile.</p>
-      <p>Des sondes mesurent la température des cinq cuves, deux pistolets remplissent les bouteilles. Une carte électronique envoie leurs valeurs au Raspberry Pi par une liaison série. Le programme les lit, les affiche et les enregistre dans une base SQLite.</p>
-      <p>Ici, les écrans d’origine sont rejoués dans le navigateur et la carte électronique est simulée.</p>
+      <p>Langage C et bibliothèque XForms pour les boutons, les listes et les cadrans</p>
+      <p>Un Raspberry Pi 3 B+ sous Debian, relié à un écran tactile</p>
+      <p>Cinq sondes de température dans les cuves, deux pistolets pour le remplissage</p>
+      <p>Une carte électronique pour les mesures, une liaison série pour leur transmission</p>
+      <p>Lecture, affichage, puis enregistrement dans une base SQLite</p>
+      <p>Ici, les écrans d’origine dans le navigateur, avec une carte électronique simulée</p>
     </div>
   </section>
   <ul class="sf-contact">
