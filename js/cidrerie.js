@@ -268,21 +268,24 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
     e.preventDefault(); dessiner();
   }
 
-  /* ---- Plein écran : un bloc de 800 × 480 qui garde ses proportions ; à la verticale au doigt, il est couché dans l'écran ---- */
-  const scene = document.getElementById('cid-scene'), vue = scene.querySelector('canvas'), croix = scene.querySelector('.cid-fermer'), v = vue.getContext('2d');
+  /* ---- Ordinateur : l'écran apparaît dans la page, à la place des pommes, à sa taille d'origine (réduit seulement si la fenêtre est trop petite).
+     Téléphone, plein écran : un bloc de 800 × 480 qui garde ses proportions ; à la verticale au doigt, il est couché dans l'écran ---- */
+  const scene = document.getElementById('cid-scene'), vue = scene.querySelector('canvas'), croix = scene.querySelector('.cid-fermer'), tete = document.querySelector('.cid-head'), v = vue.getContext('2d');
   const gros = document.createElement('canvas'), gg = gros.getContext('2d');
-  let tourne = false, ech = 1, doigt = matchMedia('(pointer:coarse)').matches, ouvert = false;
+  let pose = false, tourne = false, ech = 1, doigt = matchMedia('(pointer:coarse)').matches, ouvert = false;
   function placer() {
     if (!ouvert) return;
     const L = scene.clientWidth, HH = scene.clientHeight;
-    tourne = HH > L && matchMedia('(pointer:coarse)').matches;
+    tourne = !pose && HH > L && matchMedia('(pointer:coarse)').matches;
     const l = tourne ? HH : L, h = tourne ? L : HH, place = 52;      // la croix a toujours sa place, à côté ou au-dessus du bloc
     ech = Math.min(l / W, h / H);
     if ((l - W * ech) / 2 < place && (h - H * ech) / 2 < place) ech = Math.max(Math.min((l - 2 * place) / W, h / H), Math.min(l / W, (h - 2 * place) / H));
+    if (pose) ech = Math.min(1, (L - 2 * (innerWidth > 820 ? 130 : 16)) / W, (HH - 120) / H);
     const d = devicePixelRatio || 1;
     vue.width = Math.round(W * ech * d); vue.height = Math.round(H * ech * d);
     vue.style.width = vue.width / d + 'px'; vue.style.height = vue.height / d + 'px';
     scene.classList.toggle('tourne', tourne);
+    croix.style.cssText = pose ? `left:${(L + W * ech) / 2 - 31}px;top:${(HH - H * ech) / 2 - 44}px` : '';   // au-dessus du coin droit de l'écran
     rendre();
   }
   function rendre() {                                                // agrandi en pixels nets, puis réduit à la taille exacte : ni flou ni lignes inégales
@@ -301,16 +304,18 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
   scene.addEventListener('pointerdown', e => {
     if (e.target === croix || croix.contains(e.target) || !ecran || e.button) return;
     e.preventDefault(); if (actif !== null) return;
-    doigt = e.pointerType !== 'mouse'; actif = e.pointerId; try { scene.setPointerCapture(actif); } catch (_) {}
+    doigt = e.pointerType !== 'mouse'; actif = e.pointerId; try { vue.setPointerCapture(actif); } catch (_) {}
     bas(point(e));
   });
   scene.addEventListener('pointermove', e => { if (ecran && (actif === null || e.pointerId === actif)) bouge(point(e)); });
   scene.addEventListener('pointerup', e => { if (e.pointerId === actif) { actif = null; haut(point(e)); } });
   scene.addEventListener('pointercancel', e => { if (e.pointerId === actif) { actif = null; clearTimeout(repete); appui = null; dessiner(); } });
+  scene.addEventListener('pointerleave', () => { if (pose && ecran && actif === null) { souris = null; if (!menu) dessiner(); } });
+  vue.addEventListener('pointerleave', () => { if (pose && ecran && actif === null) { souris = null; if (!menu) dessiner(); } });
   scene.addEventListener('contextmenu', e => e.preventDefault());
   scene.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
-  scene.addEventListener('wheel', e => e.preventDefault(), { passive: false });
-  addEventListener('keydown', e => { if (ouvert) touche(e); }, true);
+  scene.addEventListener('wheel', e => { if (!pose) e.preventDefault(); }, { passive: false });
+  addEventListener('keydown', e => { if (ouvert && !(pose && (document.body.matches('.menu-open, .search-open') || e.target.closest?.('input, textarea')))) touche(e); }, true);
   addEventListener('resize', placer);
   new ResizeObserver(placer).observe(scene);
 
@@ -318,11 +323,15 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
   async function lancer() {
     if (ouvert) return;
     ouvert = true; avant = document.activeElement;
-    scene.hidden = false; document.documentElement.classList.add('cid-joue');
-    // plein écran et paysage là où le téléphone le permet (Android, ordinateur) ; sur iPhone, le bloc est couché dans la page
-    const f = scene.requestFullscreen || scene.webkitRequestFullscreen;
+    pose = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    scene.classList.toggle('pose', pose); scene.setAttribute('aria-modal', String(!pose));
+    const place = pose ? tete : document.body; if (scene.parentNode !== place) place.append(scene);
+    tete.classList.add('joue');                                      // les pommes disparaissent
+    scene.hidden = false; if (!pose) document.documentElement.classList.add('cid-joue');
+    // plein écran et paysage là où le téléphone le permet (Android) ; sur iPhone, le bloc est couché dans la page
+    const f = !pose && (scene.requestFullscreen || scene.webkitRequestFullscreen);
     if (f) try { Promise.resolve(f.call(scene, { navigationUI: 'hide' })).then(() => { plein = true; return screen.orientation?.lock?.('landscape'); }).catch(() => {}).finally(placer); } catch (_) {}
-    placer(); croix.focus({ preventScroll: true });
+    placer(); (pose ? vue : croix).focus({ preventScroll: true });
     try { await charger(); } catch (_) { fermer(); return; }
     if (!ecran) { ouvrir(accueil()); }
     placer(); dessiner(); scene.classList.add('pret');
@@ -332,7 +341,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
   function fermer() {
     if (!ouvert) return;
     ouvert = false; plein = false; clearInterval(horloge); clearTimeout(repete); appui = menu = clavier = null; actif = null; souris = null;
-    scene.hidden = true; scene.classList.remove('pret'); document.documentElement.classList.remove('cid-joue');
+    scene.hidden = true; scene.classList.remove('pret'); tete.classList.remove('joue'); document.documentElement.classList.remove('cid-joue');
     if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
     avant?.focus?.({ preventScroll: true });
   }

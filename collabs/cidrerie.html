@@ -49,6 +49,7 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
   .cid-scene { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; z-index: 2147483100; background: #000; overflow: hidden; touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
   .cid-scene[hidden] { display: none }
   .cid-scene canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: 0; transition: opacity .35s; cursor: default }
+  .cid-scene canvas:focus { outline: none }
   .cid-scene.pret canvas { opacity: 1 }
   .cid-scene.tourne canvas { transform: translate(-50%, -50%) rotate(90deg) }
   .cid-fermer { position: absolute; top: 4px; left: 4px; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff; display: grid; place-items: center; cursor: pointer; z-index: 1 }
@@ -57,6 +58,17 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
   .cid-fermer:focus { outline: none }
   .cid-fermer:focus-visible { outline: 1px solid #fff; outline-offset: -6px }
   html.cid-joue, html.cid-joue body { overflow: hidden }
+  /* ordinateur : les pommes s'effacent, l'écran apparaît à leur place, dans la page */
+  .cid-lancer img, .cid-texte { transition: opacity .3s, scale .3s cubic-bezier(.5, 0, .1, 1) }
+  .cid-head.joue { cursor: default }
+  .cid-head.joue .cid-lancer { pointer-events: none }
+  .cid-head.joue .cid-lancer img { opacity: 0; scale: .8 }
+  .cid-head.joue .cid-texte { opacity: 0 }
+  .cid-scene.pose { position: absolute; width: auto; height: auto; z-index: 5; background: none; overflow: visible; pointer-events: none; touch-action: auto; overscroll-behavior: auto }
+  .cid-scene.pose canvas { pointer-events: auto; scale: .96; transition: opacity .35s .25s, scale .5s .25s cubic-bezier(.2, 0, .1, 1) }
+  .cid-scene.pose.pret canvas { scale: 1 }
+  .cid-scene.pose .cid-fermer { pointer-events: auto; opacity: 0; transition: opacity .35s .4s }
+  .cid-scene.pose.pret .cid-fermer { opacity: 1 }
   @media (prefers-reduced-motion: reduce) { .cid-scene canvas { transition: none } }
 </style>
 
@@ -82,13 +94,13 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
 <main data-recherche="La Cidrerie de la Baleine" data-lieu="Collabs" data-alias="cidrerie, baleine, bts, xforms" data-mots="pommes jus de pommes interface tactile ihm langage c raspberry pi projet scolaire lycée vauban brest plabennec">
   <header class="project-head cid-head">
     <h1 class="sr-only">La Cidrerie de la Baleine</h1>
-    <button class="cid-lancer" type="button" aria-label="Ouvrir l’interface en plein écran"><img src="/img/logo-cidrerie.svg?v=3" width="433" height="361" alt=""></button>
-    <p class="cid-texte" aria-hidden="true">Cliquer pour mettre en plein écran</p>
+    <button class="cid-lancer" type="button" aria-label="Démarrer la simulation de l’interface"><img src="/img/logo-cidrerie.svg?v=3" width="433" height="361" alt=""></button>
+    <p class="cid-texte" aria-hidden="true">Cliquer pour démarrer la simulation</p>
   </header>
 </main>
 
 <div class="cid-scene" id="cid-scene" role="dialog" aria-modal="true" aria-label="Interface de la Cidrerie de la Baleine" hidden>
-  <canvas role="img" aria-label="Écran tactile de la cidrerie : récolte, remplissage des bouteilles, pasteurisation et administration"></canvas>
+  <canvas tabindex="-1" role="img" aria-label="Écran tactile de la cidrerie : récolte, remplissage des bouteilles, pasteurisation et administration"></canvas>
   <button class="cid-fermer" type="button" aria-label="Fermer l’interface"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16"/></svg></button>
 </div>
 
@@ -126,11 +138,11 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
 
 <script src="/js/main.js?v=20261226m"></script>
 <script src="/js/recherche.js?v=45" defer></script>
-<script src="/js/cidrerie.js?v=1"></script>
+<script src="/js/cidrerie.js?v=2"></script>
 <script>
 (() => {
   const r = document.documentElement, img = document.querySelector('.cid-lancer img'), b = document.querySelector('.cid-lancer'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (matchMedia('(hover: none)').matches) document.querySelector('.cid-texte').textContent = 'Toucher pour mettre en plein écran';
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) document.querySelector('.cid-texte').textContent = 'Toucher pour mettre en plein écran';
   b.addEventListener('click', () => { if (!document.body.matches('.menu-open, .search-open')) Cidrerie.lancer(); });
   // même zoom d'ouverture que cr. : les pommes partent du carré touché et rejoignent le centre ; textes et icônes ensuite
   Promise.race([img.decode().catch(() => {}), new Promise(ok => setTimeout(ok, 1500))]).then(async () => {
