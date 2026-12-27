@@ -49,7 +49,7 @@ const crZoom = u => {
   // Au repos (écran de départ) : la visite est repliée sur sa première vue et la page défile normalement, du logo au texte
   // du projet, comme sur la Cidrerie de la Baleine. Un clic sur le logo la déplie et la démarre ; revenir au tout début la replie.
   let repos = false, depart = false;
-  const replier = on => { repos = on; root.classList.toggle('cr-repos', on); if (!on) { fige = 0; root.classList.remove('cr-pause', 'cr-descendu'); surNoir(true); } };
+  const replier = on => { repos = on; root.classList.toggle('cr-repos', on); if (!on) { fige = 0; root.classList.remove('cr-pause', 'cr-descendu'); surNoir(true); fondPage(false); } };
   // Visite déjà vue une fois en entier (gardé dans le navigateur) : chaque vue, une fois arrivée, devient une page normale. Elle garde
   // la taille de l'écran, la barre de défilement apparaît, et le contexte, les technologies et le pied de page sont juste en dessous.
   // « fige » est la vue sur laquelle on s'est arrêté ; un clic remonte à elle et passe à la suivante.
@@ -69,12 +69,19 @@ const crZoom = u => {
   }
   // icônes et menu : blancs dès que le pied de page noir passe dessous (ordinateur ; sur téléphone la bande est toujours grise)
   const surNoir = raz => {
-    const bord = raz ? 1e9 : innerHeight - scrollY;
+    const bord = raz ? 1e9 : footer.getBoundingClientRect().top;
     document.querySelectorAll('.side-nav, .back-link, .search-toggle, .profil-icon, .cr-charte').forEach(el => {
       const r = raz ? null : el.getBoundingClientRect(); el.classList.toggle('sur-noir', !raz && r.top + r.height / 2 > bord);
     });
   };
-  addEventListener('scroll', () => { if (repos && fige) { surNoir(); root.classList.toggle('cr-descendu', scrollY > innerHeight * .1); } }, { passive: true });
+  const footer = document.querySelector('.project-page .site-footer');
+  // fond de la page, que Safari montre derrière sa barre du bas : couleur de la vue tout en haut, noir du pied de page dès qu'on descend
+  let fondNoir = false;
+  const fondPage = noir => {
+    if (noir === fondNoir) return;
+    fondNoir = noir; root.style.backgroundColor = document.body.style.backgroundColor = noir ? '#000' : lastFond || '';
+  };
+  addEventListener('scroll', () => { if (repos && fige) { surNoir(); fondPage(scrollY > 60); root.classList.toggle('cr-descendu', scrollY > innerHeight * .1); } }, { passive: true });
   const sy = () => repos ? start + fige * step : !virt() ? scrollY : start + (Y() > .5 ? (stops - 1) * step + Y() : VU * step);
   const pied = on => root.classList.toggle('cr-pied', on);
   // Fin de la visite : le cr. de la carte a rejoint la place du logo de départ (cr-cartes.js) ; la visite se replie alors, sans
