@@ -19,7 +19,7 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 try{if(performance.getEntriesByType("navigation")[0].type==="reload")return}catch(_){}/* page actualisée : pas de zoom */
 r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.split(",").map(Number);["x","y","l","h"].forEach(function(k,i){r.style.setProperty("--d"+k,d[i]+"px")})}
 setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
-<link rel="stylesheet" href="/css/style.css?v=20261227a">
+<link rel="stylesheet" href="/css/style.css?v=20261227b">
 <style>
   html.cr-ouvre::after { background-image: url(/img/logo-cidrerie.svg?v=3) }
   html, body.project-page { background: #000 }
@@ -52,7 +52,7 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
   .cid-dossier--haut .cf-submit:focus-visible { outline: 1px solid #fff; outline-offset: 6px }
   /* téléphone : le même bouton, à gauche de l'icône de profil (20 px d'écart, comme entre les autres icônes) ; texte raccourci, faute de place */
   @media (max-width: 820px) {
-    .cid-dossier--haut { top: calc(24px + var(--sat, 0px)); right: calc(var(--pad, 16px) + 38px); z-index: 50; transition: opacity .25s }
+    .cid-dossier--haut { top: calc(24px + var(--sat, 0px)); right: var(--pad, 16px); z-index: 50; transition: opacity .25s }
     .cid-dossier--haut .cf-submit { width: auto; gap: 8px; font-size: 14px; letter-spacing: -.4px }
     .cid-dossier--haut .cf-submit::after { inset: -13px -8px }
     .cid-dossier--haut span span { display: none }
