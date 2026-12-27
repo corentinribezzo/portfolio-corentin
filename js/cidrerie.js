@@ -27,8 +27,16 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
   const deux = n => String(n).padStart(2, '0');
   const iso = (a, m, j) => a + '-' + deux(m) + '-' + deux(j);
   const jour = () => { const d = new Date(); return iso(d.getFullYear(), d.getMonth() + 1, d.getDate()); };
-  // campagne en cours : celle qui finit le plus tôt à partir d'aujourd'hui, sinon la dernière terminée
+  // ce qu'on enregistre reste en mémoire jusqu'à la fermeture de l'onglet, même si la page est actualisée
+  try { Object.assign(base, JSON.parse(sessionStorage.getItem('cid-base') || '{}')); } catch (_) {}
+  const sauver = () => { try { sessionStorage.setItem('cid-base', JSON.stringify(base)); } catch (_) {} };
+  // la production du jour a toujours sa campagne : celles d'origine datent de 2024, on en ouvre une aujourd'hui (3 jours, comme les autres)
+  const actuelle = () => { const t = jour(); return base.campagnes.filter(c => c.d <= t && c.f >= t).pop(); };
+  if (!actuelle()) { const f = new Date(); f.setDate(f.getDate() + 3); base.campagnes.push({ id: base.campagnes.length + 1, d: jour(), f: iso(f.getFullYear(), f.getMonth() + 1, f.getDate()) }); }
+  // campagne en cours : la dernière créée parmi celles qui contiennent aujourd'hui ; sinon, comme dans le programme, celle qui finit
+  // le plus tôt à partir d'aujourd'hui, ou la dernière terminée
   const enCours = () => {
+    const c = actuelle(); if (c) return c.id;
     const t = jour(), l = [...base.campagnes].sort((a, b) => a.f < b.f ? -1 : 1);
     return (l.find(c => c.f >= t) || l[l.length - 1]).id;
   };
@@ -40,7 +48,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
     temp = temp.map(n => n >= 97 ? 1 : n + 1);
     if (++secondes % 5 === 0) {
       const n = 2 + Math.floor(Math.random() * 3) + Math.floor(Math.random() * 3), c = enCours();
-      total += n; base.bouteilles[c] = (base.bouteilles[c] || 0) + n;
+      total += n; base.bouteilles[c] = (base.bouteilles[c] || 0) + n; sauver();
     }
   };
 
@@ -61,6 +69,8 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
 
   let ecran, focus = null, appui = null, menu = null, message = null, clavier = null, souris = null, chiffres = '8888', horloge = 0;
   const pile = [];
+  // confirmation, avec les phrases que le programme écrit dans le terminal, dans sa propre boîte de message
+  const noter = (...l) => { sauver(); message = { appui: false, l }; };
   const ouvrir = e => { ecran = e; focus = e.els.find(o => o.t === 'i') || null; menu = clavier = null; dessiner(); };
   const aller = f => { pile.push(ecran); ouvrir(f()); };
   const retour = () => ouvrir(pile.pop());                           // on revient sur l'écran d'avant, tel qu'il était
@@ -76,6 +86,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
       bouton(40, 230, 165, 130, 'recolte-ok', () => {
         const nom = r.items[r.i], vari = v.items[v.i]; if (!nom || !vari) return;
         base.depots.push({ sacs: q.v, r: base.recoltants.find(k => k.nom === nom).id, v: vari, c: enCours() });
+        noter('Dépôt enregistré avec succès !', q.v + (q.v > 1 ? ' sacs' : ' sac') + ' de ' + vari + ', campagne du ' + nomCampagne(base.campagnes.find(c => c.id === enCours())));
       }),
       bouton(205, 230, 165, 130, 'recolte-imp', null),               // l'imprimante : aucune action, comme dans le programme
       RET(640, 140)] };
@@ -86,7 +97,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
 
   const admin = () => {
     const nom = champ(60, 100, 310, 60, 'min');
-    return { nom: 'admin', els: [nom, bouton(220, 180, 150, 60, 'admin-ok', () => { if (nom.v) base.varietes.push(nom.v); }),
+    return { nom: 'admin', els: [nom, bouton(220, 180, 150, 60, 'admin-ok', () => { if (!nom.v.trim()) return; const n = nom.v.trim(); if (!base.varietes.includes(n)) base.varietes.push(n); nom.v = ''; nom.pos = nom.dec = 0; noter('Variété enregistrée avec succès !', n); }),
       bouton(430, 80, 145, 100, 'admin-plus', () => aller(campagne)), bouton(595, 80, 145, 100, 'admin-loupe', () => aller(infos)),
       bouton(430, 240, 310, 100, 'admin-gens', () => aller(gestion)), RET()] };
   };
@@ -103,8 +114,8 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
     const d = rang(80), f = rang(240);
     return { nom: 'campagne', els: [...d, ...f, bouton(20, 400, 150, 60, 'campagne-ok', () => {
       const [j, m, a] = finDe(d[0].v, d[1].v, d[2].v), deb = iso(d[2].v, d[1].v, d[0].v), fin = iso(a, m, j);
-      if (base.campagnes.some(c => (c.d <= deb && c.f >= fin) || (c.d >= deb && c.f <= fin) || (c.d <= deb && c.f >= fin))) message = { appui: false };
-      else base.campagnes.push({ id: base.campagnes.length + 1, d: deb, f: fin });
+      if (base.campagnes.some(c => (c.d <= deb && c.f >= fin) || (c.d >= deb && c.f <= fin) || (c.d <= deb && c.f >= fin))) message = { appui: false, l: ['Erreur', 'Une campagne chevauche déjà les dates spécifiées.'] };
+      else { base.campagnes.push({ id: base.campagnes.length + 1, d: deb, f: fin }); noter('Campagne enregistrée avec succès !', deb + ' au ' + fin); }
     }), RET()] };
   };
 
@@ -117,17 +128,20 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
     };
     const a = liste(40, 40, 330, camps.map(nomCampagne), montrer), b = liste(40, 190, 330, [], montrer);
     const ch = [[435, 40], [630, 40], [435, 190], [630, 190]].map(([x, y]) => champ(x, y, 130, 130));
+    a.i = camps.findIndex(c => c.id === enCours()); montrer();        // ouvert directement sur la campagne en cours, avec ses chiffres
     return { nom: 'infos', els: [a, b, ...ch, RET()] };
   };
 
   const gestion = () => {
     const nom = champ(60, 100, 310, 60, 'maj'), pre = champ(60, 200, 310, 60, 'maj'), l = liste(430, 80, 310, base.recoltants.map(r => r.nom));
-    const actif = v => () => { const r = base.recoltants.find(k => k.nom === l.items[l.i]); if (r) r.actif = v; };
+    const actif = v => () => { const r = base.recoltants.find(k => k.nom === l.items[l.i]); if (r) { r.actif = v; noter(v ? 'Récoltant activé avec succès' : 'Récoltant désactivé avec succès', r.nom); } };
     const maj = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();   // sans accents et en majuscules
     return { nom: 'gestion', els: [nom, pre, l, bouton(220, 280, 150, 60, 'gestion-ok', () => {
       if (!nom.v || !pre.v) return;
       const n = maj(nom.v) + ' ' + maj(pre.v);
-      if (!base.recoltants.some(r => r.nom === n)) base.recoltants.push({ id: base.recoltants.length + 1, nom: n, actif: 1 });
+      if (base.recoltants.some(r => r.nom === n)) { message = { appui: false, l: ['Erreur', 'Ce récoltant existe déjà dans la base de données.'] }; return; }
+      base.recoltants.push({ id: base.recoltants.length + 1, nom: n, actif: 1 }); l.items = base.recoltants.map(r => r.nom);
+      nom.v = pre.v = ''; nom.pos = pre.pos = nom.dec = pre.dec = 0; noter('Récoltant enregistré avec succès !', n);
     }), bouton(430, 230, 140, 110, 'gestion-non', actif(0)), bouton(590, 230, 150, 110, 'gestion-oui', actif(1)), RET()] };
   };
 
@@ -189,7 +203,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
     }
     if (message) {
       piece('msg', 200, 178);
-      ['Erreur', 'Une campagne chevauche déjà les dates spécifiées.'].forEach((s, i) => texte(s, Math.floor(400 - largeur(s, 10) / 2), 211 + i * 16, 10));
+      message.l.forEach((s, i) => texte(s, Math.floor(400 - largeur(s, 10) / 2), 211 + i * 16, 10));
     }
     rendre();
   }
