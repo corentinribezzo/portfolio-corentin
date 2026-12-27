@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SORTIE = join(RACINE, 'js', 'recherche-index.json');
-const IGNORE = new Set(['node_modules', '_test', 'tools', '.git', '.vercel', '.github', 'docs', 'img', 'js', 'css', 'fonts', 'models']);
+const IGNORE = new Set(['node_modules', '_test', '_reserve', 'tools', '.git', '.vercel', '.github', 'docs', 'img', 'js', 'css', 'fonts', 'models']);
 
 /* ---------- lecture du HTML (petit analyseur, sans dépendance) ---------- */
 const VIDES = new Set('area base br col embed hr img input link meta source track wbr'.split(' '));
