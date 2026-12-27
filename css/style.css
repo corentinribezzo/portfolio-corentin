@@ -1560,9 +1560,8 @@ body:not(.search-open) :is(.search-panel,.search-fond,.search-form,.search-rien,
   .cf-cal--msg .cf-cal-suiv{justify-items:end}
 }
 
-/* mobile : ni icône de mail ni icône de profil ; « Contact » et « Compte », en texte dans le menu déplié, y mènent.
+/* mobile : ni icône de mail ni icône de profil ; le texte du menu déplié (« Contact », « Background ») y mène.
    Dans la bande du haut : les barres du menu, la flèche (pages de projet) et la loupe */
-@media (min-width:821px){ .side-nav .nav-compte{display:none} }
 @media (max-width:820px){ .contact-icon,.profil-icon{display:none!important} }
 
 /* Chrome sur iPhone : la ligne qui se remplit sous le menu quand on tire la page pour l'actualiser (main.js) */
