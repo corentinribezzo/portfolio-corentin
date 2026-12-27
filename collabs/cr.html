@@ -540,11 +540,9 @@ if(innerWidth<821)document.querySelector('meta[name="theme-color"]').content="#1
   @media (max-width: 820px) {
     html.cr-pin body.project-page .cr-head .project-tile--cr img { position: absolute; left: 50%; top: calc((var(--strip, 70px) + var(--sat, 0px) + 100vh) / 2); top: calc((var(--strip, 70px) + var(--sat, 0px) + 100svh) / 2); translate: -50% -50% }
   }
-  /* ordinateur : logo et texte au centre de la zone utile, du bord des textes (à droite du menu) jusqu'à la marge de droite */
+  /* ordinateur : logo et texte sur le même axe, au milieu de toute la largeur, menu compris (comme les pommes de la Cidrerie) */
   @media (min-width: 821px) {
-    html { --crCentre: calc((clamp(170px, 13vw, 230px) + 100vw - var(--pad, 24px)) / 2) }
-    html.cr-pin body.project-page .cr-head .project-tile--cr img { position: absolute; left: var(--crCentre); top: 50%; translate: -50% -50% }
-    html.cr-pin body.project-page .cr-start { left: var(--crCentre) !important }
+    html.cr-pin body.project-page .cr-head .project-tile--cr img { position: absolute; left: 50%; top: 50%; translate: -50% -50% }
   }
   /* petit texte en bas de l'écran (mêmes caractéristiques que le compteur de caractères de la page Contact) */
   html.cr-pin .cr-start { display: block !important; top: auto !important; bottom: calc(var(--pad, 16px) + 12px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
