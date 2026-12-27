@@ -314,13 +314,14 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
     const L = scene.clientWidth, HH = scene.clientHeight, tactile = !matchMedia('(hover: hover) and (pointer: fine)').matches;
     // l'interface et son terminal, collé dessous, forment un seul bloc, centré dans l'écran ; il reste sous la ligne des icônes
     const large = innerWidth <= 820, bord = tactile && !large ? 44 : large ? 78 : 60;
-    ech = tactile ? Math.min(1, L / W, (HH - 2 * 44) / H) : Math.min(1, (L - 2 * (large ? 16 : 130)) / W, (HH - 2 * bord - 100) / H);
+    ech = tactile ? Math.min(1, L / W, (HH - 2 * 44) / H) : Math.min(1, (L - (large ? 32 : 0)) / W, (HH - 2 * bord - 100) / H);
     const d = devicePixelRatio || 1;
     vue.width = Math.round(W * ech * d); vue.height = Math.round(H * ech * d);
     vue.style.width = vue.width / d + 'px'; vue.style.height = vue.height / d + 'px';
     const c = vue.height / d, ligne = large ? 17 : 19, place = Math.max(100, Math.min(large ? 240 : 176, HH - 2 * bord - c));
     const h = 24 + Math.floor((place - 24) / ligne) * ligne;         // un nombre entier de lignes : aucune n'est coupée
-    const y = Math.max(bord, (HH - c - h) / 2), haut = y + c, marge = 20;
+    const bande = large ? croix.getBoundingClientRect().top + 46 : 0;   // téléphone : bas de la bande du menu
+    const y = Math.max(bord, bande + (HH - bande - c - h) / 2), haut = y + c, marge = 20;
     vue.style.top = y + c / 2 + 'px';
     term.style.top = haut + 'px'; term.style.width = vue.style.width; term.style.height = h + 'px';
     if (haut + h + marge > HH + 1) tete.style.setProperty('min-height', haut + h + marge + 'px', 'important');   // téléphone à l'horizontale : la page s'allonge pour lui faire une place
