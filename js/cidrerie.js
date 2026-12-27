@@ -314,7 +314,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
     const L = scene.clientWidth, HH = scene.clientHeight, tactile = !matchMedia('(hover: hover) and (pointer: fine)').matches;
     // l'interface et son terminal, collé dessous, forment un seul bloc, centré dans l'écran ; il reste sous la ligne des icônes
     const large = innerWidth <= 820, bord = tactile && !large ? 44 : large ? 78 : 60;
-    ech = tactile ? Math.min(1, L / W, (HH - 2 * 44) / H) : Math.min(1, (L - (large ? 32 : 0)) / W, (HH - 2 * bord - 100) / H);
+    ech = tactile ? Math.min(1, L / W, (HH - 2 * 44) / H) : Math.min(1, (L - 2 * (large ? 16 : 130)) / W, (HH - 2 * bord - 100) / H);
     const d = devicePixelRatio || 1;
     vue.width = Math.round(W * ech * d); vue.height = Math.round(H * ech * d);
     vue.style.width = vue.width / d + 'px'; vue.style.height = vue.height / d + 'px';
