@@ -133,8 +133,13 @@ if(window.crVue||e)return;if(innerWidth<821)document.querySelector('meta[name="t
     .cr-charte { display: inline-flex !important; position: fixed; top: 24px; right: var(--pad, 24px); z-index: 61; height: 18px; padding: 0 !important; background: none !important; color: #000 !important; line-height: 18px; white-space: nowrap; text-decoration: none }
     .cr-charte svg { width: 18px; height: 18px; flex: none; stroke-width: 1.5 }
     .cr-charte::after { content: ""; position: absolute; inset: -13px -10px }
-    .cr-charte.is-out { visibility: hidden; pointer-events: none; transition: none !important }
-    .cr-charte:focus-visible { outline: 1px solid #000; outline-offset: 6px }
+    .cr-charte { transition: color .3s ease !important }
+    html:not([data-cr-vue="tshirt"]):not([data-cr-vue="supports"]) .cr-charte { color: #fff !important }   /* toujours là : blanc sur les vues noires, noir sur les vertes */
+    html:is(.cr-ouvre, .cr-zoome) .cr-charte { opacity: 0 }
+    .cr-charte:focus-visible { outline: 1px solid currentColor; outline-offset: 6px }
+    /* au départ, le texte du projet s'arrête sous le bouton ; dans une fenêtre basse, il passe derrière une bande noire */
+    html.cr-repos .site-footer { padding-top: 84px !important }
+    html.cr-repos .cr-charte::before { content: ""; position: absolute; z-index: -1; top: -24px; right: calc(-1 * var(--pad, 24px)); width: 72vw; height: 66px; background: #000; pointer-events: none }
     body.search-open .cr-charte { visibility: hidden }
   }
   html body.project-page #presentation[hidden] { display: none !important }   /* partie charte retirée */
@@ -730,7 +735,7 @@ if(window.crVue||e)return;if(innerWidth<821)document.querySelector('meta[name="t
 <script src="/js/main.js?v=20261226m"></script>
 <script src="/js/recherche.js?v=45" defer></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220e"></script>
-<script src="/js/cr-aimant.js?v=125" defer></script>
+<script src="/js/cr-aimant.js?v=126" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=33"></script>
 <script>
 (() => {

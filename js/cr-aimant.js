@@ -459,6 +459,8 @@ const crZoom = u => {
   // une molette qu'on continue de tourner, ou un doigt qui continue de glisser, garde des deltas stables ou croissants.
   let steadyRun = 0, lastT = 0, lastD = 0, lockMin = 0, lockAt = 0, locked = false, acc = 0, notch = false;
   const lock = (from, extra = 0) => { lockMin = from + extra + 350; lockAt = from + extra; locked = true; };
+  // pied de page plus haut que l'écran (téléphone couché) : lui seul défile encore, pour rester lisible
+  const piedLong = t => { const f = t?.closest?.('.site-footer'); return !!f && f.offsetHeight > innerHeight + 4; };
   addEventListener('wheel', e => {
     if (repos || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
     const dir = Math.sign(e.deltaY);
@@ -466,62 +468,8 @@ const crZoom = u => {
     // recherche ouverte : la molette fait défiler ses suggestions, ou la referme, sans toucher à la visite
     if (e.target.closest?.('.search-panel')) return;
     if (desk.matches) {} else if (document.body.classList.contains('search-open') || performance.now() - (window.Recherche?.fermeeA ?? -1e9) < 700) { e.preventDefault(); return; }
-    const y = sy() - start;
-    // Ordinateur : on ne navigue plus à la molette / au pavé tactile dans la mise en scène, seulement avec les boutons
-    // flottants (ou les flèches du clavier). Au-delà de la dernière vue, défilement normal vers le pied de page.
-    if (defileur(e.target, dir)) return;                          // « Le procédé » : défilement de son contenu
-    if (desk.matches) {
-      const last = (stops - 1) * step;
-      const free = (dir > 0 && y >= last - 2) || (dir < 0 && y > last + 2);
-      if (!free && y > -2) e.preventDefault();
-      return;
-    }
-    const now = performance.now(), d = Math.abs(e.deltaY);
-    // On bloque uniquement pendant l'ouverture automatique. Dès que la
-    // première vue est en place, tout geste est accepté, même un départ très léger.
-    // Ne pas exiger une pause ET un delta minimal sur le même événement :
-    // un trackpad commence souvent à moins de 3 px, puis accélère.
-    if (introRunning) {
-      e.preventDefault();
-      lastT = now; lastD = d;
-      return;
-    }
-    if (introNeedsGesture) {
-      introNeedsGesture = false;
-      locked = false;
-      lockMin = 0;
-      acc = 0;
-      lastT = 0; lastD = 0; notch = false;
-      until = now;
-    }
-    if (wantsIntro(y, dir)) {
-      e.preventDefault();
-      lastT = now; lastD = d; lastDir = dir;
-      playIntro();
-      return;
-    }
-    const zone = free.find(f => inZone(f, y, dir));
-    if (!zone && !inStage(dir)) return;                        // hors de la mise en scène : défilement normal
-    e.preventDefault();
-    const fresh = now - lastT > 160 || d > lastD * 1.3 + 3;    // nouveau geste (et non la traîne d'inertie)
-    const prevD = lastD;
-    lastT = now; lastD = d;
-    lastDir = dir;
-    // souris à crans : un geste qui commence d'emblée par un grand pas (ou en lignes) ; pavé tactile : départ en douceur
-    if (fresh) notch = e.deltaMode !== 0 || d >= 50;
-    if (now < lockMin) return;                                 // mini-verrouillage
-    if (locked && !fresh) {
-      // défilement volontaire qui continue (deltas qui ne faiblissent pas, plusieurs fois de suite) : on repart après 0,6 s ;
-      // l'inertie d'un geste appuyé (deltas qui faiblissent) reste ignorée jusqu'au bout, même longue
-      steadyRun = d >= 4 && d >= prevD * 0.95 ? steadyRun + 1 : 0;
-      if (!(steadyRun >= 3 && now - lockAt > 600)) return;
-    }
-    locked = false; steadyRun = 0;
-    // Quelle que soit l'intensité (petit glissement au pavé tactile, cran de molette ou geste appuyé) :
-    // un geste = l'étape suivante, animation jouée jusqu'au bout ; le reste du geste et son inertie sont ignorés.
-    if (Math.abs(e.deltaY) < 1) return;
-    const dur = go(dir);
-    lock(now, dur - 100);
+    // la visite n'avance qu'au clic ou au toucher (et aux flèches) : la molette et le pavé tactile n'y font rien
+    if (!piedLong(e.target)) e.preventDefault();
   }, { passive: false });
   addEventListener('keydown', e => {
     if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
@@ -594,7 +542,7 @@ const crZoom = u => {
   panelDl.innerHTML = 'Ouvrir la charte graphique' + ICON_ONGLET;
   // ordinateur : pas de carré ni de panneau, un simple bouton icône + texte en haut à droite, comme sur la Cidrerie de la Baleine
   const charteBtn = document.createElement('a');
-  charteBtn.className = 'cf-submit cr-charte is-out';
+  charteBtn.className = 'cf-submit cr-charte';
   charteBtn.href = panelDl.href;
   versOnglet(charteBtn);
   charteBtn.innerHTML = ICON_ONGLET + 'Ouvrir la charte graphique';
@@ -676,22 +624,14 @@ const crZoom = u => {
     if (e.pointerType === 'touch' || e.button || !dansVisite() || horsVisite(e.target)) return;
     e.preventDefault(); repos ? demarrer() : navGo(1);
   }, true);
-  let tx0 = 0, ty0 = 0, tt0 = 0, tCible = null, auBord = 0;
+  let tx0 = 0, ty0 = 0, tt0 = 0, tCible = null;
   document.addEventListener('touchstart', e => { const t = e.touches[0]; tx0 = t.clientX; ty0 = t.clientY; tt0 = performance.now(); tCible = e.target;
-    auBord = !tCible.closest?.('#procede') ? 0 : !defileur(tCible, 1) ? 1 : !defileur(tCible, -1) ? -1 : 0; }, { passive: true, capture: true });
+  }, { passive: true, capture: true });
   document.addEventListener('touchend', e => {
     const t = e.changedTouches[0]; if (!t || e.touches.length || !tCible || horsVisite(tCible) || !dansVisite()) return;
     const dx = t.clientX - tx0, dy = t.clientY - ty0, ax = Math.abs(dx), ay = Math.abs(dy);
     if (ax < 12 && ay < 12 && performance.now() - tt0 < 600) { e.preventDefault(); repos ? demarrer() : navGo(1); return; }   // toucher
-    if (repos) { if (ax > ay && ax >= 40 && dx < 0) demarrer(); return; }   // au repos, le doigt fait défiler la page
-    if (Math.max(ax, ay) < 40) return;
-    // « Le procédé » : le glissé fait défiler son contenu ; déjà en bas, il mène au pied de page, déjà en haut, à la vue précédente
-    if (ay >= ax && tCible.closest?.('#procede') && defileur(tCible, 0)) { if (auBord && auBord === (dy < 0 ? 1 : -1)) navGo(auBord); return; }
-    const dir = ay >= ax ? (dy < 0 ? 1 : -1) : (dx < 0 ? 1 : -1);
-    const y = sy() - start, last = (stops - 1) * step;
-    if (dir > 0 && y >= last - 2) return;                      // dernière vue : le glissé fait défiler vers le pied de page
-    if (dir < 0 && y < 2) return;                              // tout en haut : tirer vers le bas actualise la page
-    navGo(dir);
+    // un glissé ne fait rien : la visite n'avance qu'au toucher (au repos, il fait défiler la page)
   }, { passive: false, capture: true });
   let autoStart = 0;                                           // (plus de démarrage automatique : un clic / toucher est nécessaire)
   const placeStart = () => {
@@ -816,7 +756,6 @@ const crZoom = u => {
     const expo = desk.matches ? Math.abs(tt - holds) < .02 : carousel;
     panelBtn.classList.toggle('is-out', !expo);                   // entre et sort par la droite de l'écran
     panelBtn.tabIndex = expo ? 0 : -1;
-    charteBtn.classList.toggle('is-out', !expo);
     if (!expo && panel2.classList.contains('is-open')) setPanel(false);
     // fond sombre : carré noir déployé et logo (ouverture), puis le gros plan du maillot noir avant le zoom blanc
     const dark = u >= .2 && u < pos[1] - .55;
@@ -851,21 +790,9 @@ const crZoom = u => {
     }
   }
   // Mobile : on navigue avec les boutons plutôt qu'au doigt dans la mise en scène (au-delà, défilement normal)
-  let touchY0 = 0;
-  addEventListener('touchstart', e => { touchY0 = e.touches?.[0]?.clientY || 0; }, { passive: true });
   addEventListener('touchmove', e => {
-    if (repos || desk.matches || !layers.length || e.target.closest?.('.cr-nav, .site-footer, nav, .menu, .search-panel, [role=dialog]')) return;
-    const y = sy() - start, last = (stops - 1) * step, down = (e.touches?.[0]?.clientY || 0) > touchY0;
-    // sur le carré de marque (tout en haut), tirer vers le bas reste possible : actualisation de la page
-    if (y < 2 && down) return;
-    if (e.target.closest?.('#procede') && defileur(e.target, 0)) return;   // « Le procédé » : son contenu défile au doigt
-    if (virt()) {
-      if (Y() > .5) return;                                      // pied de page : défilement normal
-      if (y >= last - 2 && !down) return;                        // dernière vue : on descend vers le pied de page
-      e.preventDefault();
-      return;
-    }
-    if (y > -2 && y < last - 2) e.preventDefault();
+    if (repos || e.touches.length > 1 || !layers.length || e.target.closest?.('.cr-nav, nav, .menu, .search-panel, [role=dialog]') || piedLong(e.target)) return;
+    if (e.cancelable) e.preventDefault();
   }, { passive: false });
 
   const later = () => { clearTimeout(timer); timer = setTimeout(settle, 170); };
@@ -877,9 +804,6 @@ const crZoom = u => {
   }, { passive: true });
   addEventListener('touchstart', e => {
     touching = true; clearTimeout(timer);
-    if (Y() <= .5 && e.target.closest?.('#procede') && defileur(e.target, 0)) return;   // son contenu défile : rien ne bouge sous le doigt
-    // dernière vue : elle se fixe avant que le doigt ne fasse défiler la page, pour que le pied de page passe par-dessus
-    if (virt() && layers.length && sy() - start >= (stops - 1) * step - 2) pied(true);
   }, { passive: true });
   addEventListener('touchend', () => { touching = false; later(); if (virt() && Y() <= .5) setTimeout(() => { if (!touching && Y() <= .5) pied(false); }, 120); }, { passive: true });
   addEventListener('touchcancel', () => { touching = false; later(); }, { passive: true });
@@ -954,7 +878,7 @@ const crZoom = u => {
       }
       root.classList.remove('cr-zoome'); dispatchEvent(new Event('cr:ouvert'));
       if (reduce.matches) return;
-      document.querySelectorAll('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .profil-icon, .cr-start, .cid-barre').forEach(el => {
+      document.querySelectorAll('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .profil-icon, .cr-start, .cr-charte, .cid-barre').forEach(el => {
         el.animate([{ opacity: 0 }, { opacity: getComputedStyle(el).opacity }], { duration: 500, easing: 'ease-out' });
       });
     });
