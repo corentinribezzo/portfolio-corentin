@@ -70,7 +70,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
 
   let ecran, focus = null, appui = null, menu = null, message = null, clavier = null, souris = null, chiffres = '8888', horloge = 0;
   const pile = [];
-  // confirmation, avec les phrases que le programme écrit dans le terminal, dans sa propre boîte de message
+  // confirmation, d'après les phrases que le programme écrit dans le terminal
   const noter = (...l) => { sauver(); message = { appui: false, l }; };
   const ouvrir = e => { ecran = e; focus = e.els.find(o => o.t === 'i') || null; menu = clavier = null; dessiner(); };
   const aller = f => { pile.push(ecran); ouvrir(f()); };
@@ -87,7 +87,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
       bouton(40, 230, 165, 130, 'recolte-ok', () => {
         const nom = r.items[r.i], vari = v.items[v.i]; if (!nom || !vari) return;
         base.depots.push({ sacs: q.v, r: base.recoltants.find(k => k.nom === nom).id, v: vari, c: enCours() });
-        noter('Dépôt enregistré avec succès !', q.v + (q.v > 1 ? ' sacs' : ' sac') + ' de ' + vari + ', campagne du ' + nomCampagne(base.campagnes.find(c => c.id === enCours())));
+        noter('Dépôt enregistré', q.v + (q.v > 1 ? ' sacs' : ' sac') + ' de ' + vari, 'Campagne du ' + nomCampagne(base.campagnes.find(c => c.id === enCours())));
       }),
       bouton(205, 230, 165, 130, 'recolte-imp', null),               // l'imprimante : aucune action, comme dans le programme
       RET(640, 140)] };
@@ -98,7 +98,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
 
   const admin = () => {
     const nom = champ(60, 100, 310, 60, 'maj');
-    return { nom: 'admin', els: [nom, bouton(220, 180, 150, 60, 'admin-ok', () => { if (!nom.v.trim()) return; const n = nom.v.trim(); if (!base.varietes.includes(n)) base.varietes.push(n); nom.v = ''; nom.pos = nom.dec = 0; noter('Variété enregistrée avec succès !', n); }),
+    return { nom: 'admin', els: [nom, bouton(220, 180, 150, 60, 'admin-ok', () => { if (!nom.v.trim()) return; const n = nom.v.trim(); if (!base.varietes.includes(n)) base.varietes.push(n); nom.v = ''; nom.pos = nom.dec = 0; noter('Variété enregistrée', n); }),
       bouton(430, 80, 145, 100, 'admin-plus', () => aller(campagne)), bouton(595, 80, 145, 100, 'admin-loupe', () => aller(infos)),
       bouton(430, 240, 310, 100, 'admin-gens', () => aller(gestion)), RET()] };
   };
@@ -116,7 +116,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
     return { nom: 'campagne', els: [...d, ...f, bouton(20, 400, 150, 60, 'campagne-ok', () => {
       const [j, m, a] = finDe(d[0].v, d[1].v, d[2].v), deb = iso(d[2].v, d[1].v, d[0].v), fin = iso(a, m, j);
       if (base.campagnes.some(c => (c.d <= deb && c.f >= fin) || (c.d >= deb && c.f <= fin) || (c.d <= deb && c.f >= fin))) message = { appui: false, l: ['Erreur', 'Une campagne chevauche déjà les dates spécifiées.'] };
-      else { base.campagnes.push({ id: base.campagnes.length + 1, d: deb, f: fin }); noter('Campagne enregistrée avec succès !', deb + ' au ' + fin); }
+      else { base.campagnes.push({ id: base.campagnes.length + 1, d: deb, f: fin }); noter('Campagne enregistrée', 'Du ' + deb + ' au ' + fin); }
     }), RET()] };
   };
 
@@ -135,14 +135,14 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
 
   const gestion = () => {
     const nom = champ(60, 100, 310, 60, 'maj'), pre = champ(60, 200, 310, 60, 'maj'), l = liste(430, 80, 310, base.recoltants.map(r => r.nom));
-    const actif = v => () => { const r = base.recoltants.find(k => k.nom === l.items[l.i]); if (r) { r.actif = v; noter(v ? 'Récoltant activé avec succès' : 'Récoltant désactivé avec succès', r.nom); } };
+    const actif = v => () => { const r = base.recoltants.find(k => k.nom === l.items[l.i]); if (r) { r.actif = v; noter(v ? 'Récoltant activé' : 'Récoltant désactivé', r.nom); } };
     const maj = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();   // sans accents et en majuscules
     return { nom: 'gestion', els: [nom, pre, l, bouton(220, 280, 150, 60, 'gestion-ok', () => {
       if (!nom.v || !pre.v) return;
       const n = maj(nom.v) + ' ' + maj(pre.v);
       if (base.recoltants.some(r => r.nom === n)) { message = { appui: false, l: ['Erreur', 'Ce récoltant existe déjà dans la base de données.'] }; return; }
       base.recoltants.push({ id: base.recoltants.length + 1, nom: n, actif: 1 }); l.items = base.recoltants.map(r => r.nom);
-      nom.v = pre.v = ''; nom.pos = pre.pos = nom.dec = pre.dec = 0; noter('Récoltant enregistré avec succès !', n);
+      nom.v = pre.v = ''; nom.pos = pre.pos = nom.dec = pre.dec = 0; noter('Récoltant enregistré', n);
     }), bouton(430, 230, 140, 110, 'gestion-non', actif(0)), bouton(590, 230, 150, 110, 'gestion-oui', actif(1)), RET()] };
   };
 
@@ -203,8 +203,15 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
       });
     }
     if (message) {
-      piece('msg', 200, 178);
-      message.l.forEach((s, i) => texte(s, Math.floor(400 - largeur(s, 10) / 2), 211 + i * 16, 10));
+      // aux couleurs de l'interface : fond bleu, cadre noir coupé par le titre, bouton de validation de l'administration
+      const [titre, ...l] = message.l, t = largeur(titre, 24);
+      g.fillStyle = '#000'; g.fillRect(159, 123, 482, 234); g.fillStyle = FOND; g.fillRect(160, 124, 480, 232);
+      g.strokeStyle = '#000'; g.lineWidth = 1; g.strokeRect(180.5, 154.5, 439, 181);
+      g.fillStyle = FOND; g.fillRect(Math.floor(400 - t / 2) - 16, 150, t + 32, 10);
+      [0, 1].forEach(d => texte(titre, Math.floor(400 - t / 2) + d, 163, 24));      // en gras, comme les autres titres
+      l.forEach((s, i) => texte(s, Math.floor(400 - largeur(s, 12) / 2), (l.length > 1 ? 204 : 215) + i * 24, 12));
+      if (message.appui) piece('admin-ok', OK_MSG.x, OK_MSG.y);
+      else g.drawImage(img.fonds, 220, 2 * H + 180, OK_MSG.w, OK_MSG.h, OK_MSG.x, OK_MSG.y, OK_MSG.w, OK_MSG.h);   // le même bouton, au repos (écran Administration)
     }
     rendre();
   }
@@ -215,10 +222,10 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
   const ligneMenu = p => { const i = Math.floor((p[1] - menu.y - 2) / 28); return p[0] >= menu.x && p[0] < menu.x + menu.w && i >= 0 && i < menu.e.items.length ? i : -1; };
   const pas = (e, s) => { const v = Math.max(e.min, Math.min(e.max, e.v + s)); if (v !== e.v) { e.v = v; e.action?.(); } };
   let repete = 0;
-  const OK_MSG = { x: 350, y: 270, w: 100, h: 32 };
+  const OK_MSG = { x: 325, y: 256, w: 150, h: 60 };
   function bas(p) {
     souris = p;
-    if (message) { message.appui = dans(OK_MSG, p); return; }
+    if (message) { message.appui = dans(OK_MSG, p); dessiner(); return; }
     if (menu) { menu.i = ligneMenu(p); menu.neuf = false; if (menu.i < 0) menu.ferme = true; dessiner(); return; }
     if (clavier && p[1] >= 268) { const t = TOUCHES.find(k => dans(k, p)); if (t) { appui = { touche: t }; dessiner(); } return; }
     const e = ecran.els.find(k => dans(k, p));
@@ -242,7 +249,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
   function bouge(p) { souris = p; if (menu) { const i = ligneMenu(p); if (i !== menu.i) { menu.i = i; dessiner(); } } else dessiner(); }
   function haut(p) {
     clearTimeout(repete);
-    if (message) { if (message.appui && dans(OK_MSG, p)) message = null; dessiner(); return; }
+    if (message) { if (message.appui && dans(OK_MSG, p)) message = null; else message.appui = false; dessiner(); return; }
     if (menu) {
       const i = ligneMenu(p), m = menu;
       if (i >= 0) { menu = null; m.e.i = i; m.e.action?.(); } else if (!m.neuf || m.ferme) menu = null; else m.neuf = false;
