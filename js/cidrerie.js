@@ -19,9 +19,9 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
   /* ---- Base de données (contenu de suiviproduction_test.db) ---- */
   const base = {
     recoltants: [{ id: 1, nom: 'RIBEZZO CORENTIN', actif: 1 }],
-    varietes: ['kermerrien'],
+    varietes: ['KERMERRIEN'],
     campagnes: [{ id: 1, d: '2024-06-08', f: '2024-06-11' }, { id: 2, d: '2024-01-02', f: '2024-01-05' }],
-    depots: [[2, 0], [0, 1], [6, 1], [2, 1], [2, 1]].map(([sacs, c]) => ({ sacs, r: 1, v: 'kermerrien', c })),
+    depots: [[2, 0], [0, 1], [6, 1], [2, 1], [2, 1]].map(([sacs, c]) => ({ sacs, r: 1, v: 'KERMERRIEN', c })),
     bouteilles: {}
   };
   const deux = n => String(n).padStart(2, '0');
@@ -29,6 +29,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
   const jour = () => { const d = new Date(); return iso(d.getFullYear(), d.getMonth() + 1, d.getDate()); };
   // ce qu'on enregistre reste en mémoire jusqu'à la fermeture de l'onglet, même si la page est actualisée
   try { Object.assign(base, JSON.parse(sessionStorage.getItem('cid-base') || '{}')); } catch (_) {}
+  base.varietes = [...new Set(base.varietes.map(v => v.toUpperCase()))]; base.depots.forEach(q => { q.v = q.v.toUpperCase(); });   // tout s'affiche en majuscules
   const sauver = () => { try { sessionStorage.setItem('cid-base', JSON.stringify(base)); } catch (_) {} };
   // la production du jour a toujours sa campagne : celles d'origine datent de 2024, on en ouvre une aujourd'hui (3 jours, comme les autres)
   const actuelle = () => { const t = jour(); return base.campagnes.filter(c => c.d <= t && c.f >= t).pop(); };
@@ -96,7 +97,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
   const pasteurisation = () => ({ nom: 'pasteurisation', els: [RET()] });
 
   const admin = () => {
-    const nom = champ(60, 100, 310, 60, 'min');
+    const nom = champ(60, 100, 310, 60, 'maj');
     return { nom: 'admin', els: [nom, bouton(220, 180, 150, 60, 'admin-ok', () => { if (!nom.v.trim()) return; const n = nom.v.trim(); if (!base.varietes.includes(n)) base.varietes.push(n); nom.v = ''; nom.pos = nom.dec = 0; noter('Variété enregistrée avec succès !', n); }),
       bouton(430, 80, 145, 100, 'admin-plus', () => aller(campagne)), bouton(595, 80, 145, 100, 'admin-loupe', () => aller(infos)),
       bouton(430, 240, 310, 100, 'admin-gens', () => aller(gestion)), RET()] };
@@ -198,7 +199,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
       TOUCHES.forEach(t => {
         relief(t.x, t.y, t.w - 2, t.h - 2, appui?.touche === t);
         if (t.c === '⌫') { g.fillStyle = '#000'; g.beginPath(); g.moveTo(t.x + 22, t.y + 24); g.lineTo(t.x + 38, t.y + 14); g.lineTo(t.x + 38, t.y + 34); g.fill(); g.fillRect(t.x + 38, t.y + 22, 16, 4); }
-        else { const c = clavier === 'min' && t.c.length === 1 ? t.c.toLowerCase() : t.c; texte(c, Math.floor(t.x + (t.w - 2) / 2 - largeur(c, 24) / 2), t.y + 34, 24); }
+        else { const c = t.c; texte(c, Math.floor(t.x + (t.w - 2) / 2 - largeur(c, 24) / 2), t.y + 34, 24); }
       });
     }
     if (message) {
@@ -257,7 +258,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
     if (!focus) return;
     const l = [...focus.v];
     if (c === '⌫') { if (focus.pos) l.splice(--focus.pos, 1); }
-    else l.splice(focus.pos++, 0, clavier === 'min' ? c.toLowerCase() : c);
+    else l.splice(focus.pos++, 0, c);
     focus.v = l.join('');
   }
   function touche(e) {
@@ -271,7 +272,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
     }
     if (!focus || e.ctrlKey || e.metaKey) return;
     const l = [...focus.v], ch = ecran.els.filter(o => o.t === 'i');
-    if (e.key.length === 1) { if (DONNEES.lettres[10][e.key.codePointAt(0)]) { l.splice(focus.pos++, 0, e.key); focus.v = l.join(''); } }
+    if (e.key.length === 1) { const M = e.key.toUpperCase(); if (M.length === 1 && DONNEES.lettres[10][M.codePointAt(0)]) { l.splice(focus.pos++, 0, M);   /* toujours en majuscules */ focus.v = l.join(''); } }
     else if (e.key === 'Backspace') { if (focus.pos) { l.splice(--focus.pos, 1); focus.v = l.join(''); } }
     else if (e.key === 'Delete') { l.splice(focus.pos, 1); focus.v = l.join(''); }
     else if (e.key === 'ArrowLeft') focus.pos = Math.max(0, focus.pos - 1);
