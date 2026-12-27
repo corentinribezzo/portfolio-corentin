@@ -604,11 +604,8 @@ if(innerWidth<821)document.querySelector('meta[name="theme-color"]').content="#1
   @media (min-width: 821px) { .cid-projet { padding-bottom: 28px } }
   /* téléphone : la bande du menu reste en haut de l'écran, le pied de page commence dessous */
   @media (max-width: 820px) { html body.project-page .site-footer { padding-top: calc(var(--strip, 70px) + var(--sat, 0px) + 24px) } }
-  /* fin de la visite : retour à la page normale, qui défile, posée sur le pied de page seul ; le texte et le logo sont au-dessus (cr-aimant.js, finir) */
-  html.cr-au-pied .cr-nav { display: none !important }
-  html.cr-repos.cr-fin body.project-page .site-footer { min-height: calc(100vh + var(--crAvant, 0px)); min-height: calc(100svh + var(--crAvant, 0px)) }
-  html.cr-repos.cr-fin .cid-projet { margin-bottom: 0 }
-  @media (max-width: 820px) { html.cr-repos.cr-fin .sf-logo { margin-top: auto } }
+  /* fin de la visite : fondu vers la première page (cr-aimant.js, sortir) */
+  html.cr-sort::view-transition-old(root), html.cr-sort::view-transition-new(root) { animation-duration: .6s; animation-timing-function: ease-out }
   @media (max-width: 820px) { .cid-projet { grid-template-columns: 1fr; gap: 2.2em } }
   /* barre de défilement, sur le côté : elle montre qu'il y a une suite sous les pommes */
   .cid-barre { position: fixed; top: 0; right: 0; bottom: 0; width: 22px; z-index: 40; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent }
@@ -742,7 +739,7 @@ if(innerWidth<821)document.querySelector('meta[name="theme-color"]').content="#1
 <script src="/js/main.js?v=20261227a"></script>
 <script src="/js/recherche.js?v=45" defer></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220e"></script>
-<script src="/js/cr-aimant.js?v=131" defer></script>
+<script src="/js/cr-aimant.js?v=132" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=33"></script>
 <script>
 (() => {

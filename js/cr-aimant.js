@@ -52,30 +52,22 @@ const crZoom = u => {
   const replier = on => { repos = on; root.classList.toggle('cr-repos', on); };
   const sy = () => repos ? start : !virt() ? scrollY : start + (Y() > .5 ? (stops - 1) * step + Y() : VU * step);
   const pied = on => root.classList.toggle('cr-pied', on);
-  // Fin de la visite : une fois le pied de page arrivé, on repasse sur la page normale (logo, texte, pied de page), posée
-  // exactement au même endroit ; elle défile alors comme n'importe quelle page. Remonté en haut, tout est comme au départ.
-  const footer = document.querySelector('.project-page .site-footer');
-  function mesurerFin() {
-    const c = footer.querySelector('.sf-contact'), h = parseFloat(getComputedStyle(footer).paddingTop);
-    root.style.setProperty('--crAvant', '0px');
-    const avant = Math.max(0, Math.round(c.getBoundingClientRect().top - footer.getBoundingClientRect().top - h));
-    root.style.setProperty('--crAvant', avant + 'px');
-    return Math.round(footer.getBoundingClientRect().top + scrollY + avant);
+  // Fin de la visite : on ressort du projet là où on y était entré, sur la première page (logo, puis le texte et le pied de page
+  // en dessous), dans un fondu. Elle défile normalement, et un clic fait entrer de nouveau.
+  function sortir() {
+    if (repos || !layers.length) return;
+    cancelAnimationFrame(anim); clearTimeout(timer); clearTimeout(queued);
+    fermeAt = until = performance.now() + 100;                   // un double clic ne relance pas la visite
+    const sortie = () => {
+      cancelAnimationFrame(frame); root.classList.remove('cr-glisse');
+      depart = false; VU = 0; pied(false);
+      scrollTo({ top: virt() ? 0 : start, behavior: 'instant' });
+      paint();
+    };
+    if (!document.startViewTransition || reduce.matches) { sortie(); return; }
+    root.classList.add('cr-sort');
+    document.startViewTransition(sortie).finished.catch(() => {}).then(() => root.classList.remove('cr-sort'));
   }
-  function finir() {
-    if (repos || !layers.length || !footer) return;
-    cancelAnimationFrame(anim); cancelAnimationFrame(frame); clearTimeout(timer); clearTimeout(queued);
-    root.classList.remove('cr-glisse', 'cr-au-pied');
-    until = 0; depart = false; VU = 0; pied(false);
-    root.classList.add('cr-fin');
-    scrollTo({ top: virt() ? 0 : start, behavior: 'instant' });
-    paint();
-    scrollTo({ top: mesurerFin(), behavior: 'instant' });
-  }
-  addEventListener('scroll', () => {
-    if (repos) { if (scrollY < 3) root.classList.remove('cr-fin'); return; }
-    if (layers.length && scrollY > 3 && !touching && footer && Math.abs(footer.getBoundingClientRect().top) < 1) finir();
-  }, { passive: true });
   function st(top) {
     if (repos) {
       if (top <= start + .5) { scrollTo({ top: 0, behavior: 'instant' }); return; }
@@ -212,7 +204,7 @@ const crZoom = u => {
     if (wasVirt && !virt()) scrollTo({ top: start + wasY * step, behavior: 'instant' });
     if (auRepos !== false) { if (scrollY) scrollTo({ top: 0, behavior: 'instant' }); depart = false; }
     paint();
-    if (auRepos && repos) scrollTo({ top: root.classList.contains('cr-fin') ? mesurerFin() : auRepos, behavior: 'instant' });
+    if (auRepos && repos) scrollTo({ top: auRepos, behavior: 'instant' });
   }
 
   // vue j (j ≥ 1) : se dévoile entre start + (j-1)·step et start + j·step
@@ -695,12 +687,7 @@ const crZoom = u => {
       queued = setTimeout(() => navGo(dir), Math.max(0, until - performance.now()) + 10);
       return;
     }
-    if (dir > 0 && y >= last - 2) {                              // dernière vue : on descend au pied de page
-      const foot = document.querySelector('.project-page .site-footer');
-      if (virt()) pied(true);
-      foot ? foot.scrollIntoView({ behavior: reduce.matches ? 'instant' : 'smooth', block: 'start' })   /* le pied de page = la dernière page du projet, lue depuis le haut */ : scrollBy({ top: innerHeight, behavior: 'smooth' });
-      return;
-    }
+    if (dir > 0 && y >= last - 2) { sortir(); return; }          // dernière vue : on ressort, sur la première page
     if (dir < 0 && y > last + 2) { glide(start + last, 900); until = performance.now() + 950; return; }
     go(dir);
   }
@@ -847,7 +834,7 @@ const crZoom = u => {
     if (panel2.classList.contains('is-open')) setPanel(false);
     until = performance.now() + 200;
     if (pp || !j) {                                              // le départ, ou le texte du projet juste en dessous
-      depart = false; root.classList.remove('cr-fin'); st(start);
+      depart = false; st(start);
       if (pp) pp.scrollIntoView({ behavior: 'instant', block: 'start' });
       return true;
     }
