@@ -312,14 +312,16 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
     if (!ouvert) return;
     tete.style.removeProperty('min-height');
     const L = scene.clientWidth, HH = scene.clientHeight, tactile = !matchMedia('(hover: hover) and (pointer: fine)').matches;
-    // l'interface est au centre, le terminal juste en dessous, de la même largeur (au moins 84 px de haut)
-    ech = tactile ? Math.min(1, L / W, (HH - 88) / H) : Math.min(1, (L - 2 * (innerWidth > 820 ? 130 : 16)) / W, (HH - 232) / H);
+    // l'interface et son terminal, collé dessous, forment un seul bloc, centré dans l'écran ; il reste sous la ligne des icônes
+    const large = innerWidth <= 820, bord = tactile && !large ? 44 : large ? 78 : 60;
+    ech = tactile ? Math.min(1, L / W, (HH - 2 * 44) / H) : Math.min(1, (L - 2 * (large ? 16 : 130)) / W, (HH - 2 * bord - 100) / H);
     const d = devicePixelRatio || 1;
     vue.width = Math.round(W * ech * d); vue.height = Math.round(H * ech * d);
     vue.style.width = vue.width / d + 'px'; vue.style.height = vue.height / d + 'px';
-    vue.style.top = HH / 2 + 'px';
-    const large = innerWidth <= 820, haut = HH / 2 + vue.height / d / 2 + (large ? 0 : 12), marge = large ? 16 : 20;
-    const h = Math.max(84, Math.min(large ? 240 : 170, HH - haut - marge));
+    const c = vue.height / d, ligne = large ? 17 : 19, place = Math.max(100, Math.min(large ? 240 : 176, HH - 2 * bord - c));
+    const h = 24 + Math.floor((place - 24) / ligne) * ligne;         // un nombre entier de lignes : aucune n'est coupée
+    const y = Math.max(bord, (HH - c - h) / 2), haut = y + c, marge = 20;
+    vue.style.top = y + c / 2 + 'px';
     term.style.top = haut + 'px'; term.style.width = vue.style.width; term.style.height = h + 'px';
     if (haut + h + marge > HH + 1) tete.style.setProperty('min-height', haut + h + marge + 'px', 'important');   // téléphone à l'horizontale : la page s'allonge pour lui faire une place
     rendre();
