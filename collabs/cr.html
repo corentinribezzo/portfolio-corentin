@@ -139,7 +139,7 @@ if(innerWidth<821)document.querySelector('meta[name="theme-color"]').content="#1
     html:is(.cr-ouvre, .cr-zoome) .cr-charte { opacity: 0 }
     .cr-charte:focus-visible { outline: 1px solid currentColor; outline-offset: 6px }
     /* au départ, le texte du projet s'arrête sous le bouton ; dans une fenêtre basse, il passe derrière une bande noire */
-    html.cr-repos .site-footer { padding-top: 84px !important }
+    html .site-footer { padding-top: 84px !important }
     html.cr-repos .cr-charte::before { content: ""; position: absolute; z-index: -1; top: -24px; right: calc(-1 * var(--pad, 24px)); width: 72vw; height: 66px; background: #000; pointer-events: none }
     body.search-open .cr-charte { visibility: hidden }
   }
@@ -602,6 +602,13 @@ if(innerWidth<821)document.querySelector('meta[name="theme-color"]').content="#1
   html.cr-pin:not(.cr-repos) .cid-projet { display: none }
   @media (max-width: 820px) { html.cr-pin:not(.cr-repos) .sf-logo { margin-top: auto } }   /* le grand cr. reste en bas de l'écran */
   @media (min-width: 821px) { .cid-projet { padding-bottom: 28px } }
+  /* téléphone : la bande du menu reste en haut de l'écran, le pied de page commence dessous */
+  @media (max-width: 820px) { html body.project-page .site-footer { padding-top: calc(var(--strip, 70px) + var(--sat, 0px) + 24px) } }
+  /* fin de la visite : retour à la page normale, qui défile, posée sur le pied de page seul ; le texte et le logo sont au-dessus (cr-aimant.js, finir) */
+  html.cr-au-pied .cr-nav { display: none !important }
+  html.cr-repos.cr-fin body.project-page .site-footer { min-height: calc(100vh + var(--crAvant, 0px)); min-height: calc(100svh + var(--crAvant, 0px)) }
+  html.cr-repos.cr-fin .cid-projet { margin-bottom: 0 }
+  @media (max-width: 820px) { html.cr-repos.cr-fin .sf-logo { margin-top: auto } }
   @media (max-width: 820px) { .cid-projet { grid-template-columns: 1fr; gap: 2.2em } }
   /* barre de défilement, sur le côté : elle montre qu'il y a une suite sous les pommes */
   .cid-barre { position: fixed; top: 0; right: 0; bottom: 0; width: 22px; z-index: 40; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent }
@@ -621,7 +628,7 @@ if(innerWidth<821)document.querySelector('meta[name="theme-color"]').content="#1
   <link rel="icon" type="image/png" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
-<body data-page="project" class="project-page">
+<body data-page="project" class="project-page" data-menu-fixe>
 
 <a class="back-link" href="/collabs" aria-label="Retour aux collabs"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M21 7H1.5M7.5 1L1.5 7l6 6"/></svg></a>
 <button class="search-toggle" type="button" aria-label="Rechercher" aria-expanded="false" aria-controls="search-panel"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.6" cy="7.6" r="6.6"/><path d="M12.4 12.4l4.7 4.7"/></svg></button>
@@ -735,7 +742,7 @@ if(innerWidth<821)document.querySelector('meta[name="theme-color"]').content="#1
 <script src="/js/main.js?v=20261227a"></script>
 <script src="/js/recherche.js?v=45" defer></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220e"></script>
-<script src="/js/cr-aimant.js?v=129" defer></script>
+<script src="/js/cr-aimant.js?v=131" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=33"></script>
 <script>
 (() => {

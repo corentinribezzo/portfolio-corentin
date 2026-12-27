@@ -52,6 +52,30 @@ const crZoom = u => {
   const replier = on => { repos = on; root.classList.toggle('cr-repos', on); };
   const sy = () => repos ? start : !virt() ? scrollY : start + (Y() > .5 ? (stops - 1) * step + Y() : VU * step);
   const pied = on => root.classList.toggle('cr-pied', on);
+  // Fin de la visite : une fois le pied de page arrivé, on repasse sur la page normale (logo, texte, pied de page), posée
+  // exactement au même endroit ; elle défile alors comme n'importe quelle page. Remonté en haut, tout est comme au départ.
+  const footer = document.querySelector('.project-page .site-footer');
+  function mesurerFin() {
+    const c = footer.querySelector('.sf-contact'), h = parseFloat(getComputedStyle(footer).paddingTop);
+    root.style.setProperty('--crAvant', '0px');
+    const avant = Math.max(0, Math.round(c.getBoundingClientRect().top - footer.getBoundingClientRect().top - h));
+    root.style.setProperty('--crAvant', avant + 'px');
+    return Math.round(footer.getBoundingClientRect().top + scrollY + avant);
+  }
+  function finir() {
+    if (repos || !layers.length || !footer) return;
+    cancelAnimationFrame(anim); cancelAnimationFrame(frame); clearTimeout(timer); clearTimeout(queued);
+    root.classList.remove('cr-glisse', 'cr-au-pied');
+    until = 0; depart = false; VU = 0; pied(false);
+    root.classList.add('cr-fin');
+    scrollTo({ top: virt() ? 0 : start, behavior: 'instant' });
+    paint();
+    scrollTo({ top: mesurerFin(), behavior: 'instant' });
+  }
+  addEventListener('scroll', () => {
+    if (repos) { if (scrollY < 3) root.classList.remove('cr-fin'); return; }
+    if (layers.length && scrollY > 3 && !touching && footer && Math.abs(footer.getBoundingClientRect().top) < 1) finir();
+  }, { passive: true });
   function st(top) {
     if (repos) {
       if (top <= start + .5) { scrollTo({ top: 0, behavior: 'instant' }); return; }
@@ -188,7 +212,7 @@ const crZoom = u => {
     if (wasVirt && !virt()) scrollTo({ top: start + wasY * step, behavior: 'instant' });
     if (auRepos !== false) { if (scrollY) scrollTo({ top: 0, behavior: 'instant' }); depart = false; }
     paint();
-    if (auRepos && repos) scrollTo({ top: auRepos, behavior: 'instant' });
+    if (auRepos && repos) scrollTo({ top: root.classList.contains('cr-fin') ? mesurerFin() : auRepos, behavior: 'instant' });
   }
 
   // vue j (j ≥ 1) : se dévoile entre start + (j-1)·step et start + j·step
@@ -479,21 +503,10 @@ const crZoom = u => {
       if ((e.key === 'ArrowRight' || (e.key === 'Enter' && e.target === document.body)) && !document.body.matches('.menu-open, .search-open')) { e.preventDefault(); demarrer(); }
       return;
     }
-    if (!dir) return;
-    if (introRunning || (introNeedsGesture && (e.repeat || performance.now() < until))) {
-      e.preventDefault();
-      return;
-    }
-    if (introNeedsGesture) introNeedsGesture = false;
-    if (wantsIntro(sy() - start, dir)) {
-      e.preventDefault();
-      lastDir = dir;
-      playIntro();
-      return;
-    }
-    if (!inStage(dir)) return;
-    e.preventDefault();
-    if (performance.now() >= until) go(dir);
+    if (!dir || document.body.matches('.menu-open, .search-open') || (e.key === ' ' && e.target.closest?.('a, button'))) return;
+    e.preventDefault();                                          // une touche = la partie suivante ou précédente, comme un clic
+    introNeedsGesture = false;
+    if (!introRunning && performance.now() >= until) navGo(dir);
   });
 
   // Boutons flottants « précédent / suivant » (ordinateur : touches fléchées ; mobile : boutons aux codes de la charte).
@@ -834,7 +847,7 @@ const crZoom = u => {
     if (panel2.classList.contains('is-open')) setPanel(false);
     until = performance.now() + 200;
     if (pp || !j) {                                              // le départ, ou le texte du projet juste en dessous
-      depart = false; st(start);
+      depart = false; root.classList.remove('cr-fin'); st(start);
       if (pp) pp.scrollIntoView({ behavior: 'instant', block: 'start' });
       return true;
     }
