@@ -786,7 +786,7 @@ const crZoom = u => {
     }
     if (root.classList.contains('cr-barre-noire') !== barNoire) {
       root.classList.toggle('cr-barre-noire', barNoire);
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', barNoire || !desk.matches ? '#000000' : '#ffffff');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', !desk.matches ? '#141414' : barNoire ? '#000000' : '#ffffff');
     }
   }
   // Mobile : on navigue avec les boutons plutôt qu'au doigt dans la mise en scène (au-delà, défilement normal)
@@ -879,7 +879,9 @@ const crZoom = u => {
       root.classList.remove('cr-zoome'); dispatchEvent(new Event('cr:ouvert'));
       if (reduce.matches) return;
       document.querySelectorAll('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .profil-icon, .cr-start, .cr-charte, .cid-barre').forEach(el => {
-        el.animate([{ opacity: 0 }, { opacity: getComputedStyle(el).opacity }], { duration: 500, easing: 'ease-out' });
+        // transitions coupées le temps du fondu : sinon l'opacité lue est encore 0 pour la flèche et la loupe, qui arrivaient après le burger
+        el.style.setProperty('transition', 'none', 'important');
+        el.animate([{ opacity: 0 }, { opacity: getComputedStyle(el).opacity }], { duration: 500, easing: 'ease-out' }).finished.catch(() => {}).then(() => el.style.removeProperty('transition'));
       });
     });
   }

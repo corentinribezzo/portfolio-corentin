@@ -184,7 +184,10 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
       await zoom.finished.catch(() => {});
     }
     r.classList.remove('cr-zoome');
-    if (!calme) document.querySelectorAll('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .profil-icon, .cid-texte, .cid-barre, .cid-dossier--haut').forEach(e => e.animate([{ opacity: 0 }, { opacity: getComputedStyle(e).opacity }], { duration: 500, easing: 'ease-out' }));
+    if (!calme) document.querySelectorAll('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .profil-icon, .cid-texte, .cid-barre, .cid-dossier--haut').forEach(e => {
+      e.style.setProperty('transition', 'none', 'important');   // sinon l'opacité lue est encore 0 pour la flèche et la loupe, qui arrivaient après le burger
+      e.animate([{ opacity: 0 }, { opacity: getComputedStyle(e).opacity }], { duration: 500, easing: 'ease-out' }).finished.catch(() => {}).then(() => e.style.removeProperty('transition'));
+    });
   });
   // barre de défilement : suit la page, se tire à la souris ou au doigt, et un clic sur la piste y mène
   const barre = document.querySelector('.cid-barre'), pouce = barre.firstElementChild;
