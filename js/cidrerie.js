@@ -70,24 +70,33 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
 
   let ecran, focus = null, appui = null, menu = null, message = null, clavier = null, souris = null, chiffres = '8888', horloge = 0;
   const pile = [];
-  // confirmation, d'après les phrases que le programme écrit dans le terminal
-  const noter = (...l) => { sauver(); message = { appui: false, l }; };
+  // le terminal, sous l'interface : les lignes que le programme écrit avec printf(), mot pour mot
+  const term = document.querySelector('.cid-terminal');
+  const ecrire = (...l) => {
+    const enBas = term.scrollHeight - term.scrollTop - term.clientHeight < 24;
+    l.forEach(t => { const d = document.createElement('div'); d.textContent = t; term.append(d); });
+    while (term.childElementCount > 400) term.firstElementChild.remove();
+    if (enBas) term.scrollTop = term.scrollHeight;                   // il suit la dernière ligne, sauf si on est remonté lire
+  };
+  const f6 = l => l.map(x => x.toFixed(6)).join(', ');
+  const capteurs = () => { const t = temp.map(n => 8 + .7 * (n - 1)); ecrire('Valeurs des capteurs stockées dans sensorValues[i] : ' + f6(t), 'Valeurs converties en degrès pour les cadrans : ' + f6(t.map(x => x / 76 * 360))); };
   const ouvrir = e => { ecran = e; focus = e.els.find(o => o.t === 'i') || null; menu = clavier = null; dessiner(); };
   const aller = f => { pile.push(ecran); ouvrir(f()); };
   const retour = () => ouvrir(pile.pop());                           // on revient sur l'écran d'avant, tel qu'il était
   const RET = (x = 630, w = 150) => bouton(x, 400, w, 60, w === 140 ? 'recolte-retour' : 'admin-retour', retour);
 
   const accueil = () => ({ nom: 'accueil', els: [
-    bouton(480, 130, 130, 110, 'accueil-sac', () => aller(recolte)), bouton(630, 130, 130, 110, 'accueil-roue', () => aller(admin)),
-    bouton(630, 260, 130, 110, 'accueil-thermo', () => aller(pasteurisation)), bouton(480, 260, 130, 110, 'accueil-bouteille', () => aller(remplissage))] });
+    bouton(480, 130, 130, 110, 'accueil-sac', () => { ecrire('Bouton de déclaration de récolte appuyé !'); aller(recolte); }), bouton(630, 130, 130, 110, 'accueil-roue', () => { ecrire('Bouton d\'administration de la BDD appuyé !'); aller(admin); }),
+    bouton(630, 260, 130, 110, 'accueil-thermo', () => { ecrire('Bouton d\'affichage de la pasteurisation appuyé !'); aller(pasteurisation); }), bouton(480, 260, 130, 110, 'accueil-bouteille', () => { ecrire('Bouton d\'affichage du nombre de bouteilles remplies appuyé !'); aller(remplissage); })] });
 
   const recolte = () => {
-    const r = liste(40, 40, 330, base.recoltants.filter(q => q.actif).map(q => q.nom)), q = compteur(430, 40, 330, 130, 595, 0, 0, 999999), v = liste(430, 230, 330, [...base.varietes]);
+    const r = liste(40, 40, 330, base.recoltants.filter(q => q.actif).map(q => q.nom)), q = compteur(430, 40, 330, 130, 595, 0, 0, 999999, () => ecrire('Nouvelle quantité : ' + q.v)), v = liste(430, 230, 330, [...base.varietes]);
     return { nom: 'recolte', els: [r, q, v,
       bouton(40, 230, 165, 130, 'recolte-ok', () => {
-        const nom = r.items[r.i], vari = v.items[v.i]; if (!nom || !vari) return;
-        base.depots.push({ sacs: q.v, r: base.recoltants.find(k => k.nom === nom).id, v: vari, c: enCours() });
-        noter('Dépôt enregistré', q.v + (q.v > 1 ? ' sacs' : ' sac') + ' de ' + vari, 'Campagne du ' + nomCampagne(base.campagnes.find(c => c.id === enCours())));
+        const nom = r.items[r.i], vari = v.items[v.i]; if (!nom || !vari) { ecrire('Veuillez sélectionner un récoltant, une variété et entrer le nombre de sacs.'); return; }
+        const idR = base.recoltants.find(k => k.nom === nom).id;
+        base.depots.push({ sacs: q.v, r: idR, v: vari, c: enCours() });
+        sauver(); ecrire('ID du récoltant pour ' + nom + ' : ' + idR, 'ID de la variété pour ' + vari + ' : ' + (base.varietes.indexOf(vari) + 1), 'Dépôt enregistré avec succès !');
       }),
       bouton(205, 230, 165, 130, 'recolte-imp', null),               // l'imprimante : aucune action, comme dans le programme
       RET(640, 140)] };
@@ -98,9 +107,9 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
 
   const admin = () => {
     const nom = champ(60, 100, 310, 60, 'maj');
-    return { nom: 'admin', els: [nom, bouton(220, 180, 150, 60, 'admin-ok', () => { if (!nom.v.trim()) return; const n = nom.v.trim(); if (!base.varietes.includes(n)) base.varietes.push(n); nom.v = ''; nom.pos = nom.dec = 0; noter('Variété enregistrée', n); }),
-      bouton(430, 80, 145, 100, 'admin-plus', () => aller(campagne)), bouton(595, 80, 145, 100, 'admin-loupe', () => aller(infos)),
-      bouton(430, 240, 310, 100, 'admin-gens', () => aller(gestion)), RET()] };
+    return { nom: 'admin', els: [nom, bouton(220, 180, 150, 60, 'admin-ok', () => { if (!nom.v.trim()) { ecrire('Veuillez saisir la variété.'); return; } const n = nom.v.trim(); if (!base.varietes.includes(n)) base.varietes.push(n); nom.v = ''; nom.pos = nom.dec = 0; sauver(); ecrire('Variété enregistrée avec succès !'); }),
+      bouton(430, 80, 145, 100, 'admin-plus', () => { ecrire('Bouton de création de campagne appuyé !'); aller(campagne); }), bouton(595, 80, 145, 100, 'admin-loupe', () => { ecrire('Bouton de statistique de campagnes appuyé !'); aller(infos); }),
+      bouton(430, 240, 310, 100, 'admin-gens', () => { ecrire('Bouton de gestion des récoltants appuyé !'); aller(gestion); }), RET()] };
   };
 
   const finDe = (j, m, a) => {                                       // date de début + 3 jours
@@ -115,8 +124,8 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
     const d = rang(80), f = rang(240);
     return { nom: 'campagne', els: [...d, ...f, bouton(20, 400, 150, 60, 'campagne-ok', () => {
       const [j, m, a] = finDe(d[0].v, d[1].v, d[2].v), deb = iso(d[2].v, d[1].v, d[0].v), fin = iso(a, m, j);
-      if (base.campagnes.some(c => (c.d <= deb && c.f >= fin) || (c.d >= deb && c.f <= fin) || (c.d <= deb && c.f >= fin))) message = { appui: false, l: ['Erreur', 'Une campagne chevauche déjà les dates spécifiées.'] };
-      else { base.campagnes.push({ id: base.campagnes.length + 1, d: deb, f: fin }); noter('Campagne enregistrée', 'Du ' + deb + ' au ' + fin); }
+      if (base.campagnes.some(c => (c.d <= deb && c.f >= fin) || (c.d >= deb && c.f <= fin) || (c.d <= deb && c.f >= fin))) { ecrire('Erreur : Une campagne chevauche déjà les dates spécifiées.'); message = { appui: false, l: ['Erreur', 'Une campagne chevauche déjà les dates spécifiées.'] }; }
+      else { base.campagnes.push({ id: base.campagnes.length + 1, d: deb, f: fin }); sauver(); ecrire('Campagne enregistrée avec succès !'); }
     }), RET()] };
   };
 
@@ -125,7 +134,10 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
     const montrer = () => {
       const c = camps[a.i], dep = base.depots.filter(q => q.c === c.id), qui = [...new Set(dep.map(q => q.r))];
       b.items = qui.map(i => base.recoltants.find(r => r.id === i).nom); b.i = Math.min(b.i, Math.max(0, b.items.length - 1));
-      [base.bouteilles[c.id] || 0, dep.reduce((s, q) => s + q.sacs, 0), qui.length, new Set(dep.map(q => q.v)).size].forEach((n, i) => { ch[i].v = String(n); ch[i].pos = ch[i].v.length; ch[i].dec = 0; });
+      const nb = [base.bouteilles[c.id] || 0, dep.reduce((s, q) => s + q.sacs, 0), qui.length, new Set(dep.map(q => q.v)).size], nc = nomCampagne(c);
+      ecrire('Recherche de la campagne pour : ' + nc, 'ID de la campagne sélectionnée : ' + c.id, 'ID de la campagne sélectionnée : ' + c.id, 'Remplissage de la droplist des récoltants pour la campagne ID : ' + c.id, 'Fin du remplissage de la droplist des récoltants.',
+        ...['bouteilles pour', 'sacs pour', 'recoltants pour', 'varietes associer à'].map((t, i) => 'Nombre de ' + t + ' la campagne \'' + nc + '\' (ID : ' + c.id + ') : ' + nb[i]));
+      nb.forEach((n, i) => { ch[i].v = String(n); ch[i].pos = ch[i].v.length; ch[i].dec = 0; });
     };
     const a = liste(40, 40, 330, camps.map(nomCampagne), montrer), b = liste(40, 190, 330, [], montrer);
     const ch = [[435, 40], [630, 40], [435, 190], [630, 190]].map(([x, y]) => champ(x, y, 130, 130));
@@ -135,14 +147,14 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
 
   const gestion = () => {
     const nom = champ(60, 100, 310, 60, 'maj'), pre = champ(60, 200, 310, 60, 'maj'), l = liste(430, 80, 310, base.recoltants.map(r => r.nom));
-    const actif = v => () => { const r = base.recoltants.find(k => k.nom === l.items[l.i]); if (r) { r.actif = v; noter(v ? 'Récoltant activé' : 'Récoltant désactivé', r.nom); } };
+    const actif = v => () => { const r = base.recoltants.find(k => k.nom === l.items[l.i]); if (!r) return; r.actif = v; sauver(); ecrire('ID du récoltant pour ' + r.nom + ' : ' + r.id, 'Récoltant ' + (v ? 'activé' : 'désactivé') + ' avec succès : ' + r.nom + ' (ID : ' + r.id + ')'); };
     const maj = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();   // sans accents et en majuscules
     return { nom: 'gestion', els: [nom, pre, l, bouton(220, 280, 150, 60, 'gestion-ok', () => {
-      if (!nom.v || !pre.v) return;
+      if (!nom.v || !pre.v) { ecrire('Veuillez saisir le nom et le prénom du récoltant.', 'Il manque un champ de saisie remplie.'); return; }
       const n = maj(nom.v) + ' ' + maj(pre.v);
-      if (base.recoltants.some(r => r.nom === n)) { message = { appui: false, l: ['Erreur', 'Ce récoltant existe déjà dans la base de données.'] }; return; }
+      if (base.recoltants.some(r => r.nom === n)) { ecrire('Ce récoltant existe déjà dans la base de données.'); return; }
       base.recoltants.push({ id: base.recoltants.length + 1, nom: n, actif: 1 }); l.items = base.recoltants.map(r => r.nom);
-      nom.v = pre.v = ''; nom.pos = pre.pos = nom.dec = pre.dec = 0; noter('Récoltant enregistré', n);
+      nom.v = pre.v = ''; nom.pos = pre.pos = nom.dec = pre.dec = 0; sauver(); ecrire('Récoltant enregistré avec succès !');
     }), bouton(430, 230, 140, 110, 'gestion-non', actif(0)), bouton(590, 230, 150, 110, 'gestion-oui', actif(1)), RET()] };
   };
 
@@ -297,11 +309,18 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
   let ech = 1, doigt = matchMedia('(pointer:coarse)').matches, ouvert = false;
   function placer() {
     if (!ouvert) return;
+    tete.style.removeProperty('min-height');
     const L = scene.clientWidth, HH = scene.clientHeight, tactile = !matchMedia('(hover: hover) and (pointer: fine)').matches;
-    ech = tactile ? Math.min(1, L / W, (HH - 88) / H) : Math.min(1, (L - 2 * (innerWidth > 820 ? 130 : 16)) / W, (HH - 180) / H);
+    // l'interface est au centre, le terminal juste en dessous, de la même largeur (au moins 84 px de haut)
+    ech = tactile ? Math.min(1, L / W, (HH - 88) / H) : Math.min(1, (L - 2 * (innerWidth > 820 ? 130 : 16)) / W, (HH - 232) / H);
     const d = devicePixelRatio || 1;
     vue.width = Math.round(W * ech * d); vue.height = Math.round(H * ech * d);
     vue.style.width = vue.width / d + 'px'; vue.style.height = vue.height / d + 'px';
+    vue.style.top = HH / 2 + 'px';
+    const large = innerWidth <= 820, haut = HH / 2 + vue.height / d / 2 + (large ? 0 : 12), marge = large ? 16 : 20;
+    const h = Math.max(84, Math.min(large ? 240 : 170, HH - haut - marge));
+    term.style.top = haut + 'px'; term.style.width = vue.style.width; term.style.height = h + 'px';
+    if (haut + h + marge > HH + 1) tete.style.setProperty('min-height', haut + h + marge + 'px', 'important');   // téléphone à l'horizontale : la page s'allonge pour lui faire une place
     rendre();
   }
   function rendre() {                                                // agrandi en pixels nets, puis réduit à la taille exacte : ni flou ni lignes inégales
@@ -318,7 +337,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
   };
   let actif = null;
   scene.addEventListener('pointerdown', e => {
-    if (e.target === croix || croix.contains(e.target) || !ecran || e.button) return;
+    if (e.target === croix || croix.contains(e.target) || term.contains(e.target) || !ecran || e.button) return;
     e.preventDefault(); if (actif !== null) return;
     doigt = e.pointerType !== 'mouse'; actif = e.pointerId; try { vue.setPointerCapture(actif); } catch (_) {}
     bas(point(e));
@@ -329,7 +348,7 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
   scene.addEventListener('pointerleave', () => { if (ecran && actif === null) { souris = null; if (!menu) dessiner(); } });
   vue.addEventListener('pointerleave', () => { if (ecran && actif === null) { souris = null; if (!menu) dessiner(); } });
   scene.addEventListener('contextmenu', e => e.preventDefault());
-  scene.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  scene.addEventListener('touchmove', e => { if (!term.contains(e.target)) e.preventDefault(); }, { passive: false });
   addEventListener('keydown', e => { if (ouvert && !document.body.matches('.menu-open, .search-open') && !e.target.closest?.('input, textarea')) touche(e); }, true);
   addEventListener('resize', placer);
   new ResizeObserver(placer).observe(scene);
@@ -343,14 +362,14 @@ const DONNEES = {"pieces":{"n0":[0,0,124,228],"n1":[124,0,124,228],"n2":[248,0,1
     scene.hidden = false;
     placer(); vue.focus({ preventScroll: true });
     try { await charger(); } catch (_) { fermer(); return; }
-    if (!ecran) { ouvrir(accueil()); }
+    if (!ecran) { ecrire('$ ./interface'); ouvrir(accueil()); }
     placer(); dessiner(); scene.classList.add('pret');
     clearInterval(horloge); let demi = 0;
-    horloge = setInterval(() => { if (++demi % 2 === 0) seconde(); if (ecran.nom === 'pasteurisation') dessiner(); else if (ecran.nom === 'remplissage') afficher(); }, 500);
+    horloge = setInterval(() => { if (++demi % 2 === 0) { seconde(); if (ecran.nom === 'pasteurisation') capteurs(); } if (ecran.nom === 'pasteurisation') dessiner(); else if (ecran.nom === 'remplissage') afficher(); }, 500);
   }
   function fermer() {
     if (!ouvert) return;
-    ouvert = false; clearInterval(horloge); clearTimeout(repete); appui = menu = clavier = null; actif = null; souris = null;
+    ouvert = false; tete.style.removeProperty('min-height'); clearInterval(horloge); clearTimeout(repete); appui = menu = clavier = null; actif = null; souris = null;
     scene.hidden = true; scene.classList.remove('pret'); tete.classList.remove('joue');
     // le bouton des pommes reprend le clavier, sans dessiner son cadre (Échap compte comme une touche : le navigateur l'afficherait)
     if (avant && avant !== document.body) { avant.classList.add('sans-cadre'); avant.addEventListener('blur', e => e.target.classList.remove('sans-cadre'), { once: true }); avant.focus({ preventScroll: true }); }

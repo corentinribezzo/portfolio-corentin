@@ -1588,3 +1588,8 @@ html.cr-ouvre::after{content:"";position:absolute;left:var(--dx,0);top:var(--dy,
 html.cr-zoome :is(.side-nav,.menu-toggle,.back-link,.contact-icon,.search-toggle,.profil-icon,.cr-start,.cid-texte){opacity:0!important;transition:none!important}
 a:is(.project-tile--cr,.project-tile--cidrerie){-webkit-tap-highlight-color:transparent}
 .project-tile--cidrerie img{width:40%}
+
+/* Contact : mention d'information sous le bouton d'envoi (RGPD) */
+.contact-form .cf-rgpd{flex:0 0 100%;margin:0;font-size:14px!important;line-height:1.35;letter-spacing:-.2px;color:var(--muted);text-wrap:pretty}
+.cf-rgpd a{color:var(--fg);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.legal-page section .legal-list + p{margin-top:.8em}

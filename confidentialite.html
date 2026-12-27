@@ -12,7 +12,7 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("is-loading")</script>
-<link rel="stylesheet" href="/css/style.css?v=20261226m">
+<link rel="stylesheet" href="/css/style.css?v=20261227a">
 <script>/* Au rechargement : ne pas restaurer l'ancienne position (évite le saut causé par l'aimant) */if("scrollRestoration" in history)history.scrollRestoration="manual";</script>
 
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -38,33 +38,78 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 <main data-poids="0.8" data-recherche="Politique de confidentialité" data-court="Confidentialité" data-extrait="Formulaire de contact, cookies, hébergement, vos droits." data-alias="RGPD, vie privée" data-mots="données personnelles protection">
   <article class="page-todo legal-page">
     <h1>Politique de confidentialité</h1>
-    <p class="legal-date">Dernière mise à jour : 11 décembre 2026</p>
+    <p class="legal-date">Dernière mise à jour : 27 décembre 2026</p>
 
-    <section id="formulaire" data-recherche="Données du formulaire" data-mots="contact envoi message">
-      <h2>Formulaire de contact</h2>
-      <p>Le formulaire de la page Contact n’envoie et n’enregistre aucune donnée sur le site. En cliquant sur « Envoyer », il prépare un e-mail dans votre propre messagerie, adressé à <a href="mailto:contact@corentinribezzo.fr">contact@corentinribezzo.fr</a>. Les informations saisies (thème, nom, adresse e-mail, message) ne sont transmises qu’au moment où vous envoyez cet e-mail ; elles sont alors conservées dans la boîte mail du destinataire.</p>
-      <p>Ces informations servent uniquement à répondre à votre prise de contact ou à votre demande. Elles ne sont jamais utilisées à des fins commerciales ou publicitaires, ni transmises à des tiers.</p>
+    <section id="objet" data-recherche="Objet de la politique de confidentialité" data-mots="rgpd loi informatique libertés">
+      <h2>1. Objet</h2>
+      <p>La présente politique explique quelles données personnelles sont traitées lorsque vous consultez le site <a href="https://corentinribezzo.vercel.app">corentinribezzo.vercel.app</a>, pour quelles raisons, pendant combien de temps, et quels sont vos droits. Elle est établie conformément au Règlement (UE) 2016/679 (RGPD) et à la loi n° 78-17 du 6 janvier 1978 modifiée, dite « Informatique et Libertés ».</p>
     </section>
 
-    <section id="cookies" data-recherche="Cookies" data-mots="cookie traceur traceurs pistage statistiques audience">
-      <h2>Cookies</h2>
-      <p>Ce site n’utilise aucun cookie, aucun outil de mesure d’audience et aucun traceur publicitaire. Seul votre choix entre mode clair et mode sombre est mémorisé dans votre navigateur, si vous utilisez ce bouton : il ne sert qu’à afficher le site comme vous l’avez choisi, n’est jamais transmis et peut être effacé à tout moment depuis les réglages du navigateur.</p>
+    <section id="responsable" data-recherche="Responsable du traitement" data-mots="qui responsable contact">
+      <h2>2. Responsable du traitement</h2>
+      <p>Le responsable du traitement est Corentin Ribezzo, éditeur du site à titre personnel. Pour toute question relative à vos données, écrivez à <a href="mailto:contact@corentinribezzo.fr">contact@corentinribezzo.fr</a>.</p>
+    </section>
+
+    <section id="formulaire" data-recherche="Données du formulaire" data-mots="contact envoi message formsubmit">
+      <h2>3. Formulaire de contact</h2>
+      <p>Lorsque vous envoyez le formulaire de la page <a href="/contact">Contact</a>, les données suivantes sont traitées&nbsp;:</p>
+      <ul class="legal-list">
+        <li>Obligatoires : votre nom, votre adresse e-mail, le thème choisi et la date souhaitée. Sans elles, la demande ne peut pas être envoyée.</li>
+        <li>Facultatif : votre message.</li>
+      </ul>
+      <p>Ces données servent uniquement à répondre à votre demande et à en assurer le suivi. Le traitement repose sur l’intérêt légitime du responsable à répondre aux personnes qui le contactent (article 6.1.f du RGPD). Elles ne sont ni vendues, ni utilisées à des fins publicitaires, et ne donnent lieu à aucune décision automatisée ni à aucun profilage.</p>
+    </section>
+
+    <section id="destinataires" data-recherche="Destinataires et durée de conservation" data-mots="formsubmit transfert union européenne durée prestataire">
+      <h2>4. Destinataires et durée de conservation</h2>
+      <p>Le message est destiné au seul Corentin Ribezzo. Il est acheminé par <a href="https://formsubmit.co" target="_blank" rel="noopener">FormSubmit</a>, un service extérieur d’envoi de formulaires édité par Devro LABS, puis reçu dans sa messagerie électronique.</p>
+      <ul class="legal-list">
+        <li>FormSubmit indique conserver les messages transmis pendant 30 jours.</li>
+        <li>Dans la messagerie, votre message est conservé le temps de traiter votre demande et les échanges qui en découlent, puis supprimé.</li>
+      </ul>
+      <p>FormSubmit ne précise pas publiquement dans quel pays les données sont traitées : un traitement en dehors de l’Union européenne est donc possible. Si vous préférez ne pas passer par ce service, écrivez directement à <a href="mailto:contact@corentinribezzo.fr">contact@corentinribezzo.fr</a>.</p>
+    </section>
+
+    <section id="cookies" data-recherche="Cookies" data-mots="cookie traceur traceurs pistage statistiques audience stockage navigateur simulation">
+      <h2>5. Cookies et stockage dans votre navigateur</h2>
+      <p>Le site n’utilise aucun cookie, aucun outil de mesure d’audience et aucun traceur publicitaire. Il enregistre seulement, dans votre navigateur, quelques informations nécessaires à son fonctionnement&nbsp;:</p>
+      <ul class="legal-list">
+        <li>Votre choix entre mode clair et mode sombre, jusqu’à ce que vous l’effaciez.</li>
+        <li>L’étape atteinte dans la visite d’un projet, votre recherche en cours et les repères utiles aux transitions entre les pages, jusqu’à la fermeture de l’onglet.</li>
+        <li>Ce que vous saisissez dans la simulation de la <a href="/collabs/cidrerie">Cidrerie de la Baleine</a> (noms, variétés, récoltes, campagnes), jusqu’à la fermeture de l’onglet.</li>
+      </ul>
+      <p>Ces informations restent sur votre appareil et ne sont jamais transmises au responsable du site ni à un tiers. Strictement nécessaires aux fonctions que vous utilisez, elles ne requièrent pas de consentement préalable (article 82 de la loi « Informatique et Libertés »). Vous pouvez les effacer à tout moment depuis les réglages de votre navigateur.</p>
+    </section>
+
+    <section id="hebergement" data-recherche="Protection des données" data-mots="hébergement hébergeur sécurité https vercel journaux">
+      <h2>6. Hébergement et sécurité</h2>
+      <p>Le site est hébergé par Vercel Inc. (États-Unis). Pour assurer le fonctionnement et la sécurité du service, Vercel traite des données techniques de connexion, notamment l’adresse IP, la date et la page consultée. Ce traitement repose sur l’intérêt légitime à fournir un site disponible et sécurisé.</p>
+      <p>Vercel déclare être certifiée au titre du cadre de protection des données UE–États-Unis (Data Privacy Framework), qui encadre le transfert de ces données vers les États-Unis. Les durées de conservation sont précisées dans sa <a href="https://vercel.com/legal/privacy-notice" target="_blank" rel="noopener">politique de confidentialité</a>.</p>
+      <p>Le site est servi en connexion chiffrée (HTTPS). Il ne comporte ni espace membre, ni base de données.</p>
     </section>
 
     <section id="liens" data-recherche="Liens vers d’autres sites" data-mots="lien externes">
-      <h2>Liens vers d’autres sites</h2>
-      <p>Le site n’intègre aucun contenu provenant d’autres sites (vidéos, publications…). Il propose en revanche des liens vers d’autres sites : Instagram, LinkedIn et les sites des marques présentées. En les suivant, vous quittez ce site ; ces services appliquent alors leur propre politique de confidentialité et peuvent utiliser des cookies.</p>
+      <h2>7. Liens vers d’autres sites</h2>
+      <p>Le site propose des liens vers des sites extérieurs, notamment Instagram, LinkedIn et les sites des marques présentées. En les suivant, vous quittez ce site : ces services appliquent leur propre politique de confidentialité et peuvent déposer des cookies.</p>
     </section>
 
-    <section id="hebergement" data-recherche="Protection des données" data-mots="hébergement hébergeur sécurité https">
-      <h2>Hébergement et protection des données</h2>
-      <p>Le site est hébergé par Vercel Inc. (États-Unis). Comme tout hébergeur, Vercel enregistre des journaux techniques (adresse IP, date, page consultée) nécessaires au fonctionnement et à la sécurité du service.</p>
-      <p>Le site est servi exclusivement en connexion chiffrée (HTTPS). Il ne comporte ni base de données ni espace membre, ce qui limite fortement les risques. Son responsable veille à le maintenir à jour et fonctionnel.</p>
+    <section id="vos-droits" data-recherche="Vos droits" data-mots="supprimer effacer rgpd cnil accès suppression rectification réclamation opposition limitation">
+      <h2>8. Vos droits</h2>
+      <p>Vous disposez des droits suivants sur vos données&nbsp;:</p>
+      <ul class="legal-list">
+        <li>accéder à vos données et en obtenir une copie&nbsp;;</li>
+        <li>les faire rectifier ou effacer&nbsp;;</li>
+        <li>demander la limitation de leur traitement&nbsp;;</li>
+        <li>vous opposer à leur traitement, pour des raisons tenant à votre situation particulière&nbsp;;</li>
+        <li>définir des directives sur leur sort après votre décès.</li>
+      </ul>
+      <p>Pour exercer ces droits, écrivez à <a href="mailto:contact@corentinribezzo.fr">contact@corentinribezzo.fr</a>. Une réponse vous sera apportée dans un délai d’un mois à compter de la réception de votre demande.</p>
+      <p>Si vous estimez, après cet échange, que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>).</p>
     </section>
 
-    <section id="vos-droits" data-recherche="Vos droits" data-mots="supprimer effacer rgpd cnil accès suppression rectification réclamation">
-      <h2>Vos droits</h2>
-      <p>Le responsable du traitement est Corentin Ribezzo. Conformément au Règlement général sur la protection des données (RGPD), vous pouvez demander l’accès à vos données, leur rectification ou leur suppression en écrivant à <a href="mailto:contact@corentinribezzo.fr">contact@corentinribezzo.fr</a>. Vous pouvez également adresser une réclamation à la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>).</p>
+    <section id="modifications" data-recherche="Modifications de la politique" data-mots="mise à jour version">
+      <h2>9. Modifications</h2>
+      <p>La présente politique peut être mise à jour pour suivre l’évolution du site ou de la réglementation. La date de dernière mise à jour figure en haut de cette page.</p>
     </section>
   </article>
 </main>
