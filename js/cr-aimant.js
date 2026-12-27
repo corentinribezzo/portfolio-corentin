@@ -603,7 +603,7 @@ const crZoom = u => {
   // (plus de bouton) : un texte gris sous le carré invite à cliquer sur le carré pour démarrer la visite
   const startBtn = document.createElement('p');
   startBtn.className = 'cr-start';
-  startBtn.textContent = matchMedia('(hover: none)').matches ? 'Toucher pour naviguer' : 'Cliquer pour naviguer';
+  startBtn.textContent = matchMedia('(hover: none)').matches ? 'Toucher pour avancer' : 'Cliquer pour avancer';
   startBtn.setAttribute('aria-hidden', 'true');
   document.body.append(startBtn);                              // au-dessus des couches empilées (clics garantis)
   // clic sur le carré (ou sur le texte) au départ : la visite démarre
@@ -721,7 +721,7 @@ const crZoom = u => {
     // avant le départ de la visite : seul le bouton « Démarrer la visite », pas de flèches
     const atStart = u < .02;
     root.classList.toggle('cr-visite', !atStart);                 // menu du haut : seulement sur l'écran de départ
-    // « Cliquer / Toucher pour naviguer » : sur toute la visite, en noir ou en blanc selon ce qu'il y a dessous
+    // « Cliquer / Toucher pour avancer » : sur toute la visite, en noir ou en blanc selon ce qu'il y a dessous
     startBtn.style.opacity = ''; startBtn.style.visibility = u > last + .5 ? 'hidden' : '';
     startBtn.dataset.ton = root.dataset.crVue === 'marque' ? 'sombre' : tonSous(startBtn);
     // une fois le pied de page atteint, des flèches (précédent / suivant) remplacent le texte « pour naviguer »,
@@ -941,6 +941,7 @@ const crZoom = u => {
     const echelle = Math.pow((2 * Math.max(base.ox, base.W - base.ox, base.oy, base.H - base.oy) + 4) / (48.209 * unit), z), sh = 1 - z - echelle;
     imgs.forEach((img, k) => {
       img.style.width = size + 'px';
+      img.style.left = base.ox - lerp(base.x, 0) + 'px'; img.style.top = base.oy - lerp(base.y, 0) + 'px';   // toujours sur le logo de départ
       img.style.transform = `translate(calc(-50% + var(--sortie, 0px)), -50%) translate(${dx * sh}px, ${dy * sh}px) scale(${echelle})`;
       img.style.opacity = T <= 0 ? (k ? 0 : 1) : k === i ? (m >= 0.999 ? 0 : 1) : k === i + 1 ? m : 0;   // la suivante se pose par-dessus (pas de creux), puis la précédente est masquée
     });
