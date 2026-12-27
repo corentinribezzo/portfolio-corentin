@@ -548,6 +548,8 @@ if(innerWidth<821)document.querySelector('meta[name="theme-color"]').content="#1
   html.cr-pin .cr-start { display: block !important; top: auto !important; bottom: calc(var(--pad, 16px) + 12px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
     width: auto !important; white-space: nowrap !important; text-align: center; color: var(--muted, #6f6f6f); font-variant-numeric: tabular-nums;
     font-size: 14px !important; line-height: 1 !important; letter-spacing: 0 !important; pointer-events: none; transition: color .25s }
+  /* ordinateur : à la hauteur du milieu de l'icône de profil (33 px du bas) */
+  @media (min-width: 821px) { html.cr-pin .cr-start { bottom: 26px } html.cr-pin.cr-repos body .cr-start { top: calc(100vh - 40px) !important } }
   /* sur toute la visite : noir ou blanc selon ce qu'il y a dessous ; plus de boutons de navigation */
   html.cr-pin .cr-start[data-ton="clair"] { color: #000 !important }
   html.cr-pin .cr-start[data-ton="sombre"] { color: #fff !important }
@@ -597,9 +599,20 @@ if(innerWidth<821)document.querySelector('meta[name="theme-color"]').content="#1
   .cr-procede-carre--icone svg { width: 46%; height: auto; display: block }   /* étape Web : icône de code « </> » */
   /* Écran de départ, comme sur la Cidrerie de la Baleine : la page défile du logo au texte du projet (visite repliée, voir cr-aimant.js) */
   html.cr-pin.cr-repos body.project-page [data-panel="cr"] { height: 100vh !important; height: 100svh !important; overflow: hidden; overflow: clip }
-  html.cr-pin.cr-repos .cr-start { display: block !important; position: absolute; bottom: auto !important; top: calc(100vh - var(--pad, 16px) - 26px) !important; top: calc(100svh - var(--pad, 16px) - 26px - env(safe-area-inset-bottom, 0px)) !important; color: #fff !important }
+  html.cr-pin.cr-repos .cr-start { display: block !important; position: absolute; bottom: auto !important; top: calc(100vh - var(--pad, 16px) - 26px) !important; top: calc(100svh - var(--pad, 16px) - 26px - env(safe-area-inset-bottom, 0px)) !important }
+  html.cr-pin.cr-repos:not(.cr-pause) .cr-start { color: #fff !important }
   html.cr-pin.cr-repos body.project-page [data-panel="cr"] > .cr-head { position: absolute !important; left: 0; right: 0 }   /* le logo défile avec la page */
   html.cr-repos .cr-nav { display: none !important }
+  /* visite déjà vue une fois : la vue arrêtée garde la taille de l'écran et défile avec la page (cr-aimant.js, poser) */
+  html.cr-pin.cr-pause body.project-page [data-panel="cr"] { position: relative; height: 100vh !important; height: 100lvh !important }
+  html[class].cr-pin.cr-pause body.project-page [data-panel="cr"] > :is(.cr-head, .part) { position: absolute !important; top: 0 !important; left: 0; right: 0; margin: 0 !important; z-index: 0 }   /* chaque vue = un contexte d'empilement, comme en sticky */
+  @media (min-width: 821px) {
+    html[data-cr-vue] body.project-page > :is(.back-link, .search-toggle, .profil-icon, .cr-charte).sur-noir { color: #fff !important; mix-blend-mode: normal !important }
+    html[data-cr-vue] body.project-page > .side-nav.sur-noir a { color: rgba(255, 255, 255, .55) !important }
+    html[data-cr-vue] body.project-page > .side-nav.sur-noir a.active { color: #fff !important }
+    html.cr-pause .cr-charte:not(.sur-noir)::before { display: none }
+  }
+  @media (max-width: 820px) { html.cr-descendu .cr-panneau-btn { opacity: 0 !important; pointer-events: none; animation: none } }
   /* pied de page : noir, comme l'écran de départ ; le projet en deux colonnes égales */
   html body.project-page .site-footer { --bg: #000; --fg: #fff; background: #000; color: #fff !important }
   html body.project-page .site-footer .sf-logo img { filter: none }
@@ -744,7 +757,7 @@ if(innerWidth<821)document.querySelector('meta[name="theme-color"]').content="#1
 <script src="/js/main.js?v=20261227a"></script>
 <script src="/js/recherche.js?v=45" defer></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220e"></script>
-<script src="/js/cr-aimant.js?v=135" defer></script>
+<script src="/js/cr-aimant.js?v=137" defer></script>
 <script type="module" src="/js/cr-cartes.js?v=34"></script>
 <script>
 (() => {

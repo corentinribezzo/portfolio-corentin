@@ -49,13 +49,39 @@ const crZoom = u => {
   // Au repos (écran de départ) : la visite est repliée sur sa première vue et la page défile normalement, du logo au texte
   // du projet, comme sur la Cidrerie de la Baleine. Un clic sur le logo la déplie et la démarre ; revenir au tout début la replie.
   let repos = false, depart = false;
-  const replier = on => { repos = on; root.classList.toggle('cr-repos', on); };
-  const sy = () => repos ? start : !virt() ? scrollY : start + (Y() > .5 ? (stops - 1) * step + Y() : VU * step);
+  const replier = on => { repos = on; root.classList.toggle('cr-repos', on); if (!on) { fige = 0; root.classList.remove('cr-pause', 'cr-descendu'); surNoir(true); } };
+  // Visite déjà vue une fois en entier (gardé dans le navigateur) : chaque vue, une fois arrivée, devient une page normale. Elle garde
+  // la taille de l'écran, la barre de défilement apparaît, et le contexte, les technologies et le pied de page sont juste en dessous.
+  // « fige » est la vue sur laquelle on s'est arrêté ; un clic remonte à elle et passe à la suivante.
+  let fige = 0, vuUneFois = false, poseT = 0;
+  try { vuUneFois = localStorage.getItem('cr-visite') === 'vue'; } catch (e) {}
+  function poser() {
+    clearTimeout(poseT);
+    if (!vuUneFois || repos || !layers.length) return;
+    const k = Math.round((sy() - start) / step), attente = until - performance.now();
+    if (k < 1 || k >= stops - 1 || (k === 1 && pos[1] === 2) || Math.abs(sy() - start - k * step) > 1) return;
+    if (attente > 0 || touching) { poseT = setTimeout(poser, Math.max(60, attente + 10)); return; }
+    cancelAnimationFrame(frame); clearTimeout(timer); frame = 0;
+    root.classList.add('cr-pause'); replier(true); fige = k;
+    scrollTo({ top: 0, behavior: 'instant' });
+    const ton = () => { if (fige === k && scrollY < 3) startBtn.dataset.ton = tonSous(startBtn); };
+    ton(); setTimeout(ton, 600); setTimeout(ton, 2000);          // texte du bas : relu une fois les images là (page actualisée)
+  }
+  // icônes et menu : blancs dès que le pied de page noir passe dessous (ordinateur ; sur téléphone la bande est toujours grise)
+  const surNoir = raz => {
+    const bord = raz ? 1e9 : innerHeight - scrollY;
+    document.querySelectorAll('.side-nav, .back-link, .search-toggle, .profil-icon, .cr-charte').forEach(el => {
+      const r = raz ? null : el.getBoundingClientRect(); el.classList.toggle('sur-noir', !raz && r.top + r.height / 2 > bord);
+    });
+  };
+  addEventListener('scroll', () => { if (repos && fige) { surNoir(); root.classList.toggle('cr-descendu', scrollY > innerHeight * .1); } }, { passive: true });
+  const sy = () => repos ? start + fige * step : !virt() ? scrollY : start + (Y() > .5 ? (stops - 1) * step + Y() : VU * step);
   const pied = on => root.classList.toggle('cr-pied', on);
   // Fin de la visite : le cr. de la carte a rejoint la place du logo de départ (cr-cartes.js) ; la visite se replie alors, sans
   // que rien ne bouge. La première page (logo, puis texte et pied de page) défile normalement, et un clic fait entrer de nouveau.
   function sortir() {
     if (repos || !layers.length) return;
+    vuUneFois = true; try { localStorage.setItem('cr-visite', 'vue'); } catch (e) {}
     cancelAnimationFrame(anim); clearTimeout(timer); clearTimeout(queued);
     fermeAt = until = performance.now() + 100;                   // un double clic ne relance pas la visite
     cancelAnimationFrame(frame); root.classList.remove('cr-glisse');
@@ -65,9 +91,9 @@ const crZoom = u => {
   }
   function st(top) {
     if (repos) {
-      if (top <= start + .5) { scrollTo({ top: 0, behavior: 'instant' }); return; }
+      if (!fige && top <= start + .5) { scrollTo({ top: 0, behavior: 'instant' }); return; }
       if (virt() && Y() > .5) scrollTo({ top: 0, behavior: 'instant' });
-      replier(false); depart = true;
+      depart = !fige; replier(false);
     }
     if (!virt()) { scrollTo({ top, behavior: 'instant' }); return; }
     const last = (stops - 1) * step, y = top - start;
@@ -152,6 +178,7 @@ const crZoom = u => {
   }
 
   function setup() {
+    const auFige = repos ? fige : 0;
     const auRepos = repos && scrollY;                                  // mesures prises visite dépliée, puis on revient au même endroit
     replier(false);
     if (head.parentNode !== panel) panel.prepend(head);                // le carré de marque devient la première vue
@@ -199,7 +226,8 @@ const crZoom = u => {
     if (wasVirt && !virt()) scrollTo({ top: start + wasY * step, behavior: 'instant' });
     if (auRepos !== false) { if (scrollY) scrollTo({ top: 0, behavior: 'instant' }); depart = false; }
     paint();
-    if (auRepos && repos) scrollTo({ top: auRepos, behavior: 'instant' });
+    if (auFige) { until = 0; st(start + Math.min(auFige, stops - 2) * step); }   // fenêtre redimensionnée : on reste sur la même vue
+    else if (auRepos && repos) scrollTo({ top: auRepos, behavior: 'instant' });
   }
 
   // vue j (j ≥ 1) : se dévoile entre start + (j-1)·step et start + j·step
@@ -230,6 +258,7 @@ const crZoom = u => {
       const seuil = reduce.matches ? .5 : isWhiteZoom(el) ? .71 : el === shirt && j === 1 ? .8 : .5;
       if (j && y - (pos[j] - 1) * step >= step * seuil) vue = el;
     });
+    clearTimeout(poseT); if (vuUneFois) poseT = setTimeout(poser, 90);
     const past = y > (stops - 1) * step + step / 2;              // on est passé au pied de page
     vueCourante = vue;
     const retour = y > (stops - 1.6) * step;                     // le cr. de la carte redevient le logo de départ, sur fond noir
