@@ -16,6 +16,7 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 <link rel="preload" href="/img/logo-cidrerie.svg?v=3" as="image">
 <script>/* Ouverture, comme sur cr. : écran noir et pommes à leur place dans le carré touché, dès la première image */
 (function(){var r=document.documentElement,d;try{d=sessionStorage.getItem("cr-depart");sessionStorage.removeItem("cr-depart")}catch(_){}
+try{if(performance.getEntriesByType("navigation")[0].type==="reload")return}catch(_){}/* page actualisée : pas de zoom */
 r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.split(",").map(Number);["x","y","l","h"].forEach(function(k,i){r.style.setProperty("--d"+k,d[i]+"px")})}
 setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
 <link rel="stylesheet" href="/css/style.css?v=20261227a">
@@ -172,7 +173,7 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) document.querySelector('.cid-texte').textContent = 'Toucher pour démarrer la simulation';
   b.addEventListener('click', () => { if (!document.body.matches('.menu-open, .search-open')) Cidrerie.lancer(); });
   // même zoom d'ouverture que cr. : les pommes partent du carré touché et rejoignent le centre ; textes et icônes ensuite
-  Promise.race([img.decode().catch(() => {}), new Promise(ok => setTimeout(ok, 1500))]).then(async () => {
+  if (r.classList.contains('cr-ouvre')) Promise.race([img.decode().catch(() => {}), new Promise(ok => setTimeout(ok, 1500))]).then(async () => {
     r.classList.add('cr-zoome'); r.classList.remove('cr-ouvre');
     if (!calme) {
       const d = window.crDepart, q = img.getBoundingClientRect();
