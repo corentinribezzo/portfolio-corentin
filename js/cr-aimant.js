@@ -52,21 +52,16 @@ const crZoom = u => {
   const replier = on => { repos = on; root.classList.toggle('cr-repos', on); };
   const sy = () => repos ? start : !virt() ? scrollY : start + (Y() > .5 ? (stops - 1) * step + Y() : VU * step);
   const pied = on => root.classList.toggle('cr-pied', on);
-  // Fin de la visite : on ressort du projet là où on y était entré, sur la première page (logo, puis le texte et le pied de page
-  // en dessous), dans un fondu. Elle défile normalement, et un clic fait entrer de nouveau.
+  // Fin de la visite : le cr. de la carte a rejoint la place du logo de départ (cr-cartes.js) ; la visite se replie alors, sans
+  // que rien ne bouge. La première page (logo, puis texte et pied de page) défile normalement, et un clic fait entrer de nouveau.
   function sortir() {
     if (repos || !layers.length) return;
     cancelAnimationFrame(anim); clearTimeout(timer); clearTimeout(queued);
     fermeAt = until = performance.now() + 100;                   // un double clic ne relance pas la visite
-    const sortie = () => {
-      cancelAnimationFrame(frame); root.classList.remove('cr-glisse');
-      depart = false; VU = 0; pied(false);
-      scrollTo({ top: virt() ? 0 : start, behavior: 'instant' });
-      paint();
-    };
-    if (!document.startViewTransition || reduce.matches) { sortie(); return; }
-    root.classList.add('cr-sort');
-    document.startViewTransition(sortie).finished.catch(() => {}).then(() => root.classList.remove('cr-sort'));
+    cancelAnimationFrame(frame); root.classList.remove('cr-glisse');
+    depart = false; VU = 0; pied(false);
+    scrollTo({ top: virt() ? 0 : start, behavior: 'instant' });
+    paint();
   }
   function st(top) {
     if (repos) {
@@ -237,7 +232,9 @@ const crZoom = u => {
     });
     const past = y > (stops - 1) * step + step / 2;              // on est passé au pied de page
     vueCourante = vue;
-    root.dataset.crVue = past ? '' : (vue.id || 'marque');
+    const retour = y > (stops - 1.6) * step;                     // le cr. de la carte redevient le logo de départ, sur fond noir
+    root.dataset.crVue = past ? '' : retour ? 'marque' : (vue.id || 'marque');
+    if (y >= (stops - 1) * step - .5) requestAnimationFrame(sortir);
     updateNav(y / step);
     layers.forEach((el, j) => {
       // étapes internes : 0 = vue telle que présentée, puis 1, 2… à chaque défilement (événement cr:etape)
@@ -496,9 +493,9 @@ const crZoom = u => {
       return;
     }
     if (!dir || document.body.matches('.menu-open, .search-open') || (e.key === ' ' && e.target.closest?.('a, button'))) return;
-    e.preventDefault();                                          // une touche = la partie suivante ou précédente, comme un clic
+    e.preventDefault();                                          // une touche = la partie suivante, comme un clic
     introNeedsGesture = false;
-    if (!introRunning && performance.now() >= until) navGo(dir);
+    if (dir > 0 && !introRunning && performance.now() >= until) navGo(1);   // sens unique : on ne revient pas en arrière
   });
 
   // Boutons flottants « précédent / suivant » (ordinateur : touches fléchées ; mobile : boutons aux codes de la charte).
@@ -586,7 +583,6 @@ const crZoom = u => {
     if (!el || el.scrollHeight <= el.clientHeight + 2) return false;
     return dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : dy < 0 ? el.scrollTop > 0 : true;
   };
-  try { if (sessionStorage.getItem('cr-fleches')) root.classList.add('cr-fleches'); } catch (e) {}                                          // ce toucher a refermé la description : il ne fait pas avancer la visite
   addEventListener('keydown', e => { if (e.key === 'Escape' && panel2.classList.contains('is-open')) { setPanel(false); panelBtn.classList.add('sans-cadre'); panelBtn.addEventListener('blur', () => panelBtn.classList.remove('sans-cadre'), { once: true }); panelBtn.focus(); } });
 
   // partie charte graphique : le bouton de téléchargement rejoint les boutons flottants, au milieu
@@ -727,11 +723,10 @@ const crZoom = u => {
     root.classList.toggle('cr-visite', !atStart);                 // menu du haut : seulement sur l'écran de départ
     // « Cliquer / Toucher pour naviguer » : sur toute la visite, en noir ou en blanc selon ce qu'il y a dessous
     startBtn.style.opacity = ''; startBtn.style.visibility = u > last + .5 ? 'hidden' : '';
-    startBtn.dataset.ton = tonSous(startBtn);
+    startBtn.dataset.ton = root.dataset.crVue === 'marque' ? 'sombre' : tonSous(startBtn);
     // une fois le pied de page atteint, des flèches (précédent / suivant) remplacent le texte « pour naviguer »,
     // sur toute la visite, pour revoir ce qu'on a manqué (mémorisé pour la session)
-    if (u > last + .5 && !root.classList.contains('cr-fleches')) { root.classList.add('cr-fleches'); try { sessionStorage.setItem('cr-fleches', '1'); } catch (e) {} }
-    const fleches = root.classList.contains('cr-fleches');
+    const fleches = false;                                       // sens unique : plus de boutons fléchés, le texte « … pour naviguer » reste
     root.classList.toggle('cr-au-pied', u > last + .5);          // au pied de page : flèches en bas à droite, loin des liens
     nav.hidden = !layers.length || !fleches;
     btnPrev.disabled = u <= .02;
@@ -766,7 +761,7 @@ const crZoom = u => {
     const barNoire = !desk.matches && u < tsStart + .43;   // jusqu'à ce que le vert atteigne le haut
     // Safari (iOS 26) peint le haut (sous l'heure) et le bas (sous sa barre) avec la couleur de fond de la page :
     // on lui donne la couleur de la vue affichée (noir dès l'arrivée sur la page, puis le vert), pour que ces bandes se fondent
-    let fondVue = u > last + .5 ? '' : u < tsStart + .43 ? '#000' : '';
+    let fondVue = u > last - .6 ? '#000' : u < tsStart + .43 ? '#000' : '';
     if (fondVue === '' && u >= .2 && u <= last + .5) {
       const v = vueCourante && vueCourante !== head ? vueCourante : shirt, c = v ? getComputedStyle(v).backgroundColor : '';
       fondVue = !c || c === 'transparent' || /,\s*0\)$/.test(c) ? '#00e476' : c;                // vue transparente (cartes) : posée sur le vert

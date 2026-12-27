@@ -35,7 +35,7 @@ const montee = part?.dataset.entree === 'montee';
 const HANDS = montee && !!document.querySelector('#presentation')?.hidden;
 const RV = HANDS ? R_MAIN : R;
 let entry = part?.dataset.entree === 'raccord' || montee ? 0 : 1, scrub = 0, viewer = null, ready = false;
-let twin = null, twinReady = false, bigLogo = null, overlay, poster, original, front, back, fallbackTitle;
+let twin = null, twinReady = false, bigLogo = null, noir = null, overlay, poster, original, front, back, fallbackTitle;
 
 function setupPoster() {
   overlay = document.createElement('div');
@@ -153,17 +153,18 @@ function apply() {
     tx = cxC - W / 2;
     ty = top + width / IDEAL / 2 - H / 2;
     // Étape 2 : défilement — le verso part à gauche, le recto (grand cr. en filigrane) arrive de la droite à sa place.
-    // Étape 3 : zoom sur le cr. du recto, jusqu'à la taille du grand logo de l'ouverture, centré ; la carte s'efface
-    // et il ne reste que le logo cr.
+    // Étape 3 : le cr. du recto quitte la carte et rejoint la place exacte du logo de départ, en passant au blanc ; la main,
+    // la carte et le vert s'effacent vers le noir. La visite se replie alors sans que rien ne bouge à l'écran (cr-aimant.js, sortir).
     const u = clamp((scrub - .1) / .8), sl = u * u * (3 - 2 * u);
     const z = smooth(scrub - 1);
     // agrandissement ancré en bas à gauche du cr. : ce coin reste fixe, le logo grandit vers le haut et la droite
     const h0 = width / IDEAL, mk = width * MARK.width;
     const ax = cxC - width / 2 + MARK.x * width;
     const ay = top + MARK.y * h0 + mk * 130 / 234;
-    // à l'arrivée : même taille et même place que le grand logo de l'ouverture (centré)
-    const logoW = Math.min(W * .9, Hv * .85 * 234 / 130);
-    const bx = (W - logoW) / 2, by = (Hv + logoW * 130 / 234) / 2;
+    // à l'arrivée : même taille et même place que le logo de l'écran de départ
+    const dep = document.querySelector('.cr-head .project-tile--cr img')?.getBoundingClientRect();
+    const logoW = dep?.width || Math.min(W * .9, Hv * .85 * 234 / 130);
+    const bx = dep?.width ? dep.left - pr.left : (W - logoW) / 2, by = dep?.width ? dep.top - pr.top + (dep.height + logoW * 130 / 234) / 2 : (Hv + logoW * 130 / 234) / 2;
     const endW = logoW / MARK.width;
     const markOff = w => ({ x: MARK.x * w + w * MARK.width / 2 - w / 2, y: MARK.y * w / IDEAL + w * MARK.width * 130 / 234 / 2 - w / IDEAL / 2 });
     const cx0 = cxC, cy0 = top + width / IDEAL / 2;
@@ -266,9 +267,10 @@ function apply() {
     bigLogo.style.width = lw + 'px';
     bigLogo.style.transform = `translate(${(cx - w / 2 + MARK.x * w).toFixed(2)}px, ${(cy - w / IDEAL / 2 + MARK.y * w / IDEAL).toFixed(2)}px)`;
     // il se pose d'abord dans la teinte du filigrane (#191919 sur la carte noire), invisible tant que la carte est là,
-    // puis passe au noir pendant que la carte s'efface
+    // puis passe au blanc pendant que la carte s'efface et que le fond devient noir
     bigLogo.style.opacity = m ? ramp(m.z, 0, .05).toFixed(3) : '0';
-    bigLogo.style.filter = m ? `invert(${(25 / 255 * (1 - ramp(m.z, .06, .38))).toFixed(4)})` : '';
+    bigLogo.style.filter = m ? `invert(${lerp(25 / 255, 1, ramp(m.z, .12, .6)).toFixed(4)})` : '';
+    noir.style.opacity = m ? ramp(m.z, .04, .5).toFixed(3) : '0';
     // tant que la carte est là, le logo est coupé à ses bords (le filigrane déborde de la carte), puis libéré en s'effaçant
     if (m) {
       const lx = cx - w / 2 + MARK.x * w, ly = cy - w / IDEAL / 2 + MARK.y * w / IDEAL, lh = lw * 130 / 234;
@@ -309,6 +311,9 @@ function ensureBigLogo() {
   bigLogo.src = '/img/cr-declinaison-1-clair.svg?v=1'; bigLogo.alt = ''; bigLogo.setAttribute('aria-hidden', 'true');
   bigLogo.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:0;transform-origin:0 0;opacity:0';
   part.prepend(bigLogo);
+  noir = document.createElement('div'); noir.setAttribute('aria-hidden', 'true');   // le noir de l'écran de départ, sous le logo et la carte
+  noir.style.cssText = 'position:absolute;inset:0;background:#000;pointer-events:none;z-index:0;opacity:0';
+  part.prepend(noir);
 }
 
 async function mountCards() {
