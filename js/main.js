@@ -570,15 +570,16 @@ sideNav.addEventListener('touchmove', e => {
   const root = document.documentElement;
   const meta = document.querySelector('meta[name="theme-color"]');
   const btns = [...document.querySelectorAll('.theme-toggle')];
-  if (!btns.length) return;
   const mobileMenu = matchMedia('(max-width:820px)');
   const syncBar = () => {
-    if (!meta) return;
+    if (!meta || document.querySelector('.cr-head')) return;   // cr. : sa bande est noire, réglée par cr-aimant.js
     const light = root.dataset.theme === 'light';
-    const matchMenu = mobileMenu.matches && ['home','collabs'].includes(document.body.dataset.page);
-    meta.content = matchMenu ? (light ? '#ebebeb' : '#141414') : (light ? '#ffffff' : '#000000');
+    // téléphone : la barre du navigateur (Chrome…) prend la couleur de la bande du menu, sur toutes les pages
+    meta.content = mobileMenu.matches ? (light ? '#ebebeb' : '#141414') : (light ? '#ffffff' : '#000000');
   };
   mobileMenu.addEventListener('change', syncBar);
+  syncBar();
+  if (!btns.length) return;
   const apply = (t) => {
     if (t === 'light') root.dataset.theme = 'light'; else delete root.dataset.theme;
     syncBar();

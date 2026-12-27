@@ -786,7 +786,7 @@ const crZoom = u => {
     }
     if (root.classList.contains('cr-barre-noire') !== barNoire) {
       root.classList.toggle('cr-barre-noire', barNoire);
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', barNoire ? '#000000' : '#ffffff');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', barNoire || !desk.matches ? '#000000' : '#ffffff');
     }
   }
   // Mobile : on navigue avec les boutons plutôt qu'au doigt dans la mise en scène (au-delà, défilement normal)
