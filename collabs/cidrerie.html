@@ -23,7 +23,9 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
   html.cr-ouvre::after { background-image: url(/img/logo-cidrerie.svg?v=3) }
   html, body.project-page { background: #000 }
   /* mobile : la barre du haut est noire, comme sur cr. */
-  .sb-tint, body.project-page::before { background: #000 !important }
+  .sb-tint, body.project-page .sb-heure, body.project-page::before { background: #000 !important; transition: background-color 0s linear .45s !important }
+  /* menu ouvert : la barre de la croix et la zone de l'heure prennent le gris du menu, et ne le quittent qu'une fois le menu remonté */
+  body.menu-open .sb-tint, body.project-page.menu-open .sb-heure, body.project-page.menu-open::before { background: #141414 !important; transition: none !important }
   /* première vue : les pommes seules, au centre de l'écran */
   .project-page .project-head.cid-head { position: relative; display: grid; place-items: center; box-sizing: border-box; padding: 0 !important; margin: 0 !important; min-height: 100vh !important; min-height: 100svh !important; background: #000; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
   .cid-lancer { display: grid; place-items: center; width: 100%; height: 100%; position: absolute; inset: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent }
