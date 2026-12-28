@@ -12,7 +12,47 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("is-loading")</script>
-<link rel="stylesheet" href="/css/style.css?v=20261227c">
+<link rel="preload" href="/img/logo-noctalis.svg" as="image">
+<script>/* Ouverture, comme sur cr. : écran vide et logo à sa place dans le carré touché, dès la première image */
+(function(){var r=document.documentElement,d;try{d=sessionStorage.getItem("cr-depart");sessionStorage.removeItem("cr-depart")}catch(_){}
+if(location.hash)return;/* lien vers une partie précise (recherche) : pas de zoom */
+try{if(performance.getEntriesByType("navigation")[0].type==="reload")return}catch(_){}/* page actualisée : pas de zoom */
+r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.split(",").map(Number);["x","y","l","h"].forEach(function(k,i){r.style.setProperty("--d"+k,d[i]+"px")})}
+setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
+<link rel="stylesheet" href="/css/style.css?v=20261228a">
+<style>
+  html.cr-ouvre::after { background-image: url(/img/logo-noctalis.svg) }
+  /* mode clair : la même ouverture, en blanc avec le logo noir */
+  html[data-theme=light].cr-ouvre, html[data-theme=light].cr-ouvre body { background: #fff !important }
+  html[data-theme=light].cr-ouvre::after { filter: invert(1) }
+  html.cr-ouvre body.project-page > :is(.sb-tint, .sb-heure) { visibility: visible !important }
+  html.cr-ouvre body.project-page > .sb-tint, html.cr-ouvre body.project-page::before { background: #141414 !important }
+  html[data-theme=light].cr-ouvre body.project-page > .sb-tint, html[data-theme=light].cr-ouvre body.project-page::before { background: var(--tile) !important }
+  /* première vue : le logo seul, au centre, comme cr. et la Cidrerie ; téléphone : au milieu de la partie sous la bande du menu */
+  .noc-head { position: relative; min-height: 100vh; min-height: 100svh }
+  .noc-lancer { position: absolute; inset: 0; box-sizing: border-box; display: grid; place-items: center; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+  .noc-lancer:focus { outline: none }
+  .noc-lancer:focus-visible img { outline: 1px solid currentColor; outline-offset: 24px }
+  .noc-lancer img { display: block; width: clamp(200px, 26vw, 60vh); height: auto }
+  html[data-theme=light] .noc-lancer img { filter: invert(1) }
+  .noc-invite { position: absolute; left: 0; right: 0; bottom: calc(var(--pad, 16px) + 12px + env(safe-area-inset-bottom, 0px)); margin: 0; text-align: center; color: var(--fg); font-size: 14px; line-height: 1; letter-spacing: 0; pointer-events: none }
+  @media (min-width: 821px) { .noc-invite { bottom: 26px } }   /* à la hauteur du milieu de l'icône de profil */
+  @media (max-width: 820px) { .noc-lancer { padding-top: calc(var(--strip, 70px) + var(--sat, 0px)) } }
+  /* la description, juste en dessous */
+  .noc-texte { scroll-margin-top: 0 !important; box-sizing: border-box; padding: 84px var(--pad) 0 clamp(170px, 13vw, 230px) }
+  @media (max-width: 820px) { .noc-texte { padding: 40px var(--pad) 12vw } }
+  /* barre de défilement, sur le côté : elle montre qu'il y a une suite sous le logo */
+  .cid-barre { position: fixed; top: 0; right: 0; bottom: 0; width: 22px; z-index: 40; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent }
+  .cid-barre span { position: absolute; top: 0; right: 0; width: 6px; background: #fff; will-change: transform }
+  .cid-barre[hidden], body:is(.menu-open, .search-open) .cid-barre { display: none }
+  html.cr-zoome :is(.cid-barre, .noc-invite) { opacity: 0 }
+  /* téléphone : hauteur fixe (lvh), pour que la barre d'adresse qui se replie ne la fasse pas sauter pendant le défilement */
+  @media (max-width: 820px) { .cid-barre { top: var(--sat, 0px); bottom: auto; height: calc(100vh - var(--sat, 0px)); height: calc(100lvh - var(--sat, 0px)); width: 14px } .cid-barre span { width: 4px } }
+  /* le curseur est relié au défilement par le navigateur lui-même, sans passer par le JavaScript : il ne traîne plus derrière le doigt */
+  @keyframes cid-course { from { transform: translateY(0) } to { transform: translateY(var(--course, 0px)) } }
+  @supports (animation-timeline: scroll()) { .cid-barre span { animation: cid-course linear both !important; animation-timeline: scroll(root block) !important } }
+  html[data-theme=light] .cid-barre span { background: #000 }
+</style>
 
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/favicon-32.png">
@@ -34,12 +74,14 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 <a class="profil-icon" href="/background" aria-label="Profil : mon parcours"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="5" r="4"/><path d="M1 17c.4-3.9 3.6-6 8-6s7.6 2.1 8 6"/></svg></a>
 
 <main data-recherche="Noctalis" data-lieu="Collabs" data-mots="agence digitale narbonne identité visuelle branding stage client">
-  <header class="project-head">
-    <div class="project-logo"><h1 class="sr-only">Noctalis</h1><img src="/img/logo-noctalis.svg" alt="Logo Noctalis"></div>
-    <div class="project-info">
-      <p class="project-desc">Dès le premier regard, Noctalis affirme son caractère. Les contrastes sont francs, la composition précise. Au fil de la visite, les détails du studio laissent place aux portraits de l’équipe. C’est cette présence humaine qui reste en mémoire.<br><a class="project-link" href="https://noctalis.digital" target="_blank" rel="noopener" data-recherche="noctalis.digital" data-extrait="Voir le site en ligne." data-mots="site web internet url lien visiter">noctalis.digital</a></p>
-    </div>
+  <header class="noc-head">
+    <h1 class="sr-only">Noctalis</h1>
+    <button class="noc-lancer" type="button" aria-label="Découvrir le projet Noctalis"><img src="/img/logo-noctalis.svg" width="162" height="28" alt=""></button>
+    <p class="noc-invite" aria-hidden="true">Cliquer pour découvrir</p>
   </header>
+  <div class="project-info noc-texte" id="description">
+    <p class="project-desc">Dès le premier regard, Noctalis affirme son caractère. Les contrastes sont francs, la composition précise. Au fil de la visite, les détails du studio laissent place aux portraits de l’équipe. C’est cette présence humaine qui reste en mémoire.<br><a class="project-link" href="https://noctalis.digital" target="_blank" rel="noopener" data-recherche="noctalis.digital" data-extrait="Voir le site en ligne." data-mots="site web internet url lien visiter">noctalis.digital</a></p>
+  </div>
 
   <section class="projects">
     <div class="project-panel" data-panel="noctalis">
@@ -89,6 +131,8 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
   </section>
 </main>
 
+<div class="cid-barre" aria-hidden="true"><span></span></div>
+
 <footer class="site-footer">
   <section class="sf-projet" id="projet" aria-label="À propos du projet" data-recherche="Le projet" data-mots="figma brief contexte outils logiciels couleurs couleur palette">
     <h2 class="sf-titre">Le projet</h2>
@@ -111,7 +155,50 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 </footer>
 
 
-<script src="/js/main.js?v=20261227a"></script>
+<script src="/js/main.js?v=20261228a"></script>
 <script src="/js/recherche.js?v=45" defer></script>
+<script>
+(() => {
+  const r = document.documentElement, b = document.querySelector('.noc-lancer'), img = b.firstElementChild, calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) document.querySelector('.noc-invite').textContent = 'Toucher pour découvrir';
+  b.addEventListener('click', () => { if (!document.body.matches('.menu-open, .search-open')) document.getElementById('description').scrollIntoView({ behavior: calme ? 'instant' : 'smooth' }); });
+  // même zoom d'ouverture que cr. et la Cidrerie : le logo part du carré touché et rejoint le centre ; textes et icônes ensuite
+  if (r.classList.contains('cr-ouvre')) Promise.race([img.decode().catch(() => {}), new Promise(ok => setTimeout(ok, 1500))]).then(async () => {
+    r.classList.add('cr-zoome'); r.classList.remove('cr-ouvre');
+    if (!calme) {
+      const d = window.crDepart, q = img.getBoundingClientRect();
+      const zoom = img.animate([{ transform: d ? `translate(${d[0] + d[2] / 2 - q.left - q.width / 2}px, ${d[1] + d[3] / 2 - q.top - q.height / 2}px) scale(${d[2] / q.width})` : 'scale(.4)' }, { transform: 'none' }], { duration: 1000, easing: 'cubic-bezier(.5, 0, .1, 1)', fill: 'backwards' });
+      if (!d) img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out', fill: 'backwards' });
+      await zoom.finished.catch(() => {});
+    }
+    r.classList.remove('cr-zoome');
+    if (!calme) document.querySelectorAll('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .profil-icon, .noc-invite, .cid-barre').forEach(e => {
+      e.style.setProperty('transition', 'none', 'important');
+      e.animate([{ opacity: 0 }, { opacity: getComputedStyle(e).opacity }], { duration: 500, easing: 'ease-out' }).finished.catch(() => {}).then(() => e.style.removeProperty('transition'));
+    });
+  });
+  // barre de défilement : suit la page, se tire à la souris ou au doigt, et un clic sur la piste y mène
+  const barre = document.querySelector('.cid-barre'), pouce = barre.firstElementChild;
+  let prise = null, h = 0, H = 0, large = 0;
+  const course = () => r.scrollHeight - innerHeight, relie = CSS.supports('animation-timeline: scroll()');
+  // les mesures ne se font qu'au chargement et quand la page change de taille, jamais pendant le défilement
+  const mesurer = () => {
+    barre.hidden = course() < 2; H = barre.clientHeight || innerHeight; h = Math.round(Math.max(40, H * H / r.scrollHeight)); large = innerWidth;
+    pouce.style.height = h + 'px'; barre.style.setProperty('--course', H - h + 'px'); suivre();
+  };
+  const suivre = () => { if (!relie) pouce.style.transform = `translate3d(0, ${Math.max(0, Math.min(1, scrollY / course())) * (H - h)}px, 0)`; };
+  const tirer = y => { const b = barre.getBoundingClientRect(); scrollTo({ top: (y - b.top - prise) / (b.height - h) * course(), behavior: 'instant' }); };
+  barre.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    e.preventDefault(); e.stopPropagation(); barre.setPointerCapture(e.pointerId);
+    const q = pouce.getBoundingClientRect(); prise = e.clientY >= q.top && e.clientY <= q.bottom ? e.clientY - q.top : h / 2; tirer(e.clientY);
+  });
+  barre.addEventListener('pointermove', e => { if (prise !== null) tirer(e.clientY); });
+  ['pointerup', 'pointercancel'].forEach(n => barre.addEventListener(n, () => { prise = null; }));
+  addEventListener('scroll', suivre, { passive: true }); addEventListener('resize', () => { if (innerWidth !== large || matchMedia('(hover: hover)').matches) mesurer(); }); new ResizeObserver(mesurer).observe(document.body); mesurer();
+  // retour par le bouton « précédent » : la page repart du début
+  addEventListener('pageshow', e => { if (e.persisted) location.replace(location.href); });
+})();
+</script>
 </body>
 </html>

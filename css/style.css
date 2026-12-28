@@ -1576,7 +1576,7 @@ html.cr-ouvre body::before,html.cr-ouvre .sb-tint{background:#000!important;tran
 /* le temps que la visite s'installe, le logo reste là où il était dans le carré touché */
 html.cr-ouvre::after{content:"";position:absolute;left:var(--dx,0);top:var(--dy,0);width:var(--dl,0);height:var(--dh,0);background:url(/img/logo-cr.png?v=1796945137) center/100% 100% no-repeat}
 html.cr-zoome :is(.side-nav,.menu-toggle,.back-link,.contact-icon,.search-toggle,.profil-icon,.cr-start,.cid-texte){opacity:0!important;transition:none!important}
-a:is(.project-tile--cr,.project-tile--cidrerie){-webkit-tap-highlight-color:transparent}
+a:is(.project-tile--cr,.project-tile--cidrerie,.project-tile--noctalis){-webkit-tap-highlight-color:transparent}
 .project-tile--cidrerie img{width:40%}
 
 /* Contact : mention d'information sous le bouton d'envoi (RGPD) */

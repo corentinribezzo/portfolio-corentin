@@ -18,7 +18,7 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 <script>/* Ouverture : fond noir et logo à sa place dès la première image, le temps que la visite s'installe (retiré par cr-aimant.js) */
 (function(){var r=document.documentElement,e=0,z=0,d;try{d=sessionStorage.getItem("cr-depart");sessionStorage.removeItem("cr-depart")}catch(_){}try{if(performance.getEntriesByType("navigation")[0].type==="reload"){z=1;e=+sessionStorage.getItem("cr-etape")}}catch(_){}
 if(innerWidth<821)document.querySelector('meta[name="theme-color"]').content="#141414";if(window.crVue||e||z)return;/* page actualisée : pas de zoom */r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.split(",").map(Number);["x","y","l","h"].forEach(function(k,i){r.style.setProperty("--d"+k,d[i]+"px")})}setTimeout(function(){if(r.classList.contains("cr-ouvre")){r.classList.remove("cr-ouvre");dispatchEvent(new Event("cr:ouvert"))}},5000)})()</script>
-<link rel="stylesheet" href="/css/style.css?v=20261227c">
+<link rel="stylesheet" href="/css/style.css?v=20261228a">
 <!-- CSS -->
 <style>
   /* carré de marque : noir, logo blanc (mode sombre : déjà un carré sombre au logo blanc, inchangé) */
@@ -759,7 +759,7 @@ if(innerWidth<821)document.querySelector('meta[name="theme-color"]').content="#1
 </footer>
 
 
-<script src="/js/main.js?v=20261227a"></script>
+<script src="/js/main.js?v=20261228a"></script>
 <script src="/js/recherche.js?v=45" defer></script>
 <script type="module" src="/js/cr-jersey.js?v=20261220e"></script>
 <script src="/js/cr-aimant.js?v=138" defer></script>
