@@ -19,7 +19,7 @@ if(location.hash)return;/* lien vers une partie précise (recherche) : pas de zo
 try{if(performance.getEntriesByType("navigation")[0].type==="reload")return}catch(_){}/* page actualisée : pas de zoom */
 r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.split(",").map(Number);["x","y","l","h"].forEach(function(k,i){r.style.setProperty("--d"+k,d[i]+"px")})}
 setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
-<link rel="stylesheet" href="/css/style.css?v=20261228a">
+<link rel="stylesheet" href="/css/style.css?v=20261229a">
 <style>
   html.cr-ouvre::after { background-image: url(/img/logo-noctalis.svg) }
   /* mode clair : la même ouverture, en blanc avec le logo noir */
@@ -45,7 +45,7 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
   .cid-barre { position: fixed; top: 0; right: 0; bottom: 0; width: 22px; z-index: 40; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent }
   .cid-barre span { position: absolute; top: 0; right: 0; width: 6px; background: #fff; will-change: transform }
   .cid-barre[hidden], body:is(.menu-open, .search-open) .cid-barre { display: none }
-  html.cr-zoome :is(.cid-barre, .noc-invite) { opacity: 0 }
+  html.cr-zoome .cid-barre { opacity: 0 }
   /* téléphone : hauteur fixe (lvh), pour que la barre d'adresse qui se replie ne la fasse pas sauter pendant le défilement */
   @media (max-width: 820px) { .cid-barre { top: var(--sat, 0px); bottom: auto; height: calc(100vh - var(--sat, 0px)); height: calc(100lvh - var(--sat, 0px)); width: 14px } .cid-barre span { width: 4px } }
   /* le curseur est relié au défilement par le navigateur lui-même, sans passer par le JavaScript : il ne traîne plus derrière le doigt */
@@ -169,10 +169,11 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
       const d = window.crDepart, q = img.getBoundingClientRect();
       const zoom = img.animate([{ transform: d ? `translate(${d[0] + d[2] / 2 - q.left - q.width / 2}px, ${d[1] + d[3] / 2 - q.top - q.height / 2}px) scale(${d[2] / q.width})` : 'scale(.4)' }, { transform: 'none' }], { duration: 1000, easing: 'cubic-bezier(.5, 0, .1, 1)', fill: 'backwards' });
       if (!d) img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out', fill: 'backwards' });
-      await zoom.finished.catch(() => {});
+      const texte = document.querySelector('.noc-invite').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 370, easing: 'ease-out', fill: 'both' });   // là en même temps que le logo
+      await zoom.finished.catch(() => {}); texte.cancel();
     }
     r.classList.remove('cr-zoome');
-    if (!calme) document.querySelectorAll('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .profil-icon, .noc-invite, .cid-barre').forEach(e => {
+    if (!calme) document.querySelectorAll('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .profil-icon, .cid-barre').forEach(e => {
       e.style.setProperty('transition', 'none', 'important');
       e.animate([{ opacity: 0 }, { opacity: getComputedStyle(e).opacity }], { duration: 500, easing: 'ease-out' }).finished.catch(() => {}).then(() => e.style.removeProperty('transition'));
     });

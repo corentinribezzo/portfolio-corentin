@@ -19,7 +19,7 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 try{if(performance.getEntriesByType("navigation")[0].type==="reload")return}catch(_){}/* page actualisée : pas de zoom */
 r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.split(",").map(Number);["x","y","l","h"].forEach(function(k,i){r.style.setProperty("--d"+k,d[i]+"px")})}
 setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
-<link rel="stylesheet" href="/css/style.css?v=20261228a">
+<link rel="stylesheet" href="/css/style.css?v=20261229a">
 <style>
   html.cr-ouvre::after { background-image: url(/img/logo-cidrerie.svg?v=3) }
   html, body.project-page { background: #000 }
@@ -179,17 +179,18 @@ setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
   const r = document.documentElement, img = document.querySelector('.cid-lancer img'), b = document.querySelector('.cid-lancer'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) document.querySelector('.cid-texte').textContent = 'Toucher pour démarrer la simulation';
   b.addEventListener('click', () => { if (!document.body.matches('.menu-open, .search-open')) Cidrerie.lancer(); });
-  // même zoom d'ouverture que cr. : les pommes partent du carré touché et rejoignent le centre ; textes et icônes ensuite
+  // même zoom d'ouverture que cr. : les pommes partent du carré touché et rejoignent le centre ; le texte arrive avec elles, les icônes ensuite
   if (r.classList.contains('cr-ouvre')) Promise.race([img.decode().catch(() => {}), new Promise(ok => setTimeout(ok, 1500))]).then(async () => {
     r.classList.add('cr-zoome'); r.classList.remove('cr-ouvre');
     if (!calme) {
       const d = window.crDepart, q = img.getBoundingClientRect();
       const zoom = img.animate([{ transform: d ? `translate(${d[0] + d[2] / 2 - q.left - q.width / 2}px, ${d[1] + d[3] / 2 - q.top - q.height / 2}px) scale(${d[2] / q.width})` : 'scale(.4)' }, { transform: 'none' }], { duration: 1000, easing: 'cubic-bezier(.5, 0, .1, 1)', fill: 'backwards' });
       if (!d) img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out', fill: 'backwards' });
-      await zoom.finished.catch(() => {});
+      const texte = document.querySelector('.cid-texte').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 370, easing: 'ease-out', fill: 'both' });   // là en même temps que le logo
+      await zoom.finished.catch(() => {}); texte.cancel();
     }
     r.classList.remove('cr-zoome');
-    if (!calme) document.querySelectorAll('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .profil-icon, .cid-texte, .cid-barre, .cid-dossier--haut').forEach(e => {
+    if (!calme) document.querySelectorAll('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .profil-icon, .cid-barre, .cid-dossier--haut').forEach(e => {
       e.style.setProperty('transition', 'none', 'important');   // sinon l'opacité lue est encore 0 pour la flèche et la loupe, qui arrivaient après le burger
       e.animate([{ opacity: 0 }, { opacity: getComputedStyle(e).opacity }], { duration: 500, easing: 'ease-out' }).finished.catch(() => {}).then(() => e.style.removeProperty('transition'));
     });
