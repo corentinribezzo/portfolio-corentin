@@ -891,7 +891,7 @@ const crZoom = u => {
   setup();
   // ouverture : écran noir le temps que la visite se mette en place, le logo restant à sa place dans le carré touché ;
   // puis le logo de la visite lui-même part de là et rejoint le centre en grandissant (sans carré touché : il grandit au centre)
-  // (un seul logo du début à la fin : rien ne peut sauter) ; le texte du bas apparaît pendant qu'il se pose, les icônes juste après
+  // (un seul logo du début à la fin : rien ne peut sauter) ; texte du bas et boutons arrivent tous ensemble quand il se pose
   if (root.classList.contains('cr-ouvre')) {
     const logo = head.querySelector('img');
     Promise.race([logo?.decode?.().catch(() => {}), new Promise(ok => setTimeout(ok, 1500))]).then(async () => {
@@ -901,16 +901,15 @@ const crZoom = u => {
         const d = window.crDepart, r = logo.getBoundingClientRect();
         const zoom = logo.animate([{ transform: d ? `translate(${d[0] + d[2] / 2 - r.left - r.width / 2}px, ${d[1] + d[3] / 2 - r.top - r.height / 2}px) scale(${d[2] / r.width})` : 'scale(.4)' }, { transform: 'none' }], o);
         if (!d) logo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out', fill: 'backwards' });
-        const texte = startBtn?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 370, easing: 'ease-out', fill: 'both' });   // là en même temps que le logo
-        const finir = () => { zoom.finish(); texte?.finish(); };                       // un toucher termine le zoom : la visite démarre aussitôt
+        const finir = () => zoom.finish();                       // un toucher termine le zoom : la visite démarre aussitôt
         const gestes = ['pointerdown', 'wheel', 'keydown'];
         gestes.forEach(g => addEventListener(g, finir, { passive: true, capture: true }));
-        await zoom.finished.catch(() => {}); texte?.cancel();
-        gestes.forEach(g => removeEventListener(g, finir, { capture: true }));
+        zoom.finished.catch(() => {}).then(() => gestes.forEach(g => removeEventListener(g, finir, { capture: true })));
+        await Promise.race([zoom.finished.catch(() => {}), new Promise(ok => setTimeout(ok, 720))]);   // à l'œil, le logo est posé : texte et boutons arrivent là, tous ensemble
       }
       root.classList.remove('cr-zoome'); dispatchEvent(new Event('cr:ouvert'));
       if (reduce.matches) return;
-      document.querySelectorAll('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .profil-icon, .cr-charte, .cid-barre').forEach(el => {
+      document.querySelectorAll('.side-nav, .menu-toggle, .back-link, .contact-icon, .search-toggle, .profil-icon, .cr-start, .cr-charte, .cid-barre').forEach(el => {
         // transitions coupées le temps du fondu : sinon l'opacité lue est encore 0 pour la flèche et la loupe, qui arrivaient après le burger
         el.style.setProperty('transition', 'none', 'important');
         el.animate([{ opacity: 0 }, { opacity: getComputedStyle(el).opacity }], { duration: 500, easing: 'ease-out' }).finished.catch(() => {}).then(() => el.style.removeProperty('transition'));
