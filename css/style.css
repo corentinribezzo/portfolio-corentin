@@ -1331,7 +1331,9 @@ body[data-page=contact] .contact-form .cf-cal-titre{letter-spacing:-0.56px;line-
 @media (min-width:821px){
   body[data-page=contact] .cf-cal--msg{left:0}
   body[data-page=contact] .contact-form .cf-cal-titre{margin-left:0}
-  body[data-page=contact] .contact-form .cf-field,body[data-page=contact] .contact-form .cf-actions{position:relative;left:calc(100% + 1.2vw)}
+  body[data-page=contact] .contact-form .cf-field{position:relative;left:calc(100% + 1.2vw)}
+  /* bouton Envoyer et texte de confidentialité : à gauche, sous le calendrier, sur toute la largeur des deux colonnes */
+  body[data-page=contact] .contact-form .cf-actions{width:calc(200% + 1.2vw)}
 }
 /* « Compléter votre message. » en blanc, opacité 100 % */
 body[data-page=contact] .cf-intro{color:#fff!important;opacity:1!important}

@@ -19,7 +19,7 @@ if(location.hash)return;/* lien vers une partie précise (recherche) : pas de zo
 try{if(performance.getEntriesByType("navigation")[0].type==="reload")return}catch(_){}/* page actualisée : pas de zoom */
 r.classList.add("cr-ouvre");if(d){window.crDepart=d=d.split(",").map(Number);["x","y","l","h"].forEach(function(k,i){r.style.setProperty("--d"+k,d[i]+"px")})}
 setTimeout(function(){r.classList.remove("cr-ouvre")},5000)})()</script>
-<link rel="stylesheet" href="/css/style.css?v=20261229b">
+<link rel="stylesheet" href="/css/style.css?v=20270101a">
 <style>
   html.cr-ouvre::after { background-image: url(/img/logo-noctalis.svg) }
   /* mode clair : la même ouverture, en blanc avec le logo noir */
