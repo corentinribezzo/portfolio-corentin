@@ -20,7 +20,8 @@
 
   /* ---------- échanges avec le serveur ---------- */
   async function api(action, d = {}, keepalive = false) {
-    const r = await fetch('/api/admin', { method: 'POST', credentials: 'same-origin', keepalive, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...d }) });
+    const debut = action === 'tout' && window.adminDebut; window.adminDebut = null;      // demande déjà partie (js/admin-debut.js)
+    const r = await (debut || fetch('/api/admin', { method: 'POST', credentials: 'same-origin', keepalive, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...d }) }));
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j.erreur || 'serveur'), { code: r.status });
     return j;
@@ -41,13 +42,18 @@
   const INFO = { mdp: 'Mot de passe incorrect.', essais: 'Trop d’essais. Réessayer dans 15 minutes.', inactif: 'L’espace admin n’est pas encore activé.' };
   async function charger() {
     try { Object.assign(D, await api('tout')); } catch (e) {
-      corps.dataset.etat = 'ferme';
+      corps.dataset.etat = 'ferme'; montrerTout(false);
       $('#entree-info').textContent = e.message === 'connexion' ? '' : INFO[e.message] || 'Connexion impossible. Réessayer.';
       $('#entree button').disabled = e.message === 'inactif';
-      if (!etroit.matches) $('#mdp').focus();
+      if (!etroit.matches && !$('#mdp').value) $('#mdp').focus();
       return;
     }
-    corps.dataset.etat = 'ouvert'; ouvrirDepart(); aller(location.hash.slice(1)); dessinerMessages(); horloge();
+    corps.dataset.etat = 'ouvert'; ouvrirDepart(); aller(location.hash.slice(1)); dessinerMessages(); horloge(); montrerTout(true);
+  }
+  /* la page apparaît entière ; on retient seulement « déjà connecté », jamais le contenu */
+  function montrerTout(connecte) {
+    try { connecte ? localStorage.setItem('admin-connecte', '1') : localStorage.removeItem('admin-connecte'); } catch {}
+    document.documentElement.classList.remove('patience');
   }
   $('#entree').addEventListener('submit', async e => {
     e.preventDefault(); const b = $('#entree button'); b.disabled = true; $('#entree-info').textContent = '';
