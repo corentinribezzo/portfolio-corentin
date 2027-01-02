@@ -270,5 +270,16 @@
     if (!l.length) $('#jetes').append(el('p', { className: 'vide', textContent: 'Vide.' }));
   }
 
+  /* ---------- quitter : la page se ferme comme une fenêtre, l'accueil apparaît derrière ---------- */
+  const calme = matchMedia('(prefers-reduced-motion:reduce)');
+  document.querySelectorAll('a[href="/"]').forEach(a => a.addEventListener('click', async e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button || calme.matches) return;
+    e.preventDefault(); await vider();
+    if ('onpagereveal' in window) { try { sessionStorage.setItem('sortie-admin', '1'); } catch {} }
+    else await corps.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.86)', opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.3,0,.6,1)', fill: 'forwards' }).finished;
+    location.href = '/';
+  }));
+  addEventListener('pageshow', e => e.persisted && corps.getAnimations().forEach(x => x.cancel()));
+
   charger();
 })();

@@ -12,6 +12,10 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("is-loading")</script>
+<script>/* Retour depuis l'espace admin : sa page se réduit et s'efface comme une fenêtre Windows, l'accueil déjà derrière (le signal est posé par js/admin.js) */
+try{if(sessionStorage.getItem("sortie-admin")){sessionStorage.removeItem("sortie-admin");var s=document.createElement("style");
+s.textContent="@view-transition{navigation:auto}::view-transition-group(root){animation:none}::view-transition-new(root){animation:none;mix-blend-mode:normal}::view-transition-old(root){z-index:1;mix-blend-mode:normal;overflow:clip;outline:1px solid #444;animation:fenetre-ferme .3s cubic-bezier(.3,0,.6,1) both!important}@keyframes fenetre-ferme{0%{transform:none;opacity:1;border-radius:0}45%{opacity:1}100%{transform:scale(.86);opacity:0;border-radius:16px}}";
+document.head.appendChild(s);var f=function(){s.remove()};addEventListener("pagereveal",function(e){e.viewTransition?e.viewTransition.finished.then(f,f):f()},{once:true})}}catch(e){}</script>
 <link rel="stylesheet" href="/css/style.css?v=20270101a">
 <script>/* Au rechargement : ne pas restaurer l'ancienne position (évite le saut causé par l'aimant) */if("scrollRestoration" in history)history.scrollRestoration="manual";</script>
 

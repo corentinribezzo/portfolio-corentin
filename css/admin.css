@@ -2,6 +2,8 @@
 @font-face{font-family:"Inter Tight";font-weight:400;font-display:block;src:url("../fonts/inter-tight-latin-400-normal.woff2") format("woff2")}
 @font-face{font-family:"Inter Tight";font-weight:500;font-display:block;src:url("../fonts/inter-tight-latin-500-normal.woff2") format("woff2")}
 @font-face{font-family:"Inter Tight";font-weight:600;font-display:block;src:url("../fonts/inter-tight-latin-600-normal.woff2") format("woff2")}
+/* sortie vers l'accueil : effet de fenêtre qui se ferme (suite dans index.html et js/admin.js) */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 :root{--vert:#00E476;--fiche:#1b1b1b;--clair:#333;--gris:#9a9a9a;--m:clamp(16px,2.78vw,40px);--e:clamp(14px,2vw,28px);color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
