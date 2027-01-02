@@ -32,12 +32,12 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
   <a href="/contact">Contact</a>
   <button class="theme-toggle" type="button">Mode clair</button>
 </nav>
-<a class="profil-icon" href="/background" aria-label="Profil : mon parcours"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="5" r="4"/><path d="M1 17c.4-3.9 3.6-6 8-6s7.6 2.1 8 6"/></svg></a>
+<a class="profil-icon" href="/admin" rel="nofollow" aria-label="Espace admin"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="5" r="4"/><path d="M1 17c.4-3.9 3.6-6 8-6s7.6 2.1 8 6"/></svg></a>
 
 <main data-poids="0.8" data-recherche="Politique de confidentialité" data-court="Confidentialité" data-extrait="Formulaire de contact, cookies, hébergement, vos droits." data-alias="RGPD, vie privée" data-mots="données personnelles protection">
   <article class="page-todo legal-page">
     <h1>Politique de confidentialité</h1>
-    <p class="legal-date">Dernière mise à jour : 27 décembre 2026</p>
+    <p class="legal-date">Dernière mise à jour : 2 janvier 2027</p>
 
     <section id="objet" data-recherche="Objet de la politique de confidentialité" data-mots="rgpd loi informatique libertés">
       <h2>1. Objet</h2>
@@ -61,17 +61,18 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
 
     <section id="destinataires" data-recherche="Destinataires et durée de conservation" data-mots="formsubmit transfert union européenne durée prestataire">
       <h2>4. Destinataires et durée de conservation</h2>
-      <p>Le message est destiné au seul Corentin Ribezzo. Il est acheminé par <a href="https://formsubmit.co" target="_blank" rel="noopener">FormSubmit</a>, un service extérieur d’envoi de formulaires édité par Devro LABS, puis reçu dans sa messagerie électronique.</p>
+      <p>Le message est destiné au seul Corentin Ribezzo. Il est acheminé par <a href="https://formsubmit.co" target="_blank" rel="noopener">FormSubmit</a>, un service extérieur d’envoi de formulaires édité par Devro LABS, puis reçu dans sa messagerie électronique. Une copie est conservée dans l’espace d’administration du site, protégé par mot de passe et réservé à Corentin Ribezzo. Cette copie est enregistrée dans une base de données fournie par <a href="https://upstash.com/trust/privacy.pdf" target="_blank" rel="noopener">Upstash, Inc.</a> (États-Unis).</p>
       <ul class="legal-list">
         <li>FormSubmit indique conserver les messages transmis pendant 30 jours.</li>
         <li>Dans la messagerie, votre message est conservé le temps de traiter votre demande et les échanges qui en découlent, puis supprimé.</li>
+        <li>Dans l’espace d’administration, la copie suit la même règle. Une fois mise à la corbeille, elle est effacée définitivement au plus tard à la première ouverture de cet espace après 30 jours.</li>
       </ul>
       <p>FormSubmit ne précise pas publiquement dans quel pays les données sont traitées : un traitement en dehors de l’Union européenne est donc possible. Si vous préférez ne pas passer par ce service, écrivez directement à <a href="mailto:contact@corentinribezzo.fr">contact@corentinribezzo.fr</a>.</p>
     </section>
 
     <section id="cookies" data-recherche="Cookies" data-mots="cookie traceur traceurs pistage statistiques audience stockage navigateur simulation">
       <h2>5. Cookies et stockage dans votre navigateur</h2>
-      <p>Le site n’utilise aucun cookie, aucun outil de mesure d’audience et aucun traceur publicitaire. Il enregistre seulement, dans votre navigateur, quelques informations nécessaires à son fonctionnement&nbsp;:</p>
+      <p>Pour ses visiteurs, le site n’utilise aucun cookie, aucun outil de mesure d’audience et aucun traceur publicitaire. Un cookie de connexion existe uniquement pour l’administrateur, lorsqu’il ouvre son espace. Le site enregistre seulement, dans votre navigateur, quelques informations nécessaires à son fonctionnement&nbsp;:</p>
       <ul class="legal-list">
         <li>Votre choix entre mode clair et mode sombre, jusqu’à ce que vous l’effaciez.</li>
         <li>Le fait d’avoir déjà vu en entier la présentation du projet <a href="/collabs/cr">cr.</a>, pour ne plus vous obliger à la revoir, jusqu’à ce que vous l’effaciez.</li>
@@ -85,7 +86,7 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
       <h2>6. Hébergement et sécurité</h2>
       <p>Le site est hébergé par Vercel Inc. (États-Unis). Pour assurer le fonctionnement et la sécurité du service, Vercel traite des données techniques de connexion, notamment l’adresse IP, la date et la page consultée. Ce traitement repose sur l’intérêt légitime à fournir un site disponible et sécurisé.</p>
       <p>Vercel déclare être certifiée au titre du cadre de protection des données UE–États-Unis (Data Privacy Framework), qui encadre le transfert de ces données vers les États-Unis. Les durées de conservation sont précisées dans sa <a href="https://vercel.com/legal/privacy-notice" target="_blank" rel="noopener">politique de confidentialité</a>.</p>
-      <p>Le site est servi en connexion chiffrée (HTTPS). Il ne comporte ni espace membre, ni base de données.</p>
+      <p>Le site est servi en connexion chiffrée (HTTPS). Il ne comporte pas d’espace membre. Pour limiter les envois abusifs du formulaire, une empreinte chiffrée de l’adresse IP est gardée une heure au plus.</p>
     </section>
 
     <section id="liens" data-recherche="Liens vers d’autres sites" data-mots="lien externes">
@@ -127,7 +128,7 @@ h.classList.add("app-google");h.style.setProperty("overscroll-behavior-y","none"
   <div class="sf-logo" aria-hidden="true"><img src="/img/logo-cr.png" alt="" width="700" height="386" loading="lazy" decoding="async"></div>
 </footer>
 
-<script src="/js/main.js?v=20261228a"></script>
+<script src="/js/main.js?v=20270102a"></script>
 <script src="/js/recherche.js?v=45" defer></script>
 </body>
 </html>

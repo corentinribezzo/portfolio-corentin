@@ -504,6 +504,11 @@ sideNav.addEventListener('touchmove', e => {
       body: JSON.stringify({ _subject: subject, _template: 'table', _replyto: email.value.trim(), _captcha: 'false',
         Nom: nom.value.trim(), 'E-mail': email.value.trim(), Thème: theme, Date: quand || '—', Message: message.value.trim() || '—' })
     }).catch(() => {});
+    // une copie pour l'espace admin (/admin, onglet Messages) ; l'e-mail ci-dessus part dans tous les cas
+    fetch('/api/contact', {
+      method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nom: nom.value, email: email.value, theme, date: quand, message: message.value })
+    }).catch(() => {});
     status.textContent = 'Message envoyé.';
     // page de confirmation (même quadrillage que l'accueil, croix en haut à gauche → accueil)
     setTimeout(() => { location.href = '/message-envoye'; }, 150);

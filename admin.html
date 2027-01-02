@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<title>Admin — Corentin Ribezzo</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/admin.css?v=1">
+<script src="/js/admin.js?v=1" defer></script>
+</head>
+<body data-etat="attente">
+
+<section class="entree" aria-labelledby="entree-titre">
+  <a class="croix" href="/" aria-label="Retour au site"></a>
+  <form id="entree">
+    <h1 id="entree-titre">Espace admin</h1>
+    <input class="sr" type="text" name="username" value="corentin" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
+    <label class="sr" for="mdp">Mot de passe</label>
+    <input id="mdp" name="password" type="password" autocomplete="current-password" placeholder="Mot de passe" required>
+    <button type="submit">Entrer</button>
+    <p id="entree-info" role="status"></p>
+  </form>
+</section>
+
+<div class="admin">
+  <header>
+    <nav aria-label="Espace admin">
+      <button type="button" data-vue="notes">Notes</button>
+      <button type="button" data-vue="messages">Messages<span id="nb"></span></button>
+    </nav>
+    <p id="etat" role="status"></p>
+    <button type="button" class="ico" data-vue="reglages" aria-label="Paramètres"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.7l-2-3.4a.5.5 0 0 0-.6-.2l-2.5 1a7.3 7.3 0 0 0-1.7-1l-.4-2.7a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4L9 5.1a7.6 7.6 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.4a.5.5 0 0 0 .1.7L4.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.7l2 3.4c.1.2.4.3.6.2l2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.7c0 .2.2.4.5.4h4c.3 0 .5-.2.5-.4l.4-2.7a7.6 7.6 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.4a.5.5 0 0 0-.1-.7zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg></button>
+    <button type="button" class="ico" id="bac" data-vue="corbeille" aria-label="Corbeille"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1 13.2a2 2 0 0 1-2 1.8H8a2 2 0 0 1-2-1.8zM9 2h6l1 2h4v2H4V4h4z"/></svg></button>
+  </header>
+
+  <main>
+    <section id="notes" aria-label="Notes">
+      <button type="button" class="plus" aria-label="Nouvelle note"></button>
+      <div class="fiches"></div>
+      <div class="onglets" role="group" aria-label="Toutes les notes"></div>
+    </section>
+
+    <section id="messages" aria-label="Messages">
+      <div class="liste">
+        <div class="cherche"><button type="button" id="vider" aria-label="Effacer la recherche"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.5"/><path d="M6.3 6.3l5.4 5.4M11.7 6.3l-5.4 5.4"/></svg></button><input id="q" type="text" placeholder="Rechercher dans les messages" aria-label="Rechercher dans les messages" autocomplete="off"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.6" cy="7.6" r="5.4"/><path d="M11.8 11.8l4.4 4.4"/></svg></div>
+        <div id="cartes"></div>
+      </div>
+      <article class="lecture"></article>
+      <div class="droite">
+        <div class="haut">
+          <svg class="horloge" viewBox="0 0 100 100" role="img" aria-label="Horloge"><g id="traits"></g><path id="h" d="M50 54V27"/><path id="m" d="M50 54V14"/><path id="s" d="M50 60V10"/><circle cx="50" cy="50" r="2.4"/></svg>
+          <img class="photo" src="/img/admin-photo.jpg" alt="">
+        </div>
+        <form class="reponse">
+          <textarea aria-label="Réponse" placeholder="Choisir un message."></textarea>
+          <p class="signe"></p>
+          <button type="submit" class="rond vert" aria-label="Ouvrir la réponse dans la messagerie"><svg viewBox="0 0 18 18"><path class="plein" d="M4 3l11 6-11 6 1.6-6z"/></svg></button>
+        </form>
+      </div>
+    </section>
+
+    <section id="reglages" aria-label="Paramètres">
+      <h2>Signatures</h2>
+      <p class="aide">La signature choisie s’ajoute à la fin de vos réponses.</p>
+      <div id="signatures"></div>
+      <button type="button" class="lien" id="signer">Ajouter une signature</button>
+      <h2>Session</h2>
+      <p><a class="lien" href="/">Retour au site</a></p>
+      <p><button type="button" class="lien" id="sortir">Se déconnecter</button></p>
+    </section>
+
+    <section id="corbeille" aria-label="Corbeille">
+      <h2>Corbeille</h2>
+      <p class="aide">Chaque élément est effacé pour de bon après 30 jours.</p>
+      <div id="jetes"></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
